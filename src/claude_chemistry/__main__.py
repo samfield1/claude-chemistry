@@ -22,7 +22,7 @@ from claude_agent_sdk import (
     query,
 )
 
-from claude_chemistry.options import DEFAULT_MODEL, build_options
+from claude_chemistry.options import build_options
 
 
 def _render(message: object) -> None:
@@ -62,7 +62,13 @@ async def run_interactive(**kw) -> None:
 def main() -> None:
     parser = argparse.ArgumentParser(prog="claude-chem", description=__doc__)
     parser.add_argument("prompt", nargs="*", help="one-shot prompt; omit for interactive")
-    parser.add_argument("--model", default=DEFAULT_MODEL)
+    parser.add_argument("--model", default=None, help="override the model id")
+    parser.add_argument(
+        "--bedrock",
+        action="store_true",
+        help="run on the hackathon AWS account (Opus 4.6; needs AWS_PROFILE=SAM-scripps)",
+    )
+    parser.add_argument("--region", default="us-west-2", help="AWS region for --bedrock")
     parser.add_argument("--cwd", type=Path, default=None)
     parser.add_argument(
         "--chemistry-only",
@@ -74,6 +80,8 @@ def main() -> None:
     kw = {
         "model": args.model,
         "cwd": args.cwd,
+        "backend": "bedrock" if args.bedrock else "api",
+        "region": args.region,
         "append_to_claude_code": not args.chemistry_only,
     }
 

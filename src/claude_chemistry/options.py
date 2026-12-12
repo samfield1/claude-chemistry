@@ -6,6 +6,7 @@ from pathlib import Path
 
 from claude_agent_sdk import ClaudeAgentOptions
 
+from claude_chemistry import bedrock
 from claude_chemistry.agents import AGENTS
 from claude_chemistry.tools.molecules import TOOL_NAMES, chemistry_server
 
@@ -26,7 +27,9 @@ def load_system_prompt() -> str:
 def build_options(
     *,
     cwd: str | Path | None = None,
-    model: str = DEFAULT_MODEL,
+    model: str | None = None,
+    backend: str = "api",
+    region: str = bedrock.DEFAULT_REGION,
     append_to_claude_code: bool = True,
     permission_mode: str = "default",
     extra_mcp_servers: dict | None = None,
@@ -35,8 +38,14 @@ def build_options(
 
     Args:
         cwd: working directory for the session, usually the project being worked on.
-        model: model id. Opus is the default because stereochemical reasoning is where this
-            harness earns its keep, and that is not the place to economize.
+        model: model id. Defaults to Opus on whichever backend is selected, because
+            stereochemical reasoning is where this harness earns its keep and that is not the
+            place to economize. On Bedrock that means Opus 4.6, which is the newest Opus the
+            hackathon account is allowed to call.
+        backend: "api" for the Anthropic API, "bedrock" for the hackathon AWS account. Bedrock
+            is the one that satisfies the event's use-AWS goal, and it is two model generations
+            behind. See `bedrock.py`.
+        region: AWS region, only used when backend is "bedrock".
         append_to_claude_code: when True the chemistry instructions are appended to Claude Code's
             own system prompt, so the file and shell tools keep working as documented. Set False
             to replace it outright and get a chemistry-only agent.
@@ -45,6 +54,16 @@ def build_options(
         extra_mcp_servers: additional MCP servers to merge in, for example the lab's own
             instrument or ELN servers.
     """
+    if backend not in ("api", "bedrock"):
+        raise ValueError(f"backend must be 'api' or 'bedrock', got {backend!r}")
+
+    env: dict[str, str] = {}
+    if backend == "bedrock":
+        env = bedrock.bedrock_env(region=region)
+        model = model or bedrock.OPUS
+    else:
+        model = model or DEFAULT_MODEL
+
     instructions = load_system_prompt()
     system_prompt: object
     if append_to_claude_code:
@@ -64,6 +83,7 @@ def build_options(
         agents=AGENTS,
         permission_mode=permission_mode,
         cwd=str(cwd) if cwd else None,
+        env=env,
         # The user's own skills and settings are deliberately loaded: the sciquest, signals,
         # windows-apps and garibaldi skills are part of this lab's tool surface.
         setting_sources=["user", "project"],
