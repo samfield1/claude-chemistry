@@ -1,4 +1,4 @@
-# claude-chemistry: does a chemistry agent actually help? We measured it.
+# <img src="docs/favicon.svg" width="34" align="top" alt=""> claude-chemistry: does a chemistry agent actually help? We measured it.
 
 > [!IMPORTANT]
 > **Hackathon judges and evaluators: start with [`docs/SUBMISSION.md`](docs/SUBMISSION.md).**
