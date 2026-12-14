@@ -47,7 +47,8 @@ goes unused. The gain appears only once the tool is actually called.
 
 ## 3. Raw-FID processing (August paper): better, faster and cheaper
 
-`final400`: 384 raw Bruker 1H FIDs (318 BMRB + 66 nmrXiv), curated here. Both arms Opus 5.5 on
+`final400`: 384 raw Bruker 1H FIDs (318 BMRB + 66 nmrXiv), curated here. The paper's result is a
+demonstration on **one** sample; ours is n = 150. Both arms Opus 5.5 on
 Bedrock, scored on the 150 spectra both completed.
 
 | | protons found | integral error (H) | within 0.1 H | spurious peaks | min / spectrum | $ / spectrum |

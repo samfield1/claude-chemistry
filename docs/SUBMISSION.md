@@ -480,8 +480,10 @@ withheld by design. That is what a diagnosable benchmark looks like.
 - The plain arm stopped at 150 of its planned sample on a provider error, so the matched set is
   150 rather than the full 384. The spectra are drawn in id order, so the matched 150 is not
   solvent-balanced by construction.
-- 384 spectra is our set, not the paper's. We have **not** verified what n the August paper used,
-  so we make no claim to have exceeded it.
+- **n, against the paper:** the August paper processed **one** sample, a single contract-lab QC
+  sample plus its D2O rerun, and describes it as a demonstration, not a benchmark
+  ([anthropic.com, 18 Aug 2026](https://www.anthropic.com/research/Claude-accelerates-protein-design)).
+  Our comparison is 150 matched spectra drawn from a 384-spectrum set curated here.
 
 ---
 
@@ -515,7 +517,7 @@ Reusable artifacts, independent of whether our conclusions hold:
   report it: p = 0.32. On raw FID processing it does, at 9× lower cost. Different tasks, different
   answers, both measured.
 - **"n is small."** For June, n equals the paper's own n by construction. For August, n = 150
-  matched spectra out of a 384-spectrum set we curated.
+  matched spectra out of a 384-spectrum set we curated, against the paper's single sample.
 
 ## 8. Reproducing this
 
