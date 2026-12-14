@@ -133,3 +133,9 @@ A coding agent pointed at that README can do it unattended.
 
 Built on the Claude Agent SDK and Amazon Bedrock (Opus 5.5) with RDKit, nmrglue, nmrshiftdb2,
 Simply2D, RetroChimera/AiZynthFinder, and the Scripps garibaldi cluster.
+
+## License
+
+Code: [AGPL-3.0-or-later](LICENSE). If you modify this and run it as a network service, you must
+offer your users the source of your version. Logos and trademarks (Scripps Research, Anthropic) and
+third-party data are not covered; see [`NOTICE`](NOTICE).
