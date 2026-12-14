@@ -122,6 +122,7 @@ A coding agent pointed at that README can do it unattended.
 | [`docs/RESULTS-JUNE.md`](docs/RESULTS-JUNE.md) | the June table, decomposition, statistics |
 | [`docs/EVAL-LOG.md`](docs/EVAL-LOG.md) | chronological lab notebook, including mistakes and discarded runs |
 | [`docs/RESULTS.md`](docs/RESULTS.md) | every measured result on one page |
+| [`docs/talk/`](https://samfield1.github.io/claude-chemistry/talk/) | the hackathon slides (reveal.js), live on GitHub Pages |
 | [`docs/PRIOR-ART.md`](docs/PRIOR-ART.md), [`docs/one-pager.pdf`](docs/one-pager.pdf) | the pre-hackathon novelty check and the one-pager with the goals |
 | `src/claude_chemistry/prompts/` | the operating instructions (the product) |
 | `src/claude_chemistry/tools/` | deterministic chemistry tools: structure, NMR, MS, route checks |
