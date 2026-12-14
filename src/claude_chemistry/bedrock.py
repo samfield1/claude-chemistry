@@ -1,6 +1,6 @@
 """Run the harness on Amazon Bedrock instead of the Anthropic API.
 
-The hackathon account (127696279288, us-west-2) is metered per model, and the 5.x family has a
+The hackathon account (us-west-2) is metered per model, and the 5.x family has a
 quota of zero, so it returns AccessDeniedException even though `list-inference-profiles` reports
 every profile ACTIVE. The IDs below are the ones that actually answered a `converse` call.
 
@@ -8,8 +8,9 @@ Re-verify with::
 
     AWS_PROFILE=SAM-scripps uv run python -m claude_chemistry.bedrock
 
-Last verified 2026-12-12: Opus 4.6, Sonnet 4.6 and Haiku 4.5 answer; Opus 5.5 and Sonnet 5.5 are
-denied. If the organizers raise the 5.x quota, the only change needed here is OPUS/SONNET below.
+Re-verified 2026-12-12 afternoon: the 5.x quota was raised. Opus 5.5, Sonnet 5.5, Haiku 5.5,
+Opus 5, 4.8, 4.7 and 4.6 all answer. Fable 5.2 is refused ("data retention mode 'default' is not
+available"): it needs 30-day retention, which this account does not have.
 """
 
 from __future__ import annotations
@@ -22,22 +23,16 @@ DEFAULT_REGION = "us-west-2"
 WORKING_REGIONS = ("us-west-2", "us-east-1", "us-east-2")
 
 #: Verified answering on 2026-12-12 from the SAM-scripps SSO role.
-OPUS = "us.anthropic.claude-opus-4-6-v1"
-SONNET = "us.anthropic.claude-sonnet-4-6"
-HAIKU = "us.anthropic.claude-haiku-4-5-20251001-v1:0"
+OPUS = "us.anthropic.claude-opus-5-5"
+SONNET = "us.anthropic.claude-sonnet-5-5"
+HAIKU = "us.anthropic.claude-haiku-5-5"
+OPUS_46 = "us.anthropic.claude-opus-4-6-v1"  # the paper-comparison model
 
-#: Denied for this account (quota 0), listed so nobody retries them by hand.
-DENIED = (
-    "us.anthropic.claude-opus-5-5",
-    "us.anthropic.claude-sonnet-5-5",
-    "us.anthropic.claude-opus-5",
-    "us.anthropic.claude-fable-5-2",
-    "us.anthropic.claude-opus-4-7",
-    "us.anthropic.claude-opus-4-8",
-)
+#: Refused for this account, listed so nobody retries them by hand.
+DENIED = ("us.anthropic.claude-fable-5-2",)
 
-#: Cross-region tokens per minute, queried 2026-12-11. The ceiling that actually bites.
-TPM = {OPUS: 3_000_000, SONNET: 6_000_000, HAIKU: 5_000_000}
+#: Cross-region tokens per minute, queried 2026-12-12.
+TPM = {OPUS: 30_000_000, SONNET: 6_000_000, OPUS_46: 3_000_000}
 
 
 def bedrock_env(region: str = DEFAULT_REGION, profile: str = "SAM-scripps") -> dict[str, str]:

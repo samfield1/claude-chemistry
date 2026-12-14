@@ -239,6 +239,26 @@ async def substructure(args: dict[str, Any]) -> dict[str, Any]:
         return _error(exc)
 
 
+# Imported late: sketch.py shares nothing with the helpers above, and the registry lives here.
+from claude_chemistry.tools.hpc_tools import dp5_submit, hpc_jobs
+from claude_chemistry.tools.mnova import mnova_predict
+from claude_chemistry.tools.ms import formula_search_tool, hrms_check, ms_assign
+from claude_chemistry.tools.nmrdb import nmr_environments, nmr_shift_lookup
+from claude_chemistry.tools.nmrproc import nmr_process
+from claude_chemistry.tools.ontology import ontology_lookup
+from claude_chemistry.tools.route import route_check
+from claude_chemistry.tools.sciquest import sciquest_check
+from claude_chemistry.tools.si import reaction_table, si_check
+from claude_chemistry.tools.sidecars import (
+    atom_map,
+    iupac_name,
+    name_to_structure,
+    nmr_predict_ml,
+    retrosynthesis,
+    structure_from_image,
+)
+from claude_chemistry.tools.sketch import show_structure
+
 CHEMISTRY_TOOLS = [
     identity,
     stereocenters,
@@ -246,6 +266,27 @@ CHEMISTRY_TOOLS = [
     compare,
     enumerate_stereoisomers,
     substructure,
+    show_structure,
+    nmr_shift_lookup,
+    nmr_environments,
+    ontology_lookup,
+    hrms_check,
+    ms_assign,
+    formula_search_tool,
+    nmr_process,
+    si_check,
+    reaction_table,
+    route_check,
+    mnova_predict,
+    nmr_predict_ml,
+    iupac_name,
+    name_to_structure,
+    atom_map,
+    retrosynthesis,
+    sciquest_check,
+    structure_from_image,
+    dp5_submit,
+    hpc_jobs,
 ]
 
 #: Tool names as the agent sees them, for ``allowed_tools``.
@@ -256,6 +297,27 @@ TOOL_NAMES = [
     "mcp__chem__compare",
     "mcp__chem__enumerate_stereoisomers",
     "mcp__chem__substructure",
+    "mcp__chem__show_structure",
+    "mcp__chem__nmr_shift_lookup",
+    "mcp__chem__nmr_environments",
+    "mcp__chem__ontology_lookup",
+    "mcp__chem__hrms_check",
+    "mcp__chem__ms_assign",
+    "mcp__chem__formula_search",
+    "mcp__chem__nmr_process",
+    "mcp__chem__si_check",
+    "mcp__chem__reaction_table",
+    "mcp__chem__route_check",
+    "mcp__chem__mnova_predict",
+    "mcp__chem__nmr_predict_ml",
+    "mcp__chem__iupac_name",
+    "mcp__chem__name_to_structure",
+    "mcp__chem__atom_map",
+    "mcp__chem__retrosynthesis",
+    "mcp__chem__sciquest_check",
+    "mcp__chem__structure_from_image",
+    "mcp__chem__dp5_submit",
+    "mcp__chem__hpc_jobs",
 ]
 
 

@@ -1,0 +1,1467 @@
+[
+ {
+  "type": "user",
+  "text": "i have a raw 1H FID: process it: FT, phase, baseline-correct. show me the spectrum. Then pick the peaks and integrate them, and give me a table with shift, multiplicity, J (Hz) and integral.\n\nThe data is in ./bmse001209/1H (Bruker: fid, acqus).\n\nAt the very end, also give the table as one JSON object on its own: {\"peaks\": [{\"shift\": 7.26, \"range\": [7.20, 7.31], \"mult\": \"d\", \"J\": [8.1], \"integral\": 1.0}]} (shift in ppm, range = the integrated region in ppm).",
+  "attachments": []
+ },
+ {
+  "type": "text_delta",
+  "text": "I'll start by exploring the data files and reading the acquisition parameters."
+ },
+ {
+  "type": "block_stop",
+  "kind": "text"
+ },
+ {
+  "type": "usage",
+  "input_tokens": 2,
+  "output_tokens": 152,
+  "cache_read_input_tokens": 0
+ },
+ {
+  "type": "tool_use",
+  "id": "toolu_bdrk_01HoSMSM3pLhK8qaLYAtgwE1",
+  "name": "python",
+  "input": {
+   "code": "\nprint(open('./bmse001209/1H/acqus').read())\n"
+  }
+ },
+ {
+  "type": "tool_result",
+  "id": "toolu_bdrk_01HoSMSM3pLhK8qaLYAtgwE1",
+  "name": "python",
+  "text": "##TITLE= Parameter file, TOPSPIN\t\tVersion 3.2\n##JCAMPDX= 5.0\n##DATATYPE= Parameter Values\n##NPOINTS= 10\t$$ modification sequence number\n##ORIGIN= Bruker BioSpin GmbH\n##OWNER= bmrbmb\n$$ 2016-08-28 13:55:34.466 -0500  bmrbmb@kerry.nmrfam.wisc.edu\n$$ /home/bmrbmb/nmr/cq_04145.DMSO.201.20160828/1/acqus\n$$ process /opt/topspin3.2.5/prog/mod/shimcntl\n##$ACQT0= -32.170359052712\n##$AMP= (0..31)\n100 100 100 100 100 100 100 100 100 100 100 100 100 100 100 100 100 100\n100 100 100 100 100 100 100 100 100 100 100 100 100 100\n##$AMPCOIL= (0..19)\n0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0\n##$ANAVPT= -1\n##$AQSEQ= 0\n##$AQ_mod= 3\n##$AUNM= <au_zg>\n##$AUTOPOS= <>\n##$BF1= 499.84\n##$BF2= 125.684532468\n##$BF3= 499.84\n##$BF4= 499.84\n##$BF5= 499.84\n##$BF6= 499.84\n##$BF7= 499.84\n##$BF8= 499.84\n##$BYTORDA= 0\n##$CAGPARS= (0..11)\n0 0 0 0 0 0 0 0 0 0 0 0\n##$CFDGTYP= 0\n##$CFRGTYP= 9\n##$CHEMSTR= <none>\n##$CNST= (0..63)\n1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1\n1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1\n##$CPDPRG= (0..8)\n<> <> <> <> <> <> <> <> <>\n##$D= (0..63)\n0 2 0 0 0 0 0 0 0 0 0 0 2e-05 0 0 0 0.0002 0 0 0 0 0 0 0 0 0 0 0 0 0 0\n0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0\n##$DATE= 1472410533\n##$DE= 30\n##$DECBNUC= <off>\n##$DECIM= 2496\n##$DECNUC= <off>\n##$DECSTAT= 4\n##$DIGMOD= 1\n##$DIGTYP= 12\n##$DQDMODE= 0\n##$DR= 22\n##$DS= 4\n##$DSPFIRM= 0\n##$DSPFVS= 20\n##$DTYPA= 0\n##$EXP= <ZGCPPR>\n##$F1LIST= <>\n##$F2LIST= <>\n##$F3LIST= <>\n##$FCUCHAN= (0..9)\n0 2 1 0 0 0 0 0 0 0\n##$FL1= 0\n##$FL2= 0\n##$FL3= 0\n##$FL4= 0\n##$FOV= 0\n##$FQ1LIST= <>\n##$FQ2LIST= <>\n##$FQ3LIST= <>\n##$FQ4LIST= <>\n##$FQ5LIST= <>\n##$FQ6LIST= <>\n##$FQ7LIST= <>\n##$FQ8LIST= <>\n##$FRQLO3= 1241610.252432\n##$FRQLO3N= 0\n##$FS= (0..7)\n83 83 83 83 83 83 83 83\n##$FTLPGN= 0\n##$FW= 125000\n##$FnMODE= 0\n##$FnTYPE= 0\n##$GPNAM= (0..31)\n<> <> <> <> <> <> <> <> <> <> <> <> <> <> <> <> <> <> <> <> <> <> <> <>\n<> <> <> <> <> <> <> <>\n##$GPX= (0..31)\n0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0\n##$GPY= (0..31)\n0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0\n##$GPZ= (0..31)\n0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0\n##$GRDPROG= <>\n##$GRPDLY= 67.9842376708984\n##$HDDUTY= 20\n##$HDRATE= 1\n##$HGAIN= (0..3)\n0 0 0 0\n##$HL1= 0\n##$HL2= 0\n##$HL3= 0\n##$HL4= 0\n##$HOLDER= 0\n##$HPMOD= (0..7)\n0 0 0 0 0 0 0 0\n##$HPPRGN= 0\n##$IN= (0..63)\n0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0\n0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0\n##$INF= (0..7)\n0 0 0 0 0 0 0 0\n##$INP= (0..63)\n0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0\n0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0\n##$INSTRUM= <spect>\n##$L= (0..31)\n1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1\n##$LFILTER= 500\n##$LGAIN= 5\n##$LINPSTP= 0\n##$LOCKED= yes\n##$LOCKFLD= 4422\n##$LOCKGN= 89.2824249267578\n##$LOCKPOW= -20\n##$LOCKPPM= 2.49000000953674\n##$LOCNUC= <2H>\n##$LOCPHAS= 39.83158\n##$LOCSHFT= yes\n##$LOCSW= 0\n##$LTIME= 0.25\n##$MASR= 4200\n##$MASRLST= <masrlst>\n##$MULEXPNO= (0..15)\n0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0\n##$NBL= 1\n##$NC= -6\n##$NLOGCH= 1\n##$NOVFLW= 0\n##$NS= 16\n##$NUC1= <1H>\n##$NUC2= <13C>\n##$NUC3= <off>\n##$NUC4= <off>\n##$NUC5= <off>\n##$NUC6= <off>\n##$NUC7= <off>\n##$NUC8= <off>\n##$NUCLEUS= <off>\n##$NUSLIST= <automatic>\n##$NusAMOUNT= 25\n##$NusFPNZ= no\n##$NusJSP= 0\n##$NusSEED= 54321\n##$NusT2= 1\n##$NusTD= 0\n##$O1= 2374.12256814196\n##$O2= 6556.90096490957\n##$O3= 2374.12256814196\n##$O4= 2374.12256814196\n##$O5= 2374.12256814196\n##$O6= 2374.12256814196\n##$O7= 2374.12256814196\n##$O8= 2374.12256814196\n##$OVERFLW= 0\n##$P= (0..63)\n14.75 14.75 29.5 11.4 22.8 17.16 26 52 20000 26 52 80000 80000 1000 500\n0 1000 2500 100000 600 2000 0 0 0 2000 100 100000 14.75 0 1000 0 1900 20000\n0 0 0 40000 0 0 192 2000 0 0 3600 240 0 80000 0 0 0 0 0 0 0 0 0 0 0 0 0\n0 0 0 1500\n##$PACOIL= (0..15)\n3 0 2 4 1 0 0 0 0 0 0 0 0 0 0 0\n##$PAPS= 0\n##$PARMODE= 0\n##$PCPD= (0..9)\n0 80 70 0 0 0 0 0 0 0\n##$PEXSEL= (0..9)\n1 1 1 1 1 1 1 1 1 1\n##$PHCOR= (0..31)\n0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0\n##$PHLIST= <>\n##$PHP= 1\n##$PH_ref= 0\n##$PL= (0..63)\n120 120 120 120 120 120 120 120 120 120 120 120 120 120 120 120 120 120\n120 120 120 120 120 120 120 120 120 120 120 120 120 120 120 120 120 120\n120 120 120 120 120 120 120 120 120 120 120 120 120 120 120 120 120 120\n120 120 120 120 120 120 120 120 120 120\n##$PLSTEP= 0.1\n##$PLSTRT= -6\n##$PLW= (0..63)\n0 20.5 32 0 0 0 0 0 0 0.0001784 6.5977 0.55062 0.84872 0.42432 0 6.152\n0 0 20.5 0.69688 0 0.06654 0 0 0.0073933 0.8528 0 1.784 0 6.5977 0.84872\n3.3949 7.1361e-06 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0\n0 0 0 0\n##$PLWMAX= (0..7)\n103.71 272.61 0 0 0 0 0 0\n##$POWMOD= 0\n##$PQPHASE= 0\n##$PQSCALE= 1\n##$PR= 1\n##$PRECHAN= (0..15)\n-1 4 -1 0 -1 2 3 -1 -1 -1 -1 -1 -1 -1 -1 -1\n##$PRGAIN= 0\n##$PROBHD= <5 mm CPTXO 13C/D-1H/15N Z-GRD Z108641/0002\n>\n##$PULPROG= <zgcppr>\n##$PW= 0\n##$PYNM= <>\n##$QNP= 0\n##$RD= 0\n##$RECCHAN= (0..15)\n0 2 1 0 0 0 0 0 0 0 0 0 0 0 0 0\n##$RECPH= 0\n##$RECPRE= (0..15)\n-1 4 0 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1\n##$RECPRFX= (0..15)\n-1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1\n##$RECSEL= (0..15)\n0 1 2 0 0 0 0 0 0 0 0 0 0 0 0 0\n##$RG= 80.6\n##$RO= 0\n##$ROUTWD1= (0..23)\n0 2 2 2 2 2 2 2 0 0 0 0 0 0 0 0 0 0 0 0 1 1 0 0\n##$ROUTWD2= (0..23)\n0 2 2 2 2 2 2 2 0 0 0 0 0 0 0 0 0 0 1 0 1 1 0 0\n##$RSEL= (0..15)\n0 1 2 0 0 0 0 0 0 0 0 0 0 0 0 0\n##$S= (0..7)\n83 83 83 83 83 83 83 83\n##$SELREC= (0..9)\n0 0 0 0 0 0 0 0 0 0\n##$SFO1= 499.842374122568\n##$SFO2= 125.691089368965\n##$SFO3= 499.842374122568\n##$SFO4= 499.842374122568\n##$SFO5= 499.842374122568\n##$SFO6= 499.842374122568\n##$SFO7= 499.842374122568\n##$SFO8= 499.842374122568\n##$SOLVENT= <DMSO>\n##$SOLVOLD= <off>\n##$SP= (0..63)\n120 120 120 120 120 120 120 120 120 120 120 120 120 120 120 120 120 120\n120 120 120 120 120 120 120 120 120 120 120 120 120 120 120 120 120 120\n120 120 120 120 120 120 120 120 120 120 120 120 120 120 120 120 120 120\n120 120 120 120 120 120 120 120 120 120\n##$SPECTR= 0\n##$SPINCNT= 0\n##$SPNAM= (0..63)\n<> <Gaus1_270.1000> <Gaus1_180r.1000> <Crp60,0.5,20.1> <Bip720,100,10.1>\n<Squa100.1000> <Squa100.1000> <Crp60comp.4> <Squa100.1000> <> <Squa100.1000>\n<Squa100.1000> <> <> <Crp32,1.5,20.2> <> <> <> <Crp60_xfilt.2> <Sinc1.1000>\n<Sinc1.1000> <Sinc1.1000> <Sinc1.1000> <> <> <> <Q3.1000> <> <> <Crp60,20,20.10>\n<Bip720,50,20.1> <Crp32,1.5,20.2> <Q3.1000> <> <Gaus1_180r.1000> <> <>\n<> <> <> <> <> <> <> <> <> <> <> <> <> <> <> <> <> <> <> <> <> <> <> <>\n<> <> <>\n##$SPOAL= (0..63)\n0.5 1 0.5 0.5 0.5 0.5 0.5 0.5 0.5 0.5 0.5 0.5 0.5 0.5 0.5 0.5 0.5 0.5 0.5\n1 1 1 1 0.5 0.5 0.5 0.5 0.5 0.5 0.5 0.5 0.5 0.5 0.5 0.5 0.5 0.5 0.5 0.5\n0.5 0.5 0.5 0.5 0.5 0.5 0.5 0.5 0.5 0.5 0.5 0.5 0.5 0.5 0.5 0.5 0.5 0.5\n0.5 0.5 0.5 0.5 0.5 0.5 0.5\n##$SPOFFS= (0..63)\n0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0\n0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0\n##$SPPEX= (0..63)\n0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0\n0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0\n##$SPW= (0..63)\n0 3.7025e-05 1.6456e-05 6.3541 7.22 0.00446 0.0001784 6.3541 4.46e-07 0\n0.00446 0.00446 0 0 2.7111 0 0 0 1.5225 2.626737e-05 4.083177e-05 1.906554e-05\n0.0001028189 0 0 0 0.0004531 0 0 0.17036 4.9556 0.67777 0.055938 0 1.6456e-05\n0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0\n##$SUBNAM= (0..9)\n<> <> <> <> <> <> <> <> <> <>\n##$SW= 16.0306947302864\n##$SWIBOX= (0..19)\n0 1 3 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0\n##$SW_h= 8012.82051282051\n##$SWfinal= 0\n##$TD= 32768\n##$TD0= 1\n##$TE= 298.16\n##$TE1= 300\n##$TE2= 300\n##$TE3= 300\n##$TE4= 300\n##$TEG= 300\n##$TE_PIDX= 0\n##$TE_STAB= (0..9)\n0 0 0 0 0 0 0 0 0 0\n##$TL= (0..7)\n120 120 120 120 120 120 120 120\n##$TUNHIN= 0\n##$TUNHOUT= 0\n##$TUNXOUT= 0\n##$USERA1= <>\n##$USERA2= <>\n##$USERA3= <>\n##$USERA4= <>\n##$USERA5= <>\n##$V9= 5\n##$VALIST= <>\n##$VCLIST= <>\n##$VD= 0\n##$VDLIST= <>\n##$VPLIST= <>\n##$VTLIST= <>\n##$WBST= 1024\n##$WBSW= 20\n##$XGAIN= (0..3)\n0 0 0 0\n##$XL= 0\n##$YL= 0\n##$YMAX_a= 4955968\n##$YMIN_a= -4805296\n##$ZGOPTNS= <>\n##$ZL1= 120\n##$ZL2= 120\n##$ZL3= 120\n##$ZL4= 120\n##END=",
+  "is_error": false
+ },
+ {
+  "type": "thinking_delta",
+  "text": ""
+ },
+ {
+  "type": "block_stop",
+  "kind": "thinking"
+ },
+ {
+  "type": "usage",
+  "input_tokens": 2,
+  "output_tokens": 248,
+  "cache_read_input_tokens": 668
+ },
+ {
+  "type": "tool_use",
+  "id": "toolu_bdrk_01ESMC56tFM6GDMXC33aYiZg",
+  "name": "python",
+  "input": {
+   "code": "\nimport nmrglue as ng, numpy as np, os\nprint(os.listdir('./bmse001209/1H'))\ndic, data = ng.bruker.read('./bmse001209/1H')\nprint(data.shape, data.dtype)\nprint(data[:5])\n"
+  }
+ },
+ {
+  "type": "tool_result",
+  "id": "toolu_bdrk_01ESMC56tFM6GDMXC33aYiZg",
+  "name": "python",
+  "text": "['pulseprogram', 'fid', 'acqu', 'acqus']\n(16384,) complex128\n[0.+0.j 0.+0.j 0.+0.j 0.+0.j 0.+0.j]",
+  "is_error": false
+ },
+ {
+  "type": "thinking_delta",
+  "text": ""
+ },
+ {
+  "type": "block_stop",
+  "kind": "thinking"
+ },
+ {
+  "type": "usage",
+  "input_tokens": 2,
+  "output_tokens": 141,
+  "cache_read_input_tokens": 7171
+ },
+ {
+  "type": "tool_use",
+  "id": "toolu_bdrk_01PX5QEhtwVerLYj94Cispyr",
+  "name": "python",
+  "input": {
+   "code": "\nimport numpy as np\nprint(np.abs(data[:20]))\nprint(np.argmax(np.abs(data)), np.abs(data).max())\nprint(np.abs(data[-5:]))\n"
+  }
+ },
+ {
+  "type": "tool_result",
+  "id": "toolu_bdrk_01PX5QEhtwVerLYj94Cispyr",
+  "name": "python",
+  "text": "[stderr]\nTraceback (most recent call last):\n  File \"<stdin>\", line 3, in <module>\nNameError: name 'data' is not defined\nsrun: error: emb0706: task 0: Exited with exit code 1",
+  "is_error": true
+ },
+ {
+  "type": "thinking_delta",
+  "text": ""
+ },
+ {
+  "type": "block_stop",
+  "kind": "thinking"
+ },
+ {
+  "type": "usage",
+  "input_tokens": 2,
+  "output_tokens": 343,
+  "cache_read_input_tokens": 7495
+ },
+ {
+  "type": "tool_use",
+  "id": "toolu_bdrk_01PLjLJK1ygGzJoKpKb4Nrpr",
+  "name": "python",
+  "input": {
+   "code": "\ncode = '''\nimport nmrglue as ng, numpy as np\ndic, data = ng.bruker.read('./bmse001209/1H')\nSW_h = dic['acqus']['SW_h']; SFO1 = dic['acqus']['SFO1']; BF1=dic['acqus']['BF1']\nO1 = dic['acqus']['O1']; grpdly = dic['acqus']['GRPDLY']; TD=dic['acqus']['TD']\n'''\nopen('load.py','w').write(code)\nexec(code)\nimport numpy as np\nprint(np.abs(data[:20]))\nprint(np.argmax(np.abs(data)), np.abs(data).max(), np.abs(data[-5:]))\nprint(SW_h, SFO1, BF1, O1, grpdly, TD)\n"
+  }
+ },
+ {
+  "type": "tool_result",
+  "id": "toolu_bdrk_01PLjLJK1ygGzJoKpKb4Nrpr",
+  "name": "python",
+  "text": "[  0.           0.           0.           0.           0.\n  16.          32.06243908  32.24903099  48.          54.14794548\n  88.29496022 107.68936809 130.24592124 185.82787735 219.67248348\n 274.64158462 351.8891871  428.65487283 510.78860598 624.66390963]\n76 5607683.502441271 [379.77888304 498.46163343 483.6496666  359.27287679 358.94985722]\n8012.82051282051 499.842374122568 499.84 2374.12256814196 67.9842376708984 32768",
+  "is_error": false
+ },
+ {
+  "type": "thinking_delta",
+  "text": ""
+ },
+ {
+  "type": "block_stop",
+  "kind": "thinking"
+ },
+ {
+  "type": "usage",
+  "input_tokens": 2,
+  "output_tokens": 887,
+  "cache_read_input_tokens": 7720
+ },
+ {
+  "type": "tool_use",
+  "id": "toolu_bdrk_01GAg4XTUJkmeetAGGcHcRT5",
+  "name": "python",
+  "input": {
+   "code": "\nimport nmrglue as ng, numpy as np\nexec(open('load.py').read())\n# remove digital filter\nd = ng.bruker.remove_digital_filter(dic, data)\nd = ng.proc_base.zf_size(ng.proc_base.em(d, lb=0.3/ (SW_h) ), 65536)   # lb in fraction of sw\nspec = ng.proc_base.fft(ng.proc_base.rev(d)) if False else ng.proc_base.fft(d)\nspec = ng.proc_base.di(ng.proc_base.ps(spec,p0=0,p1=0))\n# frequency axis\nn=len(spec)\nhz = (np.arange(n)-n/2)*(SW_h/n)   # offset from carrier, need orientation\nprint(n)\n# auto phase on complex\nsp = ng.proc_base.fft(d)\nph, p0p1 = ng.proc_autophase.autops(sp, 'acme', p0=0.0, p1=0.0, return_phases=True)\nprint(p0p1)\nnp.save('sp.npy', sp)\n"
+  }
+ },
+ {
+  "type": "tool_result",
+  "id": "toolu_bdrk_01GAg4XTUJkmeetAGGcHcRT5",
+  "name": "python",
+  "text": "65536\nOptimization terminated successfully.\n         Current function value: 8410561.657584\n         Iterations: 118\n         Function evaluations: 221\n[ 66.37456225 207.24201057]",
+  "is_error": false
+ },
+ {
+  "type": "thinking_delta",
+  "text": ""
+ },
+ {
+  "type": "block_stop",
+  "kind": "thinking"
+ },
+ {
+  "type": "usage",
+  "input_tokens": 2,
+  "output_tokens": 369,
+  "cache_read_input_tokens": 8252
+ },
+ {
+  "type": "tool_use",
+  "id": "toolu_bdrk_015m1C7yLaUJvh9dne1zH6k1",
+  "name": "python",
+  "input": {
+   "code": "\nimport nmrglue as ng, numpy as np\nsp=np.load('sp.npy')\nexec(open('load.py').read())\nmag=np.abs(sp)\nn=len(sp)\n# ppm axis: nmrglue fft output index 0 = most positive? use unit_conversion via udic\nudic = ng.bruker.guess_udic(dic, data)\nprint(udic[0])\n"
+  }
+ },
+ {
+  "type": "tool_result",
+  "id": "toolu_bdrk_015m1C7yLaUJvh9dne1zH6k1",
+  "name": "python",
+  "text": "{'sw': 8012.82051282051, 'complex': True, 'obs': 499.842374122568, 'car': 2374.12256814196, 'size': 16384, 'label': '1H', 'encoding': 'direct', 'time': True, 'freq': False}\n\n[stderr]\n/gpfs/home/smansfield/claude-jobs/envs/nmr-sandbox/lib/python3.11/site-packages/nmrglue/fileio/bruker.py:151: UserWarning: The chemical shift referencing was not corrected for \"sr\".\n  warn('The chemical shift referencing was not corrected for \"sr\".')",
+  "is_error": false
+ },
+ {
+  "type": "usage",
+  "input_tokens": 2,
+  "output_tokens": 410,
+  "cache_read_input_tokens": 9208
+ },
+ {
+  "type": "tool_use",
+  "id": "toolu_bdrk_01P1NzwcfUjSho6mCQ7WwKJD",
+  "name": "python",
+  "input": {
+   "code": "\nimport nmrglue as ng, numpy as np\nsp=np.load('sp.npy')\nexec(open('load.py').read())\nudic = ng.bruker.guess_udic(dic, data)\nudic[0]['size']=len(sp); udic[0]['complex']=False; udic[0]['time']=False; udic[0]['freq']=True\nuc = ng.fileiobase.uc_from_udic(udic)\nppm = uc.ppm_scale()\nprint(ppm[0], ppm[-1])\nmag=np.abs(sp)\nidx=np.argsort(mag)[::-1][:4000]\n# cluster\nsel=np.sort(idx)\ngroups=[]\ncur=[sel[0]]\nfor i in sel[1:]:\n    if i-cur[-1]<=30: cur.append(i)\n    else: groups.append(cur); cur=[i]\ngroups.append(cur)\nfor g in groups:\n    c=g[int(np.argmax(mag[g]))]\n    print(f\"{ppm[c]:8.3f}  {mag[c]:12.0f}  width={len(g)}\")\n"
+  }
+ },
+ {
+  "type": "tool_result",
+  "id": "toolu_bdrk_01P1NzwcfUjSho6mCQ7WwKJD",
+  "name": "python",
+  "text": "12.76508986608571 -3.2653602552113057\n   8.273     907347214  width=1403\n   6.991      44991093  width=4\n   6.637      81116954  width=294\n   6.569      93384623  width=275\n   6.195      80141973  width=283\n   6.092     135808015  width=64\n   3.548     258941866  width=243\n   2.858     251940196  width=236\n   2.771     491362571  width=180\n   2.690     425635059  width=257\n   0.978      46566734  width=127\n   0.506     419030343  width=222\n   0.467     429062261  width=218\n   0.294      51999236  width=194\n\n[stderr]\n/gpfs/home/smansfield/claude-jobs/envs/nmr-sandbox/lib/python3.11/site-packages/nmrglue/fileio/bruker.py:151: UserWarning: The chemical shift referencing was not corrected for \"sr\".\n  warn('The chemical shift referencing was not corrected for \"sr\".')",
+  "is_error": false
+ },
+ {
+  "type": "thinking_delta",
+  "text": ""
+ },
+ {
+  "type": "block_stop",
+  "kind": "thinking"
+ },
+ {
+  "type": "usage",
+  "input_tokens": 2,
+  "output_tokens": 1696,
+  "cache_read_input_tokens": 9789
+ },
+ {
+  "type": "tool_use",
+  "id": "toolu_bdrk_01NP2xq1jgvSqJCuSretgLT1",
+  "name": "python",
+  "input": {
+   "code": "\nimport nmrglue as ng, numpy as np\nexec(open('load.py').read())\nn=65536\nfid = ng.proc_base.zf_size(ng.proc_base.em(data, lb=0.3/SW_h), n)\nsp = ng.proc_base.fft(fid)\ndef metric(s):\n    r=s.real\n    return (np.abs(r)-r).sum()   # minimized when absorptive positive\nfor sign in (1,-1):\n    p1 = sign*grpdly*360\n    best=None\n    for p0 in np.arange(0,360,1.0):\n        s=ng.proc_base.ps(sp,p0=p0,p1=p1)\n        m=metric(s)\n        if best is None or m<best[0]: best=(m,p0)\n    print(sign,best)\n"
+  }
+ },
+ {
+  "type": "tool_result",
+  "id": "toolu_bdrk_01NP2xq1jgvSqJCuSretgLT1",
+  "name": "python",
+  "text": "1 (np.float64(312115429127.2294), np.float64(194.0))\n-1 (np.float64(594119982891.9799), np.float64(51.0))",
+  "is_error": false
+ },
+ {
+  "type": "thinking_delta",
+  "text": ""
+ },
+ {
+  "type": "block_stop",
+  "kind": "thinking"
+ },
+ {
+  "type": "usage",
+  "input_tokens": 2,
+  "output_tokens": 381,
+  "cache_read_input_tokens": 10524
+ },
+ {
+  "type": "tool_use",
+  "id": "toolu_bdrk_012Jumh5LaRAR5cJrahys9wY",
+  "name": "python",
+  "input": {
+   "code": "\nimport nmrglue as ng, numpy as np\nfrom scipy.optimize import minimize\nexec(open('load.py').read())\nn=65536\nfid = ng.proc_base.zf_size(ng.proc_base.em(data, lb=0.3/SW_h), n)\nsp = ng.proc_base.fft(fid)\ndef metric(p):\n    s=ng.proc_base.ps(sp,p0=p[0],p1=p[1]).real\n    return (np.abs(s)-s).sum()/1e9\nres=minimize(metric,[194.0,grpdly*360],method='Nelder-Mead',options={'xatol':0.01,'fatol':1e-6,'maxiter':5000})\nprint(res.x, res.fun, metric([194,grpdly*360]))\nnp.save('spc.npy', ng.proc_base.ps(sp,p0=res.x[0],p1=res.x[1]))\n"
+  }
+ },
+ {
+  "type": "tool_result",
+  "id": "toolu_bdrk_012Jumh5LaRAR5cJrahys9wY",
+  "name": "python",
+  "text": "[  212.71227665 24407.96037861] 282.7441810592799 312.1154291272294",
+  "is_error": false
+ },
+ {
+  "type": "thinking_delta",
+  "text": ""
+ },
+ {
+  "type": "block_stop",
+  "kind": "thinking"
+ },
+ {
+  "type": "usage",
+  "input_tokens": 2,
+  "output_tokens": 643,
+  "cache_read_input_tokens": 12277
+ },
+ {
+  "type": "tool_use",
+  "id": "toolu_bdrk_01TnAw6uEcmCqSVQrVUe4yin",
+  "name": "python",
+  "input": {
+   "code": "\nimport nmrglue as ng, numpy as np\nexec(open('load.py').read())\ns=np.load('spc.npy').real\nudic = ng.bruker.guess_udic(dic, data); udic[0].update(size=len(s),complex=False,time=False,freq=True)\nuc=ng.fileiobase.uc_from_udic(udic); ppm=uc.ppm_scale()\n# baseline: iterative asymmetric (airPLS-lite) via SNIP-ish median\nbl = ng.proc_bl.baseline_corrector(s, wd=40)\nprint(np.std(s[:2000]), np.std(bl[:2000]))\nnp.save('bl.npy', bl); np.save('ppm.npy', ppm)\n# peak list on baseline corrected\nnoise=np.std(bl[(ppm>11)&(ppm<12.5)])\nprint('noise',noise, bl.max())\npk = ng.peakpick.pick(bl, pthres=20*noise, algorithm='downward', est_params=True, cluster=True, c_ndil=10)\nprint(len(pk))\nfor p in pk:\n    print(f\"{ppm[int(round(p[0]))]:8.4f} {bl[int(round(p[0]))]:12.0f} cID={p['cID']}\")\n"
+  }
+ },
+ {
+  "type": "tool_result",
+  "id": "toolu_bdrk_01TnAw6uEcmCqSVQrVUe4yin",
+  "name": "python",
+  "text": "468944.15911171696 301162.75276176987\nnoise 9671.879007542653 879578677.2639687\n862\n 12.7646       925096 cID=1\n  9.5363       197715 cID=2\n  9.4998     22932715 cID=2\n  8.2728    879578677 cID=3\n  7.4130       238910 cID=4\n  7.1298       221890 cID=5\n  6.9906     46925198 cID=6\n  6.8558       404275 cID=7\n  6.8487       194802 cID=7\n  6.5699     94688281 cID=8\n  6.0924    136201471 cID=9\n  5.0954       387997 cID=10\n  5.0868       399914 cID=10\n  4.6742     23698195 cID=11\n  4.5088       197680 cID=11\n  3.5394    255199566 cID=12\n  2.8579    252632791 cID=13\n  2.7704    449134063 cID=14\n  2.6901    423244875 cID=15\n  0.9647     41238236 cID=16\n  0.5050    340690987 cID=17\n  0.4661    393529772 cID=18\n 12.7578       851574 cID=1\n 12.7548       811690 cID=1\n 12.7533       803359 cID=1\n 12.7521       792721 cID=1\n 12.7477       746654 cID=1\n 12.7465       738152 cID=1\n 12.7411       680949 cID=1\n 12.7392       663328 cID=1\n 12.7379       649726 cID=1\n 12.7362       644323 cID=1\n 12.7348       622631 cID=1\n 12.7335       605014 cID=1\n 12.7289       558188 cID=1\n 12.7274       549034 cID=1\n 12.7245       517249 cID=1\n 12.7225       502817 cID=1\n 12.7213       487320 cID=1\n 12.7191       473498 cID=1\n 12.7120       412242 cID=1\n 12.7098       390739 cID=1\n 12.7052       340447 cID=1\n 12.6995       306226 cID=1\n 12.7008       303162 cID=1\n 12.6981       280681 cID=1\n 12.6971       269927 cID=1\n 12.6954       258296 cID=1\n 12.6929       237812 cID=1\n 12.6917       226839 cID=1\n 12.6880       194536 cID=1\n  9.5064      1772568 cID=2\n  9.5106       785475 cID=2\n  9.5115       715181 cID=2\n  9.5125       663536 cID=2\n  9.5135       607429 cID=2\n  9.5145       563762 cID=2\n  9.5155       522975 cID=2\n  9.5164       490752 cID=2\n  9.5174       460915 cID=2\n  9.5184       425614 cID=2\n  9.5194       409592 cID=2\n  9.5204       387749 cID=2\n  9.5216       375719 cID=2\n  9.5223       356949 cID=2\n  9.5235       338561 cID=2\n  9.5245       325369 cID=2\n  9.5255       295362 cID=2\n  9.5274       276592 cID=2\n  9.5282       256773 cID=2\n  9.5294       247299 cID=2\n  9.5304       246123 cID=2\n  9.5314       229113 cID=2\n  9.5321       216965 cID=2\n  9.5353       213787 cID=2\n  9.5333       213587 cID=2\n  9.5340       206699 cID=2\n  8.2599    879493950 cID=3\n  8.2484    816949125 cID=3\n  8.2352    766725752 cID=3\n  8.3643     20449429 cID=3\n  8.3775     18798206 cID=3\n  8.3890     17726188 cID=3\n  8.4020     16443093 cID=3\n  8.4558     12747602 cID=3\n  8.4680     12321082 cID=3\n  8.4507      9288049 cID=3\n  8.4517      9279047 cID=3\n  8.4639      8862094 cID=3\n  8.4649      8836625 cID=3\n  8.5160      6892511 cID=3\n  8.5466      6117500 cID=3\n  8.5583      5873468 cID=3\n  8.5678      5678943 cID=3\n  8.5735      5581444 cID=3\n  8.5813      5431780 cID=3\n  8.5825      5428234 cID=3\n  8.5877      5316052 cID=3\n  8.5916      5259976 cID=3\n  8.5933      5235737 cID=3\n  8.6006      5104676 cID=3\n  8.6018      5089685 cID=3\n  8.6048      5048343 cID=3\n  8.6094      4988324 cID=3\n  8.6133      4915006 cID=3\n  8.6158      4883368 cID=3\n  8.6199      4821780 cID=3\n  8.6219      4800320 cID=3\n  8.6258      4737621 cID=3\n  8.6302      4673590 cID=3\n  8.6324      4667281 cID=3\n  8.6334      4649570 cID=3\n  8.6354      4629516 cID=3\n  8.6398      4565483 cID=3\n  8.6424      4528358 cID=3\n  8.6459      4521835 cID=3\n  8.6447      4519285 cID=3\n  8.6481      4499025 cID=3\n  8.6505      4451632 cID=3\n  8.6542      4394105 cID=3\n  8.6554      4380880 cID=3\n  8.6586      4358983 cID=3\n  8.6569      4348277 cID=3\n  8.6598      4344194 cID=3\n  8.6615      4316611 cID=3\n  8.6637      4293993 cID=3\n  8.6664      4247379 cID=3\n  8.6689      4232146 cID=3\n  8.6679      4230991 cID=3\n  8.6718      4180704 cID=3\n  8.6738      4172140 cID=3\n  8.6782      4107963 cID=3\n  8.6791      4106800 cID=3\n  8.6813      4077340 cID=3\n  8.6833      4066442 cID=3\n  8.6889      3990670 cID=3\n  8.6901      3980564 cID=3\n  8.6911      3979944 cID=3\n  8.6926      3965081 cID=3\n  8.6943      3950386 cID=3\n  8.6970      3918268 cID=3\n  8.7007      3878676 cID=3\n  8.7051      3827146 cID=3\n  8.7068      3821044 cID=3\n  8.7100      3784105 cID=3\n  8.7124      3772977 cID=3\n  8.7153      3733214 cID=3\n  8.7166      3726949 cID=3\n  8.7197      3703320 cID=3\n  8.7237      3646670 cID=3\n  8.7256      3639504 cID=3\n  8.7276      3615588 cID=3\n  8.7288      3609452 cID=3\n  8.7298      3606304 cID=3\n  8.7327      3581443 cID=3\n  8.7337      3569643 cID=3\n  8.7356      3557807 cID=3\n  8.7381      3517067 cID=3\n  8.7403      3510136 cID=3\n  8.7427      3475063 cID=3\n  8.7445      3471370 cID=3\n  8.7459      3462819 cID=3\n  8.7469      3455585 cID=3\n  8.7481      3439924 cID=3\n  8.7491      3439839 cID=3\n  8.7503      3414547 cID=3\n  8.7511      3410378 cID=3\n  8.7523      3395756 cID=3\n  8.7535      3392748 cID=3\n  8.7545      3382782 cID=3\n  8.7562      3379477 cID=3\n  8.7572      3378472 cID=3\n  8.7584      3364560 cID=3\n  8.7596      3356964 cID=3\n  8.7613      3339895 cID=3\n  8.7626      3337126 cID=3\n  8.7665      3309361 cID=3\n  8.7652      3305953 cID=3\n  8.7679      3305606 cID=3\n  8.7692      3281409 cID=3\n  8.7704      3279742 cID=3\n  8.7716      3273229 cID=3\n  8.7736      3250429 cID=3\n  8.7755      3236398 cID=3\n  8.7767      3227102 cID=3\n  8.7797      3207191 cID=3\n  8.7831      3192558 cID=3\n  8.7816      3190740 cID=3\n  8.7846      3175570 cID=3\n  8.7858      3161887 cID=3\n  8.7877      3157234 cID=3\n  8.7907      3136593 cID=3\n  8.7919      3132222 cID=3\n  8.7958      3102851 cID=3\n  8.8012      3093866 cID=3\n  8.7992      3090078 cID=3\n  8.7970      3089843 cID=3\n  8.7983      3086761 cID=3\n  8.8066      3044680 cID=3\n  8.8103      3000111 cID=3\n  8.8132      2990615 cID=3\n  8.8122      2990469 cID=3\n  8.8156      2985670 cID=3\n  8.8171      2964415 cID=3\n  8.8200      2948399 cID=3\n  8.8213      2930944 cID=3\n  8.8232      2929811 cID=3\n  8.8222      2927397 cID=3\n  8.8254      2904237 cID=3\n  8.8262      2900870 cID=3\n  8.8279      2897230 cID=3\n  8.8313      2881913 cID=3\n  8.8301      2873868 cID=3\n  8.8337      2864757 cID=3\n  8.8362      2847529 cID=3\n  8.8398      2827098 cID=3\n  8.8389      2826595 cID=3\n  8.8408      2817341 cID=3\n  8.8440      2790660 cID=3\n  8.8469      2776407 cID=3\n  8.8489      2775179 cID=3\n  8.8521      2752419 cID=3\n  8.8531      2746431 cID=3\n  8.8557      2732773 cID=3\n  8.8589      2722652 cID=3\n  8.8580      2715324 cID=3\n  8.8602      2705396 cID=3\n  8.8624      2695600 cID=3\n  8.8646      2678047 cID=3\n  8.8675      2664307 cID=3\n  8.8687      2661279 cID=3\n  8.8734      2649363 cID=3\n  8.8707      2647651 cID=3\n  8.8719      2640546 cID=3\n  8.8761      2617932 cID=3\n  8.8787      2615285 cID=3\n  8.8773      2613822 cID=3\n  8.8809      2601296 cID=3\n  8.8836      2592378 cID=3\n  8.8822      2591362 cID=3\n  8.8856      2582756 cID=3\n  8.8888      2558399 cID=3\n  8.8900      2554248 cID=3\n  8.8951      2528869 cID=3\n  8.8937      2526034 cID=3\n  8.8968      2525129 cID=3\n  8.8929      2524159 cID=3\n  8.9015      2498554 cID=3\n  8.8990      2497802 cID=3\n  8.9005      2494813 cID=3\n  8.9030      2490074 cID=3\n  8.9039      2481213 cID=3\n  8.9064      2480537 cID=3\n  8.9052      2480474 cID=3\n  8.9079      2477568 cID=3\n  8.9152      2445688 cID=3\n  8.9186      2420720 cID=3\n  8.9196      2416443 cID=3\n  8.9233      2399460 cID=3\n  8.9267      2383241 cID=3\n  8.9286      2372892 cID=3\n  8.9301      2368398 cID=3\n  8.9311      2365791 cID=3\n  8.9326      2352679 cID=3\n  8.9335      2352632 cID=3\n  8.9348      2351156 cID=3\n  8.9360      2343848 cID=3\n  8.9382      2330080 cID=3\n  8.9401      2326128 cID=3\n  8.9433      2319277 cID=3\n  8.9421      2317176 cID=3\n  8.9467      2302665 cID=3\n  8.9480      2302327 cID=3\n  8.9497      2294557 cID=3\n  8.9450      2294190 cID=3\n  8.9511      2280071 cID=3\n  8.9541      2272905 cID=3\n  8.9558      2267533 cID=3\n  8.9585      2245395 cID=3\n  8.9604      2239728 cID=3\n  8.9626      2239540 cID=3\n  8.9644      2219810 cID=3\n  8.9656      2216031 cID=3\n  8.9688      2209606 cID=3\n  8.9668      2209476 cID=3\n  8.9697      2203959 cID=3\n  8.9737      2193043 cID=3\n  8.9714      2188568 cID=3\n  8.9768      2187519 cID=3\n  8.9749      2185416 cID=3\n  8.9815      2166278 cID=3\n  8.9803      2165885 cID=3\n  8.9788      2163313 cID=3\n  8.9832      2152883 cID=3\n  8.9847      2141812 cID=3\n  8.9876      2132949 cID=3\n  8.9886      2129393 cID=3\n  8.9864      2128424 cID=3\n  8.9896      2124352 cID=3\n  8.9922      2120750 cID=3\n  8.9913      2120092 cID=3\n  8.9937      2113655 cID=3\n  9.0118      1373798 cID=3\n  9.0140      1324303 cID=3\n  9.0162      1272414 cID=3\n  9.0226      1137816 cID=3\n  9.0265      1039087 cID=3\n  9.0297       973123 cID=3\n  9.0326       918319 cID=3\n  9.0365       827260 cID=3\n  9.0387       784883 cID=3\n  9.0424       707149 cID=3\n  6.9872     35520980 cID=6\n  6.9940     33894221 cID=6\n  6.9838     18120666 cID=6\n  6.9975     16686297 cID=6\n  7.0229       335131 cID=6\n  7.0261       258653 cID=6\n  6.8519       332030 cID=7\n  6.8593       306256 cID=7\n  6.6337     77789795 cID=8\n  6.6142     61166496 cID=8\n  6.5484     54966821 cID=8\n  6.7436      1107614 cID=8\n  6.7458      1093221 cID=8\n  6.7494      1086591 cID=8\n  6.7502      1084657 cID=8\n  6.7470      1084508 cID=8\n  6.7482      1081675 cID=8\n  6.7526      1080103 cID=8\n  6.7538      1078009 cID=8\n  6.7548      1067858 cID=8\n  6.7560      1057703 cID=8\n  6.7572      1052629 cID=8\n  6.7665       930257 cID=8\n  6.7697       892714 cID=8\n  6.7709       888840 cID=8\n  6.7731       875559 cID=8\n  6.7753       872246 cID=8\n  6.7766       866806 cID=8\n  6.7778       857127 cID=8\n  6.7798       847898 cID=8\n  6.7807       839844 cID=8\n  6.7844       764677 cID=8\n  6.7898       648715 cID=8\n  6.7922       604474 cID=8\n  6.7986       525294 cID=8\n  6.8005       503833 cID=8\n  6.8037       470637 cID=8\n  6.8071       442750 cID=8\n  6.8062       431429 cID=8\n  6.8157       289489 cID=8\n  6.8182       262648 cID=8\n  6.8204       240153 cID=8\n  6.8223       220685 cID=8\n  6.1956     82226517 cID=9\n  6.1846     66247689 cID=9\n  6.2066     64668872 cID=9\n  6.1249       819988 cID=9\n  6.1237       807174 cID=9\n  6.1222       803754 cID=9\n  6.0471       498650 cID=9\n  6.0459       468131 cID=9\n  6.0449       451198 cID=9\n  4.6942     21261547 cID=11\n  4.6683     18126693 cID=11\n  4.6881     17479854 cID=11\n  4.6805     16324879 cID=11\n  4.7003     10680173 cID=11\n  4.6167      1116187 cID=11\n  4.6108       948221 cID=11\n  4.6000       703572 cID=11\n  4.5971       654728 cID=11\n  4.5536       625096 cID=11\n  4.5526       624413 cID=11\n  4.5519       620206 cID=11\n  4.5325       619078 cID=11\n  4.5944       608990 cID=11\n  4.5929       595049 cID=11\n  4.5907       562314 cID=11\n  4.5470       550977 cID=11\n  4.5482       549322 cID=11\n  4.5379       534806 cID=11\n  4.5369       533687 cID=11\n  4.5452       517647 cID=11\n  4.5271       502003 cID=11\n  4.5428       484737 cID=11\n  4.5421       484423 cID=11\n  4.5597       483268 cID=11\n  4.5797       437711 cID=11\n  4.5756       395129 cID=11\n  4.5731       375802 cID=11\n  4.5707       352020 cID=11\n  4.5697       351945 cID=11\n  4.5646       351564 cID=11\n  4.5685       349854 cID=11\n  4.5205       323325 cID=11\n  4.5181       271626 cID=11\n  4.5127       218430 cID=11\n  4.5137       215492 cID=11\n  4.5095       197532 cID=11\n  3.5468    215375100 cID=12\n  3.3917       548291 cID=12\n  3.3860       435800 cID=12\n  3.3782       310459 cID=12\n  3.3770       289618 cID=12\n  3.3711       202311 cID=12\n  2.8619    196721402 cID=13\n  2.8741    163271018 cID=13\n  2.8782    125115136 cID=13\n  2.7545    349481868 cID=14\n  2.6940    347611015 cID=15\n  2.6155     11432608 cID=15\n  2.5994      9873287 cID=15\n  2.5363      7222657 cID=15\n  2.5397      6966902 cID=15\n  2.5615      6295263 cID=15\n  2.5456      5705623 cID=15\n  2.5189      5213631 cID=15\n  2.5145      5064705 cID=15\n  2.4898      4451931 cID=15\n  2.4878      4420779 cID=15\n  2.4847      4355381 cID=15\n  2.4825      4305499 cID=15\n  2.4759      4173331 cID=15\n  2.4727      4114351 cID=15\n  2.4675      4028391 cID=15\n  2.4651      4005967 cID=15\n  2.4614      3949731 cID=15\n  2.4538      3828702 cID=15\n  2.4499      3768820 cID=15\n  2.4448      3699006 cID=15\n  2.4421      3662451 cID=15\n  2.4401      3647120 cID=15\n  2.4377      3598436 cID=15\n  2.4333      3528209 cID=15\n  2.4316      3510487 cID=15\n  2.4301      3502468 cID=15\n  2.4262      3449346 cID=15\n  2.4213      3391331 cID=15\n  2.4194      3367858 cID=15\n  2.4181      3348936 cID=15\n  2.4152      3318746 cID=15\n  2.4103      3263878 cID=15\n  2.4088      3244286 cID=15\n  2.4076      3234100 cID=15\n  2.4057      3210101 cID=15\n  2.4037      3187093 cID=15\n  2.4013      3165305 cID=15\n  2.3998      3149717 cID=15\n  2.3988      3140427 cID=15\n  2.3964      3124078 cID=15\n  2.3973      3123851 cID=15\n  2.3944      3094121 cID=15\n  2.3917      3069883 cID=15\n  2.3885      3045837 cID=15\n  2.3893      3040787 cID=15\n  2.3861      3019703 cID=15\n  2.3839      2993383 cID=15\n  2.3824      2975359 cID=15\n  2.3805      2959023 cID=15\n  2.3778      2942195 cID=15\n  2.3792      2941035 cID=15\n  2.3765      2929746 cID=15\n  2.3734      2890266 cID=15\n  2.3717      2864381 cID=15\n  2.3707      2862035 cID=15\n  2.3680      2838313 cID=15\n  2.3655      2817713 cID=15\n  2.3628      2798817 cID=15\n  2.3604      2772485 cID=15\n  2.3550      2718042 cID=15\n  2.3536      2713952 cID=15\n  2.3501      2682986 cID=15\n  2.3469      2664402 cID=15\n  2.3452      2642262 cID=15\n  2.3438      2634594 cID=15\n  2.3423      2619722 cID=15\n  2.3399      2617999 cID=15\n  2.3411      2615986 cID=15\n  2.3362      2578544 cID=15\n  2.3372      2575972 cID=15\n  2.3335      2558661 cID=15\n  2.3320      2541159 cID=15\n  2.3308      2530403 cID=15\n  2.3274      2502357 cID=15\n  2.3264      2497997 cID=15\n  2.3240      2483733 cID=15\n  2.3225      2465322 cID=15\n  2.3213      2448954 cID=15\n  2.3200      2447612 cID=15\n  2.3186      2431094 cID=15\n  2.3164      2424595 cID=15\n  2.3149      2407669 cID=15\n  2.3134      2406115 cID=15\n  2.3103      2372837 cID=15\n  2.3093      2371809 cID=15\n  2.3083      2366837 cID=15\n  2.3066      2348584 cID=15\n  2.3049      2341145 cID=15\n  2.3027      2320463 cID=15\n  2.3015      2311503 cID=15\n  2.2990      2308982 cID=15\n  2.3005      2308920 cID=15\n  2.2970      2290648 cID=15\n  2.2953      2275938 cID=15\n  2.2931      2262418 cID=15\n  2.2912      2256840 cID=15\n  2.2897      2232211 cID=15\n  2.2882      2227633 cID=15\n  2.2860      2222879 cID=15\n  2.2836      2203255 cID=15\n  2.2824      2197178 cID=15\n  2.2787      2163653 cID=15\n  2.2755      2141620 cID=15\n  2.2741      2140735 cID=15\n  2.2723      2133775 cID=15\n  2.2699      2116685 cID=15\n  2.2675      2099474 cID=15\n  2.2657      2084476 cID=15\n  2.2643      2072791 cID=15\n  2.2630      2067302 cID=15\n  2.2616      2060759 cID=15\n  2.2591      2054133 cID=15\n  2.2564      2039040 cID=15\n  2.2523      2009826 cID=15\n  2.2538      2005102 cID=15\n  2.2479      1975435 cID=15\n  2.2459      1970219 cID=15\n  2.2449      1962064 cID=15\n  2.2432      1958604 cID=15\n  2.2408      1939754 cID=15\n  2.2379      1924900 cID=15\n  2.2388      1924643 cID=15\n  2.2359      1905425 cID=15\n  2.2349      1904094 cID=15\n  2.2317      1902613 cID=15\n  2.2330      1896179 cID=15\n  2.2273      1870307 cID=15\n  2.2256      1859245 cID=15\n  2.2210      1835061 cID=15\n  2.2222      1830294 cID=15\n  2.2183      1826323 cID=15\n  2.2173      1816666 cID=15\n  2.2141      1790349 cID=15\n  2.2112      1775850 cID=15\n  2.2078      1753865 cID=15\n  2.2046      1740566 cID=15\n  2.2036      1737391 cID=15\n  2.2007      1729115 cID=15\n  2.1994      1726091 cID=15\n  2.1960      1706600 cID=15\n  2.1972      1705982 cID=15\n  2.1946      1692080 cID=15\n  2.1931      1685333 cID=15\n  2.1906      1671681 cID=15\n  2.1916      1670622 cID=15\n  2.1880      1657298 cID=15\n  2.1850      1650170 cID=15\n  2.1821      1628139 cID=15\n  2.1801      1618111 cID=15\n  2.1789      1610576 cID=15\n  2.1762      1605107 cID=15\n  2.1772      1600294 cID=15\n  2.1740      1589796 cID=15\n  2.1750      1588176 cID=15\n  2.1718      1581995 cID=15\n  2.1699      1570504 cID=15\n  2.1679      1562248 cID=15\n  2.1659      1554770 cID=15\n  2.1642      1545933 cID=15\n  2.1598      1516340 cID=15\n  2.1584      1496333 cID=15\n  2.1574      1490383 cID=15\n  2.1562      1482449 cID=15\n  2.1530      1454828 cID=15\n  2.1493      1418289 cID=15\n  2.1476      1393741 cID=15\n  2.1454      1367871 cID=15\n  2.1444      1353385 cID=15\n  2.1425      1346080 cID=15\n  2.1383      1282045 cID=15\n  2.1366      1267255 cID=15\n  2.1354      1256938 cID=15\n  2.1344      1251487 cID=15\n  2.1324      1238141 cID=15\n  2.1305      1218196 cID=15\n  2.1312      1218171 cID=15\n  2.1283      1183391 cID=15\n  2.1251      1154579 cID=15\n  2.1207      1099199 cID=15\n  2.1192      1096084 cID=15\n  2.1158      1063215 cID=15\n  2.1099      1003823 cID=15\n  2.1075       974063 cID=15\n  2.1033       937074 cID=15\n  2.1014       912279 cID=15\n  2.0987       902376 cID=15\n  2.1001       899371 cID=15\n  2.0965       886327 cID=15\n  2.0935       856767 cID=15\n  2.0894       815548 cID=15\n  2.0867       791037 cID=15\n  2.0847       767746 cID=15\n  2.0825       758024 cID=15\n  2.0796       726287 cID=15\n  2.0754       680730 cID=15\n  2.0727       665162 cID=15\n  2.0732       665128 cID=15\n  2.0713       647656 cID=15\n  2.0703       643931 cID=15\n  2.0686       625924 cID=15\n  2.0671       615235 cID=15\n  2.0652       598609 cID=15\n  2.0622       581450 cID=15\n  2.0605       558372 cID=15\n  2.0566       529464 cID=15\n  2.0537       507064 cID=15\n  2.0519       486160 cID=15\n  2.0497       470613 cID=15\n  2.0505       468807 cID=15\n  2.0483       451693 cID=15\n  2.0473       445520 cID=15\n  0.2957     51900365 cID=18\n  0.0951      6754876 cID=18\n  0.0926      6684097 cID=18\n  0.0855      6505972 cID=18\n  0.0655      6044930 cID=18\n  0.0532      5789638 cID=18\n  0.0464      5657731 cID=18\n  0.0435      5585223 cID=18\n  0.0415      5554137 cID=18\n  0.0396      5516463 cID=18\n  0.0383      5494114 cID=18\n  0.0361      5463801 cID=18\n  0.0315      5374836 cID=18\n  0.0295      5339523 cID=18\n  0.0271      5297060 cID=18\n  0.0254      5265705 cID=18\n  0.0239      5237684 cID=18\n  0.0222      5218864 cID=18\n  0.0195      5170086 cID=18\n  0.0173      5145112 cID=18\n  0.0144      5104577 cID=18\n  0.0065      4967881 cID=18\n  0.0024      4907103 cID=18\n  0.0004      4885329 cID=18\n -0.0020      4840212 cID=18\n -0.0030      4837622 cID=18\n -0.0050      4806010 cID=18\n -0.0103      4735785 cID=18\n -0.0123      4720201 cID=18\n -0.0138      4701046 cID=18\n -0.0150      4685536 cID=18\n -0.0174      4657303 cID=18\n -0.0236      4564054 cID=18\n -0.0260      4533498 cID=18\n -0.0299      4476210 cID=18\n -0.0326      4445738 cID=18\n -0.0338      4431107 cID=18\n -0.0407      4346022 cID=18\n -0.0417      4337784 cID=18\n -0.0426      4333864 cID=18\n -0.0436      4322135 cID=18\n -0.0448      4302314 cID=18\n -0.0458      4287029 cID=18\n -0.0468      4279961 cID=18\n -0.0488      4270205 cID=18\n -0.0510      4237941 cID=18\n -0.0517      4236107 cID=18\n -0.0539      4202761 cID=18\n -0.0568      4172516 cID=18\n -0.0600      4142430 cID=18\n -0.0637      4090525 cID=18\n -0.0676      4057223 cID=18\n -0.0705      4031055 cID=18\n -0.0717      4017171 cID=18\n -0.0749      3989250 cID=18\n -0.0764      3981776 cID=18\n -0.0810      3915753 cID=18\n -0.0825      3907558 cID=18\n -0.0862      3893940 cID=18\n -0.0852      3893344 cID=18\n -0.0884      3849756 cID=18\n -0.0891      3846342 cID=18\n -0.0903      3837468 cID=18\n -0.0913      3827885 cID=18\n -0.0935      3799760 cID=18\n -0.0947      3787249 cID=18\n -0.0989      3760692 cID=18\n -0.1011      3740184 cID=18\n -0.1040      3702599 cID=18\n -0.1057      3693656 cID=18\n -0.1070      3688935 cID=18\n -0.1099      3652936 cID=18\n -0.1116      3638111 cID=18\n -0.1138      3623724 cID=18\n -0.1148      3620889 cID=18\n -0.1182      3582772 cID=1\n...[truncated]",
+  "is_error": false
+ },
+ {
+  "type": "thinking_delta",
+  "text": ""
+ },
+ {
+  "type": "block_stop",
+  "kind": "thinking"
+ },
+ {
+  "type": "usage",
+  "input_tokens": 2,
+  "output_tokens": 1198,
+  "cache_read_input_tokens": 12694
+ },
+ {
+  "type": "tool_use",
+  "id": "toolu_bdrk_01RNET8tn3WdKCZa15Kvuxjj",
+  "name": "python",
+  "input": {
+   "code": "\nimport nmrglue as ng, numpy as np\nexec(open('load.py').read())\ns=np.load('spc.npy').real\nppm=np.load('ppm.npy')\n# coarse profile\nimport sys\nnb=120\nedges=np.linspace(-1,13,nb+1)\nfor i in range(nb):\n    m=(ppm>=edges[i])&(ppm<edges[i+1])\n    if m.sum()==0: continue\n    print(f\"{edges[i]:6.2f}-{edges[i+1]:6.2f} max={s[m].max():12.3e} min={s[m].min():12.3e} mean={s[m].mean():11.3e}\")\n"
+  }
+ },
+ {
+  "type": "tool_result",
+  "id": "toolu_bdrk_01RNET8tn3WdKCZa15Kvuxjj",
+  "name": "python",
+  "text": "-1.00- -0.88 max=   6.733e+05 min=   5.158e+05 mean=  5.913e+05\n -0.88- -0.77 max=   8.530e+05 min=   6.546e+05 mean=  7.576e+05\n -0.77- -0.65 max=   1.067e+06 min=   8.410e+05 mean=  9.550e+05\n -0.65- -0.53 max=   1.343e+06 min=   1.063e+06 mean=  1.198e+06\n -0.53- -0.42 max=   1.682e+06 min=   1.330e+06 mean=  1.500e+06\n -0.42- -0.30 max=   2.134e+06 min=   1.677e+06 mean=  1.890e+06\n -0.30- -0.18 max=   2.742e+06 min=   2.113e+06 mean=  2.416e+06\n -0.18- -0.07 max=   3.675e+06 min=   2.741e+06 mean=  3.178e+06\n -0.07-  0.05 max=   5.307e+06 min=   3.674e+06 mean=  4.402e+06\n  0.05-  0.17 max=   9.198e+06 min=   5.314e+06 mean=  6.880e+06\n  0.17-  0.28 max=   4.602e+07 min=   9.209e+06 mean=  1.953e+07\n  0.28-  0.40 max=   5.142e+07 min=   5.493e+06 mean=  2.117e+07\n  0.40-  0.52 max=   3.930e+08 min=  -6.238e+07 mean=  5.955e+07\n  0.52-  0.63 max=  -9.617e+06 min=  -5.597e+07 mean= -2.011e+07\n  0.63-  0.75 max=  -4.061e+06 min=  -9.606e+06 mean= -6.500e+06\n  0.75-  0.87 max=   2.135e+06 min=  -4.049e+06 mean= -1.487e+06\n  0.87-  0.98 max=   4.058e+07 min=   2.158e+06 mean=  1.922e+07\n  0.98-  1.10 max=   2.567e+07 min=  -9.533e+06 mean= -4.573e+06\n  1.10-  1.22 max=  -5.518e+06 min=  -7.758e+06 mean= -6.476e+06\n  1.22-  1.33 max=  -4.423e+06 min=  -5.519e+06 mean= -4.921e+06\n  1.33-  1.45 max=  -3.721e+06 min=  -4.422e+06 mean= -4.051e+06\n  1.45-  1.57 max=  -3.191e+06 min=  -3.721e+06 mean= -3.453e+06\n  1.57-  1.68 max=  -2.778e+06 min=  -3.204e+06 mean= -2.986e+06\n  1.68-  1.80 max=  -2.382e+06 min=  -2.782e+06 mean= -2.581e+06\n  1.80-  1.92 max=  -2.010e+06 min=  -2.393e+06 mean= -2.205e+06\n  1.92-  2.03 max=  -1.624e+06 min=  -2.023e+06 mean= -1.823e+06\n  2.03-  2.15 max=  -1.164e+06 min=  -1.622e+06 mean= -1.407e+06\n  2.15-  2.27 max=  -5.871e+05 min=  -1.170e+06 mean= -8.931e+05\n  2.27-  2.38 max=   2.799e+05 min=  -5.829e+05 mean= -1.841e+05\n  2.38-  2.50 max=   1.953e+06 min=   2.853e+05 mean=  9.956e+05\n  2.50-  2.62 max=   8.689e+06 min=   1.966e+06 mean=  4.154e+06\n  2.62-  2.73 max=   4.205e+08 min=  -2.387e+07 mean=  3.654e+07\n  2.73-  2.85 max=   4.464e+08 min=  -3.049e+07 mean=  2.611e+07\n  2.85-  2.97 max=   2.498e+08 min=  -2.801e+07 mean=  1.368e+07\n  2.97-  3.08 max=  -5.989e+06 min=  -9.187e+06 mean= -7.089e+06\n  3.08-  3.20 max=  -4.535e+06 min=  -5.989e+06 mean= -5.188e+06\n  3.20-  3.32 max=  -3.392e+06 min=  -4.531e+06 mean= -3.965e+06\n  3.32-  3.43 max=  -1.305e+06 min=  -3.384e+06 mean= -2.551e+06\n  3.43-  3.55 max=   2.523e+08 min=  -1.302e+06 mean=  3.146e+07\n  3.55-  3.67 max=   6.626e+07 min=  -1.663e+07 mean= -8.616e+06\n  3.67-  3.78 max=  -4.984e+06 min=  -6.323e+06 mean= -5.536e+06\n  3.78-  3.90 max=  -4.433e+06 min=  -4.993e+06 mean= -4.677e+06\n  3.90-  4.02 max=  -4.102e+06 min=  -4.430e+06 mean= -4.244e+06\n  4.02-  4.13 max=  -3.881e+06 min=  -4.115e+06 mean= -3.988e+06\n  4.13-  4.25 max=  -3.700e+06 min=  -3.894e+06 mean= -3.789e+06\n  4.25-  4.37 max=  -3.551e+06 min=  -3.716e+06 mean= -3.629e+06\n  4.37-  4.48 max=  -3.363e+06 min=  -3.563e+06 mean= -3.470e+06\n  4.48-  4.60 max=  -2.779e+06 min=  -3.374e+06 mean= -3.089e+06\n  4.60-  4.72 max=   2.022e+07 min=  -4.164e+06 mean=  3.365e+06\n  4.72-  4.83 max=  -3.455e+06 min=  -4.166e+06 mean= -3.757e+06\n  4.83-  4.95 max=  -3.425e+06 min=  -3.566e+06 mean= -3.505e+06\n  4.95-  5.07 max=  -3.371e+06 min=  -3.477e+06 mean= -3.422e+06\n  5.07-  5.18 max=  -2.992e+06 min=  -3.386e+06 mean= -3.336e+06\n  5.18-  5.30 max=  -3.310e+06 min=  -3.369e+06 mean= -3.337e+06\n  5.30-  5.42 max=  -3.260e+06 min=  -3.335e+06 mean= -3.313e+06\n  5.42-  5.53 max=  -3.295e+06 min=  -3.340e+06 mean= -3.316e+06\n  5.53-  5.65 max=  -3.217e+06 min=  -3.336e+06 mean= -3.311e+06\n  5.65-  5.77 max=  -3.221e+06 min=  -3.359e+06 mean= -3.303e+06\n  5.77-  5.88 max=  -3.335e+06 min=  -3.412e+06 mean= -3.374e+06\n  5.88-  6.00 max=  -3.366e+06 min=  -3.439e+06 mean= -3.404e+06\n  6.00-  6.12 max=   1.332e+08 min=  -3.378e+06 mean=  4.814e+06\n  6.12-  6.23 max=   7.935e+07 min=  -2.127e+06 mean=  2.765e+07\n  6.23-  6.35 max=   6.462e+06 min=  -3.089e+06 mean= -2.198e+06\n  6.35-  6.47 max=  -3.018e+06 min=  -3.676e+06 mean= -3.385e+06\n  6.47-  6.58 max=   9.202e+07 min=  -3.514e+06 mean=  2.516e+07\n  6.58-  6.70 max=   7.513e+07 min=   1.040e+05 mean=  3.191e+07\n  6.70-  6.82 max=   9.168e+04 min=  -2.314e+06 mean= -1.455e+06\n  6.82-  6.93 max=  -2.198e+06 min=  -2.835e+06 mean= -2.609e+06\n  6.93-  7.05 max=   4.430e+07 min=  -2.803e+06 mean=  1.973e+06\n  7.05-  7.17 max=  -2.702e+06 min=  -3.172e+06 mean= -2.951e+06\n  7.17-  7.28 max=  -3.162e+06 min=  -3.454e+06 mean= -3.315e+06\n  7.28-  7.40 max=  -3.445e+06 min=  -3.750e+06 mean= -3.593e+06\n  7.40-  7.52 max=  -3.583e+06 min=  -4.088e+06 mean= -3.899e+06\n  7.52-  7.63 max=  -4.072e+06 min=  -4.547e+06 mean= -4.300e+06\n  7.63-  7.75 max=  -4.527e+06 min=  -5.179e+06 mean= -4.837e+06\n  7.75-  7.87 max=  -5.176e+06 min=  -6.172e+06 mean= -5.632e+06\n  7.87-  7.98 max=  -6.175e+06 min=  -7.973e+06 mean= -6.977e+06\n  7.98-  8.10 max=  -7.982e+06 min=  -1.212e+07 mean= -9.771e+06\n  8.10-  8.22 max=  -9.351e+06 min=  -2.910e+07 mean= -1.837e+07\n  8.22-  8.33 max=   8.779e+08 min=  -2.811e+07 mean=  1.858e+08\n  8.33-  8.45 max=   2.273e+07 min=   7.669e+06 mean=  1.370e+07\n  8.45-  8.57 max=   1.112e+07 min=   4.106e+06 mean=  5.801e+06\n  8.57-  8.68 max=   4.100e+06 min=   2.522e+06 mean=  3.239e+06\n  8.68-  8.80 max=   2.534e+06 min=   1.597e+06 mean=  2.011e+06\n  8.80-  8.92 max=   1.613e+06 min=   9.851e+05 mean=  1.270e+06\n  8.92-  9.03 max=   9.962e+05 min=   5.823e+05 mean=  7.793e+05\n  9.03-  9.15 max=   5.808e+05 min=   2.768e+05 mean=  4.262e+05\n  9.15-  9.27 max=   2.890e+05 min=   3.731e+04 mean=  1.579e+05\n  9.27-  9.38 max=   4.660e+04 min=  -1.619e+05 mean= -6.008e+04\n  9.38-  9.50 max=   2.268e+07 min=  -6.995e+05 mean= -1.143e+05\n  9.50-  9.62 max=   1.915e+07 min=  -3.127e+05 mean=  1.491e+05\n  9.62-  9.73 max=  -2.052e+05 min=  -4.430e+05 mean= -3.697e+05\n  9.73-  9.85 max=  -4.279e+05 min=  -5.398e+05 mean= -4.850e+05\n  9.85-  9.97 max=  -5.244e+05 min=  -6.224e+05 mean= -5.742e+05\n  9.97- 10.08 max=  -5.984e+05 min=  -6.795e+05 mean= -6.391e+05\n 10.08- 10.20 max=  -6.517e+05 min=  -7.327e+05 mean= -6.995e+05\n 10.20- 10.32 max=  -7.143e+05 min=  -7.964e+05 mean= -7.532e+05\n 10.32- 10.43 max=  -7.692e+05 min=  -8.350e+05 mean= -7.989e+05\n 10.43- 10.55 max=  -8.063e+05 min=  -8.611e+05 mean= -8.369e+05\n 10.55- 10.67 max=  -8.446e+05 min=  -9.049e+05 mean= -8.741e+05\n 10.67- 10.78 max=  -8.824e+05 min=  -9.281e+05 mean= -9.030e+05\n 10.78- 10.90 max=  -9.068e+05 min=  -9.559e+05 mean= -9.321e+05\n 10.90- 11.02 max=  -9.339e+05 min=  -9.807e+05 mean= -9.559e+05\n 11.02- 11.13 max=  -9.514e+05 min=  -1.005e+06 mean= -9.781e+05\n 11.13- 11.25 max=  -9.799e+05 min=  -1.018e+06 mean= -9.987e+05\n 11.25- 11.37 max=  -9.938e+05 min=  -1.038e+06 mean= -1.017e+06\n 11.37- 11.48 max=  -1.011e+06 min=  -1.052e+06 mean= -1.032e+06\n 11.48- 11.60 max=  -1.028e+06 min=  -1.071e+06 mean= -1.048e+06\n 11.60- 11.72 max=  -1.037e+06 min=  -1.080e+06 mean= -1.057e+06\n 11.72- 11.83 max=  -1.052e+06 min=  -1.092e+06 mean= -1.071e+06\n 11.83- 11.95 max=  -1.068e+06 min=  -1.100e+06 mean= -1.084e+06\n 11.95- 12.07 max=  -1.074e+06 min=  -1.118e+06 mean= -1.094e+06\n 12.07- 12.18 max=  -1.082e+06 min=  -1.124e+06 mean= -1.104e+06\n 12.18- 12.30 max=  -1.091e+06 min=  -1.128e+06 mean= -1.111e+06\n 12.30- 12.42 max=  -1.100e+06 min=  -1.142e+06 mean= -1.118e+06\n 12.42- 12.53 max=  -1.030e+06 min=  -1.132e+06 mean= -1.095e+06\n 12.53- 12.65 max=  -5.356e+05 min=  -1.043e+06 mean= -8.388e+05\n 12.65- 12.77 max=   5.587e+05 min=  -5.307e+05 mean= -2.709e+04",
+  "is_error": false
+ },
+ {
+  "type": "thinking_delta",
+  "text": ""
+ },
+ {
+  "type": "block_stop",
+  "kind": "thinking"
+ },
+ {
+  "type": "usage",
+  "input_tokens": 2,
+  "output_tokens": 1036,
+  "cache_read_input_tokens": 23758
+ },
+ {
+  "type": "tool_use",
+  "id": "toolu_bdrk_01AJbhRPEqtWMevKAbNrcULf",
+  "name": "python",
+  "input": {
+   "code": "\nimport inspect, nmrglue as ng\nprint(inspect.getsource(ng.bruker.remove_digital_filter))\n"
+  }
+ },
+ {
+  "type": "tool_result",
+  "id": "toolu_bdrk_01AJbhRPEqtWMevKAbNrcULf",
+  "name": "python",
+  "text": "def remove_digital_filter(dic, data, truncate=True, post_proc=False):\n    \"\"\"\n    Remove the digital filter from Bruker data.\n\n    Parameters\n    ----------\n    dic : dict\n        Dictionary of Bruker parameters.\n    data : ndarray\n        Array of NMR data to remove digital filter from.\n    truncate : bool, optional\n        True to truncate the phase shift prior to removing the digital filter.\n        This typically produces a better looking spectrum but may remove\n        useful data.  False uses a non-truncated phase.\n    post_proc : bool, optional\n        True if the digital filter is to be removed post processing, i.e after\n        fourier transformation. The corrected FID will not be returned, only a\n        corrected spectrum in the frequency dimension will be returned\n\n    Returns\n    -------\n    ndata : ndarray\n        Array of NMR data with digital filter removed\n\n    See Also\n    ---------\n    rm_dig_filter : Remove digital filter by specifying parameters.\n\n    \"\"\"\n    if 'acqus' not in dic:\n        raise ValueError(\"dictionary does not contain acqus parameters\")\n\n    if 'DECIM' not in dic['acqus']:\n        raise ValueError(\"dictionary does not contain DECIM parameter\")\n    decim = dic['acqus']['DECIM']\n\n    if 'DSPFVS' not in dic['acqus']:\n        raise ValueError(\"dictionary does not contain DSPFVS parameter\")\n    dspfvs = dic['acqus']['DSPFVS']\n\n    if 'GRPDLY' not in dic['acqus']:\n        grpdly = 0\n    else:\n        grpdly = dic['acqus']['GRPDLY']\n\n    return rm_dig_filter(data, decim, dspfvs, grpdly, truncate, post_proc)",
+  "is_error": false
+ },
+ {
+  "type": "usage",
+  "input_tokens": 2,
+  "output_tokens": 86,
+  "cache_read_input_tokens": 29973
+ },
+ {
+  "type": "tool_use",
+  "id": "toolu_bdrk_01LJACQMKXGqa77ejLSbfXqH",
+  "name": "python",
+  "input": {
+   "code": "\nimport inspect, nmrglue as ng\nprint(inspect.getsource(ng.bruker.rm_dig_filter))\n"
+  }
+ },
+ {
+  "type": "tool_result",
+  "id": "toolu_bdrk_01LJACQMKXGqa77ejLSbfXqH",
+  "name": "python",
+  "text": "def rm_dig_filter(\n        data, decim, dspfvs, grpdly=0, truncate_grpdly=True, post_proc=False):\n    \"\"\"\n    Remove the digital filter from Bruker data.\n\n    Parameters\n    ----------\n    data : ndarray\n        Array of NMR data to remove digital filter from.\n    decim : int\n        Decimation rate (Bruker DECIM parameter).\n    dspfvs : int\n        Firmware version (Bruker DSPFVS parameter).\n    grpdly : float, optional\n        Group delay. (Bruker GRPDLY parameter). When non-zero decim and\n        dspfvs are ignored.\n    truncate_grpdly : bool, optional\n        True to truncate the value of grpdly provided or determined from\n        the decim and dspfvs parameters before removing the digital filter.\n        This typically produces a better looking spectrum but may remove useful\n        data.  False uses a non-truncated grpdly value.\n    post_proc : bool, optional\n        True if the digital filter is to be removed post processing, i.e after\n        fourier transformation. The corrected time domain data will not be\n        returned, only the corrected spectrum in the frequency dimension will\n        be returned\n\n    Returns\n    -------\n    ndata : ndarray\n        Array of NMR data with digital filter removed.\n\n    See Also\n    --------\n    remove_digital_filter : Remove digital filter using Bruker dictionary.\n\n    \"\"\"\n    # Case I: post_proc flag is set to False (default)\n    # This algorithm gives results similar but not exactly the same\n    # as NMRPipe.  It was worked out by examining sample FID converted using\n    # NMRPipe against spectra shifted with nmrglue's processing functions.\n    # When a frequency shifting with a fft first (fft->first order phase->ifft)\n    # the middle of the fid nearly matches NMRPipe's and the difference at the\n    # beginning is simply the end of the spectra reversed.  A few points at\n    # the end of the spectra are skipped entirely.\n    # -jjh 2010.12.01\n\n    # The algorithm is as follows:\n    # 1. FFT the data\n    # 2. Apply a negative first order phase to the data.  The phase is\n    #    determined by the GRPDLY parameter or found in the DSPFVS/DECIM\n    #    lookup table.\n    # 3. Inverse FFT\n    # (these first three steps are a frequency shift with a FFT first, fsh2)\n    # 4. Round the applied first order phase up by two integers. For example\n    #    71.4 -> 73, 67.8 -> 69, and 48 -> 50, this is the number of points\n    #    removed from the end of the fid.\n    # 5. If the size of the removed portion is greater than 6, remove the first\n    #    6 points, reverse the remaining points, and add then to the beginning\n    #    of the spectra.  If less that 6 points were removed, leave the FID\n    #    alone.\n    # -----------------------------------------------------------------------\n\n    # Case II : post_proc flag is True\n    # 1. In this case, it is assumed that the data is already fourier\n    #    transformed\n    # 2. A first order phase correction equal to 2*PI*GRPDLY is applied to the\n    #    data and the time-corrected FT data is returned\n\n    # The frequency dimension will have the same number of points as the\n    # original time domain data, but the time domain data will remain\n    # uncorrected\n    # -----------------------------------------------------------------------\n\n    if grpdly > 0:  # use group delay value if provided (not 0 or -1)\n        phase = grpdly\n\n    # determine the phase correction\n    else:\n        if dspfvs >= 14:    # DSPFVS greater than 14 give no phase correction.\n            phase = 0.\n        else:   # loop up the phase in the table\n            if dspfvs not in bruker_dsp_table:\n                raise ValueError(\"dspfvs not in lookup table\")\n            if decim not in bruker_dsp_table[dspfvs]:\n                raise ValueError(\"decim not in lookup table\")\n            phase = bruker_dsp_table[dspfvs][decim]\n\n    if truncate_grpdly:     # truncate the phase\n        phase = np.floor(phase)\n\n    # and the number of points to remove (skip) and add to the beginning\n    skip = int(np.floor(phase + 2.))    # round up two integers\n    add = int(max(skip - 6, 0))           # 6 less, or 0\n\n    # DEBUG\n    # print(\"phase: %f, skip: %i add: %i\"%(phase,skip,add))\n\n    if post_proc:\n        s = data.shape[-1]\n        pdata = data * np.exp(2.j * np.pi * phase * np.arange(s) / s)\n        pdata = pdata.astype(data.dtype)\n        return pdata\n\n    else:\n        # frequency shift\n        pdata = proc_base.fsh2(data, phase)\n\n        # add points at the end of the specta to beginning\n        pdata[..., :add] = pdata[..., :add] + pdata[..., :-(add + 1):-1]\n        # remove points at end of spectra\n        return pdata[..., :-skip]",
+  "is_error": false
+ },
+ {
+  "type": "thinking_delta",
+  "text": ""
+ },
+ {
+  "type": "block_stop",
+  "kind": "thinking"
+ },
+ {
+  "type": "usage",
+  "input_tokens": 2,
+  "output_tokens": 2380,
+  "cache_read_input_tokens": 31613
+ },
+ {
+  "type": "tool_use",
+  "id": "toolu_bdrk_012WAb3Kd6xhweKXZjwbnxMw",
+  "name": "python",
+  "input": {
+   "code": "\nimport nmrglue as ng, numpy as np\nexec(open('load.py').read())\nn=65536\nfid = ng.proc_base.em(data, lb=0.3/SW_h)\nfid = np.concatenate([fid, np.zeros(n-len(fid), complex)])\nS = np.fft.fft(fid)\nS = S*np.exp(2j*np.pi*grpdly*np.arange(n)/n)\nS = np.fft.fftshift(S)\n# freq offset axis (Hz) from carrier, increasing\nhz = (np.arange(n)-n//2)*(SW_h/n)\ndef ppmaxis(reverse):\n    f = -hz if reverse else hz\n    return (f + O1)/BF1, f\nfor rev in (False,True):\n    pp,f = ppmaxis(rev)\n    # order descending ppm for display later\n    # find top peaks on magnitude\n    mag=np.abs(S)\n    idx=np.argsort(mag)[::-1]\n    sel=[]\n    for i in idx[:50000]:\n        if all(abs(i-j)>200 for j in sel): sel.append(i)\n        if len(sel)>=20: break\n    print('rev',rev, sorted([round(pp[i],3) for i in sel], reverse=True))\nnp.save('S.npy',S)\n"
+  }
+ },
+ {
+  "type": "tool_result",
+  "id": "toolu_bdrk_012WAb3Kd6xhweKXZjwbnxMw",
+  "name": "python",
+  "text": "rev False [np.float64(9.205), np.float64(9.033), np.float64(8.983), np.float64(8.522), np.float64(6.81), np.float64(6.729), np.float64(6.642), np.float64(5.951), np.float64(3.407), np.float64(3.304), np.float64(2.931), np.float64(2.863), np.float64(2.509), np.float64(1.378), np.float64(1.325), np.float64(1.276), np.float64(1.226), np.float64(1.177), np.float64(1.128), np.float64(1.079)]\nrev True [np.float64(8.421), np.float64(8.371), np.float64(8.322), np.float64(8.273), np.float64(8.224), np.float64(8.175), np.float64(8.121), np.float64(6.991), np.float64(6.637), np.float64(6.569), np.float64(6.195), np.float64(6.092), np.float64(3.548), np.float64(2.858), np.float64(2.771), np.float64(2.69), np.float64(0.978), np.float64(0.516), np.float64(0.467), np.float64(0.294)]",
+  "is_error": false
+ },
+ {
+  "type": "thinking_delta",
+  "text": ""
+ },
+ {
+  "type": "block_stop",
+  "kind": "thinking"
+ },
+ {
+  "type": "usage",
+  "input_tokens": 2,
+  "output_tokens": 1026,
+  "cache_read_input_tokens": 33409
+ },
+ {
+  "type": "tool_use",
+  "id": "toolu_bdrk_01J3AFnpRGeuptFuJ22rNcA8",
+  "name": "python",
+  "input": {
+   "code": "\nimport nmrglue as ng, numpy as np\nexec(open('load.py').read())\nS=np.load('S.npy'); n=len(S)\nhz=(np.arange(n)-n//2)*(SW_h/n); ppm=(hz+O1)/BF1\nmag=np.abs(S)\ndef zoom(a,b,step=1):\n    m=(ppm>a)&(ppm<b)\n    i=np.where(m)[0]\n    # local maxima of magnitude\n    loc=[j for j in i if mag[j]>mag[j-1] and mag[j]>mag[j+1] and mag[j]>mag.max()*1e-4]\n    for j in loc: print(f\"{ppm[j]:8.4f} {hz[j]:9.2f} {mag[j]:11.3e}\")\nprint('DMSO region'); zoom(2.44,2.57)\nprint('water'); zoom(3.2,3.45)\n"
+  }
+ },
+ {
+  "type": "tool_result",
+  "id": "toolu_bdrk_01J3AFnpRGeuptFuJ22rNcA8",
+  "name": "python",
+  "text": "DMSO region\n  2.5011  -1123.99   2.964e+07\n  2.5050  -1122.03   3.858e+07\n  2.5086  -1120.20   4.459e+07\n  2.5126  -1118.24   3.516e+07\n  2.5165  -1116.29   2.381e+07\nwater\n  3.2904   -729.44   6.724e+07\n  3.3041   -722.59   7.950e+07\n  3.3178   -715.74   7.297e+07\n  3.4073   -671.00   1.347e+08",
+  "is_error": false
+ },
+ {
+  "type": "thinking_delta",
+  "text": ""
+ },
+ {
+  "type": "block_stop",
+  "kind": "thinking"
+ },
+ {
+  "type": "usage",
+  "input_tokens": 2,
+  "output_tokens": 1052,
+  "cache_read_input_tokens": 36165
+ },
+ {
+  "type": "tool_use",
+  "id": "toolu_bdrk_016vh8XFiJiykxbjsi1QeNnY",
+  "name": "python",
+  "input": {
+   "code": "\nimport nmrglue as ng, numpy as np\nfrom scipy.optimize import minimize\nexec(open('load.py').read())\nS=np.load('S.npy'); n=len(S)\nhz=(np.arange(n)-n//2)*(SW_h/n); ppm=(hz+O1)/BF1\nx=np.arange(n)/n\ndef phased(p0,p1):\n    return (S*np.exp(1j*np.pi/180*(p0+p1*x))).real\ndef pen(p):\n    r=phased(*p)\n    return (np.abs(r)-r).sum()/1e9\nbest=None\nfor p0 in range(0,360,5):\n    v=pen([p0,0])\n    if best is None or v<best[0]: best=(v,p0)\nprint(best)\nres=minimize(pen,[best[1],0.],method='Nelder-Mead',options={'xatol':1e-3,'fatol':1e-8,'maxiter':4000})\nprint(res.x,res.fun)\n"
+  }
+ },
+ {
+  "type": "tool_result",
+  "id": "toolu_bdrk_016vh8XFiJiykxbjsi1QeNnY",
+  "name": "python",
+  "text": "(np.float64(325.73594163947814), 200)\n[217.89251053 -75.41985877] 293.3976719124064",
+  "is_error": false
+ },
+ {
+  "type": "thinking_delta",
+  "text": ""
+ },
+ {
+  "type": "block_stop",
+  "kind": "thinking"
+ },
+ {
+  "type": "usage",
+  "input_tokens": 2,
+  "output_tokens": 473,
+  "cache_read_input_tokens": 37370
+ },
+ {
+  "type": "tool_use",
+  "id": "toolu_bdrk_01HQKrFpGFwg4PTCSz1XgbM4",
+  "name": "python",
+  "input": {
+   "code": "\nimport numpy as np\nexec(open('load.py').read())\nS=np.load('S.npy'); n=len(S)\nhz=(np.arange(n)-n//2)*(SW_h/n); ppm=(hz+O1)/BF1\nmag=np.abs(S)\n# find top isolated peaks\nidx=np.argsort(mag)[::-1]\nsel=[]\nfor i in idx[:200000]:\n    if all(abs(i-j)>100 for j in sel): sel.append(i)\n    if len(sel)>=30: break\nsel=sorted(sel)\nfor i in sel:\n    print(f\"{ppm[i]:8.4f} idx={i:6d} mag={mag[i]:10.3e} phase={np.degrees(np.angle(S[i])):8.2f}\")\n"
+  }
+ },
+ {
+  "type": "tool_result",
+  "id": "toolu_bdrk_01HQKrFpGFwg4PTCSz1XgbM4",
+  "name": "python",
+  "text": "1.1276 idx= 17960 mag= 6.091e+07 phase= -121.69\n  1.1523 idx= 18061 mag= 7.681e+07 phase= -121.34\n  1.1770 idx= 18162 mag= 1.060e+08 phase= -122.02\n  1.2017 idx= 18263 mag= 1.744e+08 phase= -123.86\n  1.2264 idx= 18364 mag= 9.001e+08 phase=  177.94\n  1.2648 idx= 18521 mag= 8.854e+08 phase=  125.83\n  1.2895 idx= 18622 mag= 1.797e+08 phase=   64.02\n  1.3142 idx= 18723 mag= 1.050e+08 phase=   60.79\n  1.3389 idx= 18824 mag= 7.344e+07 phase=   59.26\n  1.3666 idx= 18937 mag= 5.701e+07 phase=   61.72\n  2.8381 idx= 24953 mag= 5.754e+07 phase= -128.69\n  2.8628 idx= 25054 mag= 8.044e+07 phase= -163.46\n  2.8875 idx= 25155 mag= 5.822e+07 phase=  159.68\n  2.9306 idx= 25331 mag= 9.263e+07 phase=  161.67\n  2.9580 idx= 25443 mag= 7.319e+07 phase=  117.37\n  3.3041 idx= 26858 mag= 7.950e+07 phase=  167.75\n  3.3288 idx= 26959 mag= 5.709e+07 phase=  113.67\n  3.4073 idx= 27280 mag= 1.347e+08 phase=  157.92\n  5.9510 idx= 37679 mag= 2.569e+08 phase= -122.98\n  5.9758 idx= 37780 mag= 6.139e+07 phase=  124.68\n  6.6169 idx= 40401 mag= 1.199e+08 phase=  -65.52\n  6.6416 idx= 40502 mag= 2.499e+08 phase= -170.40\n  6.7287 idx= 40858 mag= 4.875e+08 phase= -135.77\n  6.7534 idx= 40959 mag= 6.998e+07 phase=  137.54\n  6.8096 idx= 41189 mag= 4.223e+08 phase= -175.27\n  6.8343 idx= 41290 mag= 6.342e+07 phase=  125.71\n  8.9686 idx= 50015 mag= 6.120e+07 phase=  -35.33\n  8.9933 idx= 50116 mag= 4.156e+08 phase= -107.54\n  9.0326 idx= 50277 mag= 4.256e+08 phase= -127.56\n  9.0573 idx= 50378 mag= 6.506e+07 phase=  154.13",
+  "is_error": false
+ },
+ {
+  "type": "thinking_delta",
+  "text": ""
+ },
+ {
+  "type": "block_stop",
+  "kind": "thinking"
+ },
+ {
+  "type": "usage",
+  "input_tokens": 2,
+  "output_tokens": 2286,
+  "cache_read_input_tokens": 38467
+ },
+ {
+  "type": "tool_use",
+  "id": "toolu_bdrk_01V6kh1CqyE3dJPaZFJ8TU71",
+  "name": "python",
+  "input": {
+   "code": "\nimport numpy as np\nexec(open('load.py').read())\nS=np.load('S.npy'); n=len(S)\nmag=np.abs(S)\n# fid envelope check\nm=np.abs(data)\nimport numpy as np\nprint([f\"{m[i]:.3e}\" for i in range(0,16384,1024)])\nsm=np.convolve(m,np.ones(51)/51,'same')\nprint([f\"{sm[i]:.3e}\" for i in range(60,16384,800)])\n"
+  }
+ },
+ {
+  "type": "tool_result",
+  "id": "toolu_bdrk_01V6kh1CqyE3dJPaZFJ8TU71",
+  "name": "python",
+  "text": "['0.000e+00', '3.526e+05', '3.990e+05', '1.293e+05', '1.170e+05', '1.146e+05', '2.410e+04', '2.590e+04', '1.368e+04', '9.409e+03', '5.670e+03', '3.845e+03', '9.665e+02', '7.228e+02', '5.795e+02', '8.087e+02']\n['1.108e+06', '7.218e+05', '2.330e+05', '2.784e+05', '1.586e+05', '2.023e+05', '1.032e+05', '2.146e+04', '2.280e+04', '2.583e+04', '1.778e+04', '1.043e+04', '4.422e+03', '1.284e+03', '3.236e+03', '3.109e+03', '1.251e+03', '8.351e+02', '6.574e+02', '6.165e+02', '6.072e+02']",
+  "is_error": false
+ },
+ {
+  "type": "thinking_delta",
+  "text": ""
+ },
+ {
+  "type": "block_stop",
+  "kind": "thinking"
+ },
+ {
+  "type": "usage",
+  "input_tokens": 2,
+  "output_tokens": 366,
+  "cache_read_input_tokens": 39905
+ },
+ {
+  "type": "tool_use",
+  "id": "toolu_bdrk_01RD1XGfYQL1rczbcAXR34Vt",
+  "name": "python",
+  "input": {
+   "code": "\nimport numpy as np\nexec(open('load.py').read())\nS=np.load('S.npy'); n=len(S)\nmag=np.abs(S)\nloc=np.where((mag[1:-1]>mag[:-2])&(mag[1:-1]>mag[2:]))[0]+1\nloc=loc[np.argsort(mag[loc])[::-1][:200]]\nw=mag[loc]; w=w/w.sum()\nph=np.angle(S[loc])\ndef coh(s):\n    return np.abs(np.sum(w*np.exp(1j*(ph+2*np.pi*s*loc/n))))\nss=np.arange(-200,200,0.02)\nvals=np.array([coh(s) for s in ss])\nk=np.argsort(vals)[::-1][:10]\nprint([(round(ss[i],2), round(vals[i],4)) for i in k])\n"
+  }
+ },
+ {
+  "type": "tool_result",
+  "id": "toolu_bdrk_01RD1XGfYQL1rczbcAXR34Vt",
+  "name": "python",
+  "text": "[(np.float64(7.92), np.float64(0.7228)), (np.float64(7.94), np.float64(0.7226)), (np.float64(7.9), np.float64(0.7226)), (np.float64(7.96), np.float64(0.722)), (np.float64(7.88), np.float64(0.7219)), (np.float64(7.98), np.float64(0.7209)), (np.float64(7.86), np.float64(0.7208)), (np.float64(8.0), np.float64(0.7194)), (np.float64(7.84), np.float64(0.7192)), (np.float64(8.02), np.float64(0.7175))]",
+  "is_error": false
+ },
+ {
+  "type": "thinking_delta",
+  "text": ""
+ },
+ {
+  "type": "block_stop",
+  "kind": "thinking"
+ },
+ {
+  "type": "usage",
+  "input_tokens": 2,
+  "output_tokens": 730,
+  "cache_read_input_tokens": 42492
+ },
+ {
+  "type": "tool_use",
+  "id": "toolu_bdrk_01N9MdAccEKG5MB93a1xZCuf",
+  "name": "python",
+  "input": {
+   "code": "\nimport numpy as np\nexec(open('load.py').read())\nS=np.load('S.npy'); n=len(S)\nhz=(np.arange(n)-n//2)*(SW_h/n); ppm=(hz+O1)/BF1\ns=7.92\nS2 = S*np.exp(2j*np.pi*s*np.arange(n)/n)\nmag=np.abs(S2)\nloc=np.where((mag[1:-1]>mag[:-2])&(mag[1:-1]>mag[2:]))[0]+1\nloc=loc[np.argsort(mag[loc])[::-1][:40]]\nfor i in sorted(loc):\n    print(f\"{ppm[i]:8.4f} mag={mag[i]:10.3e} ph={np.degrees(np.angle(S2[i])):8.2f}\")\n"
+  }
+ },
+ {
+  "type": "tool_result",
+  "id": "toolu_bdrk_01N9MdAccEKG5MB93a1xZCuf",
+  "name": "python",
+  "text": "1.0307 mag= 3.776e+07 ph=  -77.89\n  1.0429 mag= 3.928e+07 ph=  -75.83\n  1.0960 mag= 5.232e+07 ph=  -66.95\n  1.1092 mag= 5.586e+07 ph=  -65.18\n  1.1210 mag= 5.982e+07 ph=  -63.24\n  1.1339 mag= 6.566e+07 ph=  -60.89\n  1.2264 mag= 9.001e+08 ph= -103.12\n  1.2396 mag= 8.784e+08 ph= -117.78\n  1.2516 mag= 8.436e+08 ph= -135.18\n  1.2648 mag= 8.854e+08 ph= -148.40\n  1.3536 mag= 6.346e+07 ph=  162.99\n  1.3666 mag= 5.701e+07 ph=  165.59\n  1.3783 mag= 5.233e+07 ph=  167.42\n  1.3915 mag= 4.845e+07 ph=  169.49\n  2.5050 mag= 3.858e+07 ph=  153.84\n  2.5086 mag= 4.459e+07 ph=  126.95\n  2.5126 mag= 3.516e+07 ph=   94.06\n  2.8394 mag= 5.766e+07 ph= -125.12\n  2.8628 mag= 8.044e+07 ph= -153.46\n  2.8858 mag= 5.873e+07 ph=  178.16\n  2.9306 mag= 9.263e+07 ph= -176.28\n  2.9580 mag= 7.319e+07 ph=  144.29\n  3.2904 mag= 6.724e+07 ph=  -75.11\n  3.3041 mag= 7.950e+07 ph= -103.77\n  3.3178 mag= 7.297e+07 ph= -131.88\n  3.4073 mag= 1.347e+08 ph=  -95.24\n  5.9510 mag= 2.569e+08 ph=   76.28\n  5.9603 mag= 2.533e+08 ph=   23.52\n  6.6203 mag= 2.090e+08 ph= -143.41\n  6.6247 mag= 1.785e+08 ph= -173.58\n  6.6369 mag= 2.287e+08 ph= -166.75\n  6.6416 mag= 2.499e+08 ph=  151.67\n  6.7287 mag= 4.875e+08 ph= -158.21\n  6.7451 mag= 3.544e+08 ph= -176.00\n  6.8047 mag= 4.130e+08 ph= -132.42\n  6.8096 mag= 4.223e+08 ph=  176.69\n  8.5219 mag= 4.611e+07 ph=  179.50\n  8.9933 mag= 4.156e+08 ph=  -87.20\n  9.0326 mag= 4.256e+08 ph= -100.21\n  9.2051 mag= 5.150e+07 ph= -104.70",
+  "is_error": false
+ },
+ {
+  "type": "thinking_delta",
+  "text": ""
+ },
+ {
+  "type": "block_stop",
+  "kind": "thinking"
+ },
+ {
+  "type": "usage",
+  "input_tokens": 2,
+  "output_tokens": 1945,
+  "cache_read_input_tokens": 43073
+ },
+ {
+  "type": "tool_use",
+  "id": "toolu_bdrk_01LnUbLXf1mFzwS2naY5pPZ6",
+  "name": "python",
+  "input": {
+   "code": "\nimport numpy as np\nexec(open('load.py').read())\nS=np.load('S.npy'); n=len(S)\nhz=(np.arange(n)-n//2)*(SW_h/n); ppm=(hz+O1)/BF1\nmag=np.abs(S)\nm=(ppm>1.15)&(ppm<1.35)\ni=np.where(m)[0]\nfor j in i[::8]:\n    print(f\"{ppm[j]:7.4f} {mag[j]:11.3e} {np.degrees(np.angle(S[j])):8.1f}\")\n"
+  }
+ },
+ {
+  "type": "tool_result",
+  "id": "toolu_bdrk_01LnUbLXf1mFzwS2naY5pPZ6",
+  "name": "python",
+  "text": "1.1501   7.492e+07   -121.3\n 1.1520   7.660e+07   -121.3\n 1.1540   7.831e+07   -121.4\n 1.1560   8.013e+07   -121.4\n 1.1579   8.202e+07   -121.4\n 1.1599   8.402e+07   -121.4\n 1.1618   8.613e+07   -121.5\n 1.1638   8.828e+07   -121.6\n 1.1657   9.055e+07   -121.7\n 1.1677   9.283e+07   -121.8\n 1.1697   9.532e+07   -121.8\n 1.1716   9.800e+07   -121.9\n 1.1736   1.008e+08   -122.0\n 1.1755   1.036e+08   -122.0\n 1.1775   1.069e+08   -122.0\n 1.1794   1.103e+08   -122.1\n 1.1814   1.139e+08   -122.3\n 1.1833   1.178e+08   -122.4\n 1.1853   1.219e+08   -122.5\n 1.1873   1.262e+08   -122.6\n 1.1892   1.310e+08   -122.7\n 1.1912   1.363e+08   -122.8\n 1.1931   1.421e+08   -123.0\n 1.1951   1.484e+08   -123.2\n 1.1970   1.551e+08   -123.4\n 1.1990   1.627e+08   -123.6\n 1.2010   1.710e+08   -123.8\n 1.2029   1.805e+08   -124.0\n 1.2049   1.912e+08   -124.3\n 1.2068   2.034e+08   -124.6\n 1.2088   2.180e+08   -124.9\n 1.2107   2.348e+08   -125.4\n 1.2127   2.554e+08   -125.9\n 1.2147   2.812e+08   -126.6\n 1.2166   3.146e+08   -127.6\n 1.2186   3.600e+08   -129.2\n 1.2205   4.242e+08   -132.0\n 1.2225   5.249e+08   -136.8\n 1.2244   7.120e+08   -148.5\n 1.2264   9.001e+08    177.9\n 1.2284   5.666e+08    140.4\n 1.2303   2.770e+08    143.6\n 1.2323   2.151e+08    174.6\n 1.2342   2.814e+08   -163.2\n 1.2362   4.267e+08   -158.0\n 1.2381   6.971e+08   -170.2\n 1.2401   8.580e+08    149.0\n 1.2421   5.095e+08    118.6\n 1.2440   2.732e+08    123.3\n 1.2460   2.095e+08    156.3\n 1.2479   3.248e+08   -176.7\n 1.2499   6.312e+08    176.3\n 1.2518   8.333e+08    135.8\n 1.2538   5.692e+08    106.9\n 1.2558   3.652e+08    101.7\n 1.2577   2.498e+08    111.4\n 1.2597   2.163e+08    139.2\n 1.2616   3.448e+08    165.1\n 1.2636   7.198e+08    152.7\n 1.2655   8.553e+08    110.3\n 1.2675   6.361e+08     87.0\n 1.2695   4.933e+08     78.2\n 1.2714   4.075e+08     73.9\n 1.2734   3.511e+08     71.5\n 1.2753   3.113e+08     69.9\n 1.2773   2.812e+08     68.6\n 1.2792   2.570e+08     67.5\n 1.2812   2.371e+08     66.6\n 1.2831   2.202e+08     65.9\n 1.2851   2.059e+08     65.3\n 1.2871   1.934e+08     64.7\n 1.2890   1.822e+08     64.1\n 1.2910   1.725e+08     63.7\n 1.2929   1.635e+08     63.2\n 1.2949   1.555e+08     62.8\n 1.2968   1.482e+08     62.6\n 1.2988   1.418e+08     62.3\n 1.3008   1.358e+08     62.0\n 1.3027   1.303e+08     61.7\n 1.3047   1.250e+08     61.4\n 1.3066   1.202e+08     61.3\n 1.3086   1.158e+08     61.1\n 1.3105   1.117e+08     60.9\n 1.3125   1.079e+08     60.9\n 1.3145   1.046e+08     60.8\n 1.3164   1.014e+08     60.5\n 1.3184   9.806e+07     60.3\n 1.3203   9.512e+07     60.3\n 1.3223   9.241e+07     60.1\n 1.3242   8.964e+07     60.0\n 1.3262   8.712e+07     60.0\n 1.3282   8.492e+07     59.9\n 1.3301   8.270e+07     59.7\n 1.3321   8.051e+07     59.6\n 1.3340   7.838e+07     59.5\n 1.3360   7.636e+07     59.4\n 1.3379   7.439e+07     59.3\n 1.3399   7.250e+07     59.2\n 1.3419   7.063e+07     59.2\n 1.3438   6.882e+07     59.2\n 1.3458   6.700e+07     59.3\n 1.3477   6.515e+07     59.5\n 1.3497   6.326e+07     60.2",
+  "is_error": false
+ },
+ {
+  "type": "thinking_delta",
+  "text": ""
+ },
+ {
+  "type": "block_stop",
+  "kind": "thinking"
+ },
+ {
+  "type": "usage",
+  "input_tokens": 2,
+  "output_tokens": 837,
+  "cache_read_input_tokens": 44815
+ },
+ {
+  "type": "tool_use",
+  "id": "toolu_bdrk_014XACqysqMXSdEM9RnEHffW",
+  "name": "python",
+  "input": {
+   "code": "\nimport numpy as np\nexec(open('load.py').read())\nS=np.load('S.npy'); n=len(S)\nhz=(np.arange(n)-n//2)*(SW_h/n); ppm=(hz+O1)/BF1\nmag=np.abs(S)\n# median-filtered magnitude (removes sharp peaks) to reveal broad baseline\nfrom scipy.ndimage import median_filter\nbb=median_filter(mag, size=601)\nfor a in np.arange(-1,13,0.25):\n    m=(ppm>=a)&(ppm<a+0.25)\n    if m.sum(): print(f\"{a:6.2f} broad={bb[m].mean():10.3e} peakmax={mag[m].max():10.3e} meanph={np.degrees(np.angle(S[m][np.argmax(bb[m])])):7.1f}\")\n"
+  }
+ },
+ {
+  "type": "tool_result",
+  "id": "toolu_bdrk_014XACqysqMXSdEM9RnEHffW",
+  "name": "python",
+  "text": "-1.00 broad= 5.046e+06 peakmax= 5.305e+06 meanph= -107.1\n -0.75 broad= 5.585e+06 peakmax= 5.904e+06 meanph= -108.0\n -0.50 broad= 6.286e+06 peakmax= 6.719e+06 meanph= -109.2\n -0.25 broad= 7.261e+06 peakmax= 2.402e+07 meanph=  159.4\n  0.00 broad= 8.296e+06 peakmax= 1.941e+07 meanph= -111.5\n  0.25 broad= 1.033e+07 peakmax= 1.174e+07 meanph= -113.3\n  0.50 broad= 1.388e+07 peakmax= 1.670e+07 meanph= -115.5\n  0.75 broad= 2.237e+07 peakmax= 3.151e+07 meanph= -118.4\n  1.00 broad= 9.188e+07 peakmax= 9.001e+08 meanph= -125.3\n  1.25 broad= 8.240e+07 peakmax= 8.854e+08 meanph=  172.7\n  1.50 broad= 1.614e+07 peakmax= 2.496e+07 meanph=   54.6\n  1.75 broad= 7.634e+06 peakmax= 1.051e+07 meanph=   45.7\n  2.00 broad= 4.133e+06 peakmax= 5.389e+06 meanph=   28.0\n  2.25 broad= 4.691e+06 peakmax= 2.672e+07 meanph=  -78.0\n  2.50 broad= 8.060e+06 peakmax= 4.459e+07 meanph=  -94.9\n  2.75 broad= 4.203e+07 peakmax= 9.263e+07 meanph=  138.6\n  3.00 broad= 1.079e+07 peakmax= 2.870e+07 meanph=   74.8\n  3.25 broad= 2.952e+07 peakmax= 1.347e+08 meanph=   91.5\n  3.50 broad= 1.051e+07 peakmax= 1.543e+07 meanph=   69.9\n  3.75 broad= 6.538e+06 peakmax= 7.758e+06 meanph=   58.0\n  4.00 broad= 4.893e+06 peakmax= 5.561e+06 meanph=   47.9\n  4.25 broad= 3.954e+06 peakmax= 4.341e+06 meanph=   35.3\n  4.50 broad= 3.681e+06 peakmax= 4.681e+06 meanph=  -30.7\n  4.75 broad= 5.564e+06 peakmax= 2.143e+07 meanph=  -53.9\n  5.00 broad= 3.606e+06 peakmax= 3.765e+06 meanph=   -3.2\n  5.25 broad= 4.207e+06 peakmax= 4.869e+06 meanph=  -25.0\n  5.50 broad= 6.253e+06 peakmax= 8.526e+06 meanph=  -44.7\n  5.75 broad= 2.105e+07 peakmax= 2.569e+08 meanph=  -62.9\n  6.00 broad= 7.061e+06 peakmax= 2.597e+07 meanph=  112.7\n  6.25 broad= 8.283e+06 peakmax= 1.469e+07 meanph=  -48.1\n  6.50 broad= 3.290e+07 peakmax= 4.875e+08 meanph=   96.9\n  6.75 broad= 3.367e+07 peakmax= 4.223e+08 meanph=  131.3\n  7.00 broad= 9.980e+06 peakmax= 1.453e+07 meanph=  110.3\n  7.25 broad= 5.773e+06 peakmax= 7.185e+06 meanph=   98.2\n  7.50 broad= 4.022e+06 peakmax= 4.690e+06 meanph=   82.8\n  7.75 broad= 3.408e+06 peakmax= 3.537e+06 meanph=   59.2\n  8.00 broad= 4.362e+06 peakmax= 5.797e+06 meanph=   -9.8\n  8.25 broad= 1.268e+07 peakmax= 3.873e+07 meanph=  -57.6\n  8.50 broad= 1.285e+07 peakmax= 4.611e+07 meanph=  -77.9\n  8.75 broad= 2.119e+07 peakmax= 4.156e+08 meanph=  -45.0\n  9.00 broad= 3.684e+07 peakmax= 4.256e+08 meanph= -174.5\n  9.25 broad= 1.811e+07 peakmax= 3.414e+07 meanph=  154.0\n  9.50 broad= 9.714e+06 peakmax= 1.180e+07 meanph=  135.2\n  9.75 broad= 7.285e+06 peakmax= 8.194e+06 meanph=  130.7\n 10.00 broad= 6.007e+06 peakmax= 6.539e+06 meanph=  127.7\n 10.25 broad= 5.191e+06 peakmax= 5.553e+06 meanph=  125.2\n 10.50 broad= 4.617e+06 peakmax= 4.885e+06 meanph=  123.3\n 10.75 broad= 4.181e+06 peakmax= 4.385e+06 meanph=  121.5\n 11.00 broad= 3.840e+06 peakmax= 4.008e+06 meanph=  120.1\n 11.25 broad= 3.561e+06 peakmax= 3.702e+06 meanph=  118.8\n 11.50 broad= 3.328e+06 peakmax= 3.450e+06 meanph=  117.8\n 11.75 broad= 3.130e+06 peakmax= 3.233e+06 meanph=  116.7\n 12.00 broad= 2.959e+06 peakmax= 3.051e+06 meanph=  115.9\n 12.25 broad= 2.801e+06 peakmax= 2.892e+06 meanph=  115.0\n 12.50 broad= 1.927e+06 peakmax= 2.688e+06 meanph=  114.9\n 12.75 broad= 9.709e+05 peakmax= 8.271e+05 meanph=  174.2",
+  "is_error": false
+ },
+ {
+  "type": "thinking_delta",
+  "text": ""
+ },
+ {
+  "type": "block_stop",
+  "kind": "thinking"
+ },
+ {
+  "type": "usage",
+  "input_tokens": 2,
+  "output_tokens": 3824,
+  "cache_read_input_tokens": 48557
+ },
+ {
+  "type": "tool_use",
+  "id": "toolu_bdrk_01K5w5huDbPUwkg4N7R6HZDK",
+  "name": "python",
+  "input": {
+   "code": "\nimport numpy as np\nexec(open('load.py').read())\nS=np.load('S.npy'); n=len(S)\nhz=(np.arange(n)-n//2)*(SW_h/n); ppm=(hz+O1)/BF1\nprint('global p0 from sum:', -np.degrees(np.angle(S.sum())))\n# window integrals around multiplets, with linear background subtraction\ndef winphase(a,b,pad=0.05):\n    m=(ppm>=a)&(ppm<=b); i=np.where(m)[0]\n    # background from edges\n    L=S[i[0]-200:i[0]]; R=S[i[-1]:i[-1]+200]\n    bg=0.5*(L.mean()+R.mean())\n    tot=(S[i]-bg).sum()\n    return np.degrees(np.angle(tot)), np.abs(tot)\nfor a,b,lab in [(1.15,1.35,'quartet 1.25'),(2.49,2.53,'DMSO'),(3.27,3.34,'trip 3.30'),(5.93,5.99,'5.95'),(6.60,6.66,'6.63'),(6.72,6.78,'6.75'),(6.78,6.84,'6.81'),(8.96,9.07,'9.0'),(3.39,3.43,'3.41'),(2.83,2.90,'2.86'),(2.92,2.97,'2.94')]:\n    p,m=winphase(a,b); print(f\"{lab:12s} phase={p:8.2f} |area|={m:10.3e}\")\n"
+  }
+ },
+ {
+  "type": "tool_result",
+  "id": "toolu_bdrk_01K5w5huDbPUwkg4N7R6HZDK",
+  "name": "python",
+  "text": "global p0 from sum: 177.74697041265944\nquartet 1.25 phase=  147.18 |area|= 8.554e+10\nDMSO         phase=  165.79 |area|= 2.102e+09\ntrip 3.30    phase=  168.30 |area|= 1.305e+10\n5.95         phase= -159.94 |area|= 1.466e+10\n6.63         phase= -145.59 |area|= 1.386e+10\n6.75         phase= -175.39 |area|= 5.562e+09\n6.81         phase= -133.53 |area|= 9.663e+09\n9.0          phase= -124.43 |area|= 2.822e+10\n3.41         phase=  179.43 |area|= 3.346e+09\n2.86         phase= -166.77 |area|= 6.098e+09\n2.94         phase=  144.58 |area|= 8.331e+09",
+  "is_error": false
+ },
+ {
+  "type": "thinking_delta",
+  "text": ""
+ },
+ {
+  "type": "block_stop",
+  "kind": "thinking"
+ },
+ {
+  "type": "usage",
+  "input_tokens": 2,
+  "output_tokens": 1305,
+  "cache_read_input_tokens": 51542
+ },
+ {
+  "type": "tool_use",
+  "id": "toolu_bdrk_01LbbkZFW4GKELWSAa4xYufi",
+  "name": "python",
+  "input": {
+   "code": "\nimport numpy as np\nexec(open('load.py').read())\nS=np.load('S.npy'); n=len(S)\nhz=(np.arange(n)-n//2)*(SW_h/n); ppm=(hz+O1)/BF1\ndef winarea(a,b,arr=S):\n    m=(ppm>=a)&(ppm<=b); i=np.where(m)[0]\n    bg=0.5*(arr[i[0]-200:i[0]].mean()+arr[i[-1]:i[-1]+200].mean())\n    return (arr[i]-bg).sum()\nwins=[(1.15,1.35),(2.49,2.53),(3.27,3.34),(3.39,3.43),(5.93,5.99),(6.60,6.66),(6.78,6.84),(8.96,9.07),(2.83,2.90)]\nP=[];X=[];W=[]\nfor a,b in wins:\n    t=winarea(a,b); P.append(np.degrees(np.angle(t))%360); X.append((a+b)/2); W.append(abs(t))\nP=np.array(P);X=np.array(X);W=np.array(W)\nA=np.polyfit(X,P,1,w=np.sqrt(W))\nprint(P, A)\n# apply: correction phase = -(A[1]+A[0]*ppm)\ncorr=np.exp(-1j*np.radians(A[1]+A[0]*ppm))\nSp=S*corr\nnp.save('Sp.npy',Sp)\nfor (a,b),p in zip(wins,P):\n    t=winarea(a,b,Sp); print(f\"{a:.2f}-{b:.2f} newphase={np.degrees(np.angle(t)):7.2f}\")\nr=Sp.real\nprint('negativity', (np.abs(r)-r).sum()/1e9)\n"
+  }
+ },
+ {
+  "type": "tool_result",
+  "id": "toolu_bdrk_01LbbkZFW4GKELWSAa4xYufi",
+  "name": "python",
+  "text": "[147.18263023 165.79037732 168.29843507 179.43232935 200.05881763\n 214.41376134 226.46728462 235.57355142 193.23159738] [ 11.68462031 134.0539344 ]\n1.15-1.35 newphase=  -1.44\n2.49-2.53 newphase=   2.42\n3.27-3.34 newphase=  -4.36\n3.39-3.43 newphase=   5.55\n5.93-5.99 newphase=  -3.60\n6.60-6.66 newphase=   2.86\n6.78-6.84 newphase=  12.56\n8.96-9.07 newphase=  -3.80\n2.83-2.90 newphase=  26.31\nnegativity 377.14938228582577",
+  "is_error": false
+ },
+ {
+  "type": "thinking_delta",
+  "text": ""
+ },
+ {
+  "type": "block_stop",
+  "kind": "thinking"
+ },
+ {
+  "type": "usage",
+  "input_tokens": 2,
+  "output_tokens": 385,
+  "cache_read_input_tokens": 55659
+ },
+ {
+  "type": "tool_use",
+  "id": "toolu_bdrk_01YcSS88kQixgxYEubukZFfR",
+  "name": "python",
+  "input": {
+   "code": "\nimport numpy as np\nexec(open('load.py').read())\nSp=np.load('Sp.npy'); n=len(Sp)\nhz=(np.arange(n)-n//2)*(SW_h/n); ppm=(hz+O1)/BF1\nr=Sp.real\nfor a in np.arange(-1,13,0.25):\n    m=(ppm>=a)&(ppm<a+0.25)\n    print(f\"{a:6.2f} max={r[m].max():11.3e} min={r[m].min():11.3e} med={np.median(r[m]):11.3e}\")\n"
+  }
+ },
+ {
+  "type": "tool_result",
+  "id": "toolu_bdrk_01YcSS88kQixgxYEubukZFfR",
+  "name": "python",
+  "text": "-1.00 max= -3.175e+06 min= -3.260e+06 med= -3.216e+06\n -0.75 max= -3.225e+06 min= -3.291e+06 med= -3.259e+06\n -0.50 max= -3.261e+06 min= -3.335e+06 med= -3.305e+06\n -0.25 max=  2.048e+07 min= -3.362e+06 med= -3.335e+06\n  0.00 max=  1.925e+07 min= -3.382e+06 med= -3.346e+06\n  0.25 max= -3.355e+06 min= -3.397e+06 med= -3.378e+06\n  0.50 max= -3.334e+06 min= -3.410e+06 med= -3.379e+06\n  0.75 max= -3.189e+06 min= -3.379e+06 med= -3.287e+06\n  1.00 max=  8.694e+08 min= -3.195e+06 med= -1.195e+06\n  1.25 max=  8.419e+08 min= -3.027e+06 med= -4.292e+05\n  1.50 max= -3.033e+06 min= -3.386e+06 med= -3.285e+06\n  1.75 max= -3.366e+06 min= -3.445e+06 med= -3.418e+06\n  2.00 max= -3.232e+06 min= -3.445e+06 med= -3.419e+06\n  2.25 max=  2.677e+06 min= -3.413e+06 med= -3.320e+06\n  2.50 max=  4.377e+07 min= -3.116e+06 med= -2.815e+06\n  2.75 max=  9.224e+07 min= -2.436e+06 med=  1.882e+07\n  3.00 max= -1.168e+06 min= -3.425e+06 med= -3.064e+06\n  3.25 max=  1.326e+08 min= -4.032e+06 med=  2.610e+05\n  3.50 max= -3.846e+06 min= -4.049e+06 med= -3.952e+06\n  3.75 max= -3.727e+06 min= -3.863e+06 med= -3.809e+06\n  4.00 max= -3.683e+06 min= -3.796e+06 med= -3.730e+06\n  4.25 max= -3.245e+06 min= -3.705e+06 med= -3.649e+06\n  4.50 max= -3.243e+06 min= -3.613e+06 med= -3.519e+06\n  4.75 max=  1.981e+07 min= -3.576e+06 med= -3.186e+06\n  5.00 max= -3.509e+06 min= -3.572e+06 med= -3.549e+06\n  5.25 max= -3.524e+06 min= -3.567e+06 med= -3.546e+06\n  5.50 max= -3.468e+06 min= -3.551e+06 med= -3.508e+06\n  5.75 max=  2.442e+08 min= -3.494e+06 med= -3.238e+06\n  6.00 max= -6.575e+05 min= -3.504e+06 med= -3.455e+06\n  6.25 max= -2.186e+06 min= -3.445e+06 med= -3.346e+06\n  6.50 max=  4.787e+08 min= -3.114e+06 med= -1.335e+06\n  6.75 max=  3.949e+08 min= -4.099e+06 med= -3.068e+06\n  7.00 max= -3.641e+06 min= -3.903e+06 med= -3.740e+06\n  7.25 max= -3.515e+06 min= -3.666e+06 med= -3.588e+06\n  7.50 max= -3.400e+06 min= -3.536e+06 med= -3.472e+06\n  7.75 max= -3.238e+06 min= -3.424e+06 med= -3.343e+06\n  8.00 max= -2.879e+06 min= -3.247e+06 med= -3.114e+06\n  8.25 max=  2.538e+07 min= -2.884e+06 med= -2.153e+06\n  8.50 max=  4.579e+07 min= -2.449e+06 med= -1.255e+06\n  8.75 max=  4.109e+08 min= -2.419e+06 med= -1.675e+06\n  9.00 max=  4.236e+08 min= -1.562e+06 med=  1.132e+07\n  9.25 max=  1.095e+06 min= -4.158e+06 med= -4.062e+06\n  9.50 max= -3.744e+06 min= -4.014e+06 med= -3.867e+06\n  9.75 max= -3.569e+06 min= -3.759e+06 med= -3.662e+06\n 10.00 max= -3.457e+06 min= -3.594e+06 med= -3.520e+06\n 10.25 max= -3.349e+06 min= -3.478e+06 med= -3.411e+06\n 10.50 max= -3.260e+06 min= -3.370e+06 med= -3.314e+06\n 10.75 max= -3.160e+06 min= -3.276e+06 med= -3.219e+06\n 11.00 max= -3.076e+06 min= -3.179e+06 med= -3.127e+06\n 11.25 max= -2.986e+06 min= -3.100e+06 med= -3.041e+06\n 11.50 max= -2.899e+06 min= -3.010e+06 med= -2.953e+06\n 11.75 max= -2.814e+06 min= -2.923e+06 med= -2.869e+06\n 12.00 max= -2.729e+06 min= -2.837e+06 med= -2.784e+06\n 12.25 max= -2.588e+06 min= -2.753e+06 med= -2.698e+06\n 12.50 max= -2.726e+05 min= -2.601e+06 med= -1.939e+06\n 12.75 max= -2.937e+04 min= -2.656e+05 med= -1.521e+05",
+  "is_error": false
+ },
+ {
+  "type": "thinking_delta",
+  "text": ""
+ },
+ {
+  "type": "block_stop",
+  "kind": "thinking"
+ },
+ {
+  "type": "usage",
+  "input_tokens": 2,
+  "output_tokens": 1032,
+  "cache_read_input_tokens": 57211
+ },
+ {
+  "type": "tool_use",
+  "id": "toolu_bdrk_01Cbrsaxcvk294QqVTMHKJiZ",
+  "name": "python",
+  "input": {
+   "code": "\nimport numpy as np\nexec(open('load.py').read())\nSp=np.load('Sp.npy'); n=len(Sp)\nhz=(np.arange(n)-n//2)*(SW_h/n); ppm=(hz+O1)/BF1\nr=Sp.real\nm=(ppm>-0.35)&(ppm<0.25); i=np.where(m)[0]\nfor j in i[::4]:\n    print(f\"{ppm[j]:8.4f} {r[j]:11.3e}\")\n"
+  }
+ },
+ {
+  "type": "tool_result",
+  "id": "toolu_bdrk_01Cbrsaxcvk294QqVTMHKJiZ",
+  "name": "python",
+  "text": "-0.3499  -3.301e+06\n -0.3489  -3.307e+06\n -0.3479  -3.306e+06\n -0.3469  -3.310e+06\n -0.3460  -3.316e+06\n -0.3450  -3.318e+06\n -0.3440  -3.317e+06\n -0.3430  -3.312e+06\n -0.3420  -3.324e+06\n -0.3411  -3.302e+06\n -0.3401  -3.297e+06\n -0.3391  -3.295e+06\n -0.3381  -3.311e+06\n -0.3371  -3.322e+06\n -0.3362  -3.321e+06\n -0.3352  -3.306e+06\n -0.3342  -3.307e+06\n -0.3332  -3.315e+06\n -0.3323  -3.309e+06\n -0.3313  -3.310e+06\n -0.3303  -3.302e+06\n -0.3293  -3.300e+06\n -0.3283  -3.303e+06\n -0.3274  -3.304e+06\n -0.3264  -3.307e+06\n -0.3254  -3.308e+06\n -0.3244  -3.322e+06\n -0.3234  -3.322e+06\n -0.3225  -3.314e+06\n -0.3215  -3.316e+06\n -0.3205  -3.322e+06\n -0.3195  -3.318e+06\n -0.3186  -3.319e+06\n -0.3176  -3.308e+06\n -0.3166  -3.312e+06\n -0.3156  -3.307e+06\n -0.3146  -3.307e+06\n -0.3137  -3.310e+06\n -0.3127  -3.308e+06\n -0.3117  -3.311e+06\n -0.3107  -3.318e+06\n -0.3098  -3.315e+06\n -0.3088  -3.318e+06\n -0.3078  -3.323e+06\n -0.3068  -3.321e+06\n -0.3058  -3.315e+06\n -0.3049  -3.313e+06\n -0.3039  -3.316e+06\n -0.3029  -3.328e+06\n -0.3019  -3.316e+06\n -0.3009  -3.317e+06\n -0.3000  -3.309e+06\n -0.2990  -3.316e+06\n -0.2980  -3.309e+06\n -0.2970  -3.311e+06\n -0.2961  -3.316e+06\n -0.2951  -3.311e+06\n -0.2941  -3.314e+06\n -0.2931  -3.318e+06\n -0.2921  -3.316e+06\n -0.2912  -3.310e+06\n -0.2902  -3.316e+06\n -0.2892  -3.313e+06\n -0.2882  -3.323e+06\n -0.2872  -3.315e+06\n -0.2863  -3.318e+06\n -0.2853  -3.311e+06\n -0.2843  -3.309e+06\n -0.2833  -3.292e+06\n -0.2824  -3.318e+06\n -0.2814  -3.322e+06\n -0.2804  -3.318e+06\n -0.2794  -3.318e+06\n -0.2784  -3.310e+06\n -0.2775  -3.321e+06\n -0.2765  -3.314e+06\n -0.2755  -3.311e+06\n -0.2745  -3.307e+06\n -0.2735  -3.311e+06\n -0.2726  -3.319e+06\n -0.2716  -3.334e+06\n -0.2706  -3.329e+06\n -0.2696  -3.333e+06\n -0.2687  -3.322e+06\n -0.2677  -3.317e+06\n -0.2667  -3.318e+06\n -0.2657  -3.325e+06\n -0.2647  -3.312e+06\n -0.2638  -3.320e+06\n -0.2628  -3.327e+06\n -0.2618  -3.319e+06\n -0.2608  -3.323e+06\n -0.2599  -3.318e+06\n -0.2589  -3.312e+06\n -0.2579  -3.313e+06\n -0.2569  -3.311e+06\n -0.2559  -3.315e+06\n -0.2550  -3.318e+06\n -0.2540  -3.314e+06\n -0.2530  -3.320e+06\n -0.2520  -3.320e+06\n -0.2510  -3.333e+06\n -0.2501  -3.325e+06\n -0.2491  -3.328e+06\n -0.2481  -3.326e+06\n -0.2471  -3.329e+06\n -0.2462  -3.326e+06\n -0.2452  -3.317e+06\n -0.2442  -3.315e+06\n -0.2432  -3.317e+06\n -0.2422  -3.321e+06\n -0.2413  -3.314e+06\n -0.2403  -3.326e+06\n -0.2393  -3.332e+06\n -0.2383  -3.333e+06\n -0.2373  -3.332e+06\n -0.2364  -3.328e+06\n -0.2354  -3.322e+06\n -0.2344  -3.319e+06\n -0.2334  -3.331e+06\n -0.2325  -3.333e+06\n -0.2315  -3.319e+06\n -0.2305  -3.327e+06\n -0.2295  -3.315e+06\n -0.2285  -3.322e+06\n -0.2276  -3.309e+06\n -0.2266  -3.322e+06\n -0.2256  -3.313e+06\n -0.2246  -3.317e+06\n -0.2236  -3.311e+06\n -0.2227  -3.318e+06\n -0.2217  -3.318e+06\n -0.2207  -3.324e+06\n -0.2197  -3.322e+06\n -0.2188  -3.328e+06\n -0.2178  -3.329e+06\n -0.2168  -3.329e+06\n -0.2158  -3.319e+06\n -0.2148  -3.324e+06\n -0.2139  -3.320e+06\n -0.2129  -3.317e+06\n -0.2119  -3.329e+06\n -0.2109  -3.332e+06\n -0.2100  -3.329e+06\n -0.2090  -3.332e+06\n -0.2080  -3.323e+06\n -0.2070  -3.328e+06\n -0.2060  -3.335e+06\n -0.2051  -3.326e+06\n -0.2041  -3.340e+06\n -0.2031  -3.327e+06\n -0.2021  -3.328e+06\n -0.2011  -3.331e+06\n -0.2002  -3.332e+06\n -0.1992  -3.323e+06\n -0.1982  -3.322e+06\n -0.1972  -3.320e+06\n -0.1963  -3.320e+06\n -0.1953  -3.317e+06\n -0.1943  -3.321e+06\n -0.1933  -3.326e+06\n -0.1923  -3.323e+06\n -0.1914  -3.330e+06\n -0.1904  -3.335e+06\n -0.1894  -3.330e+06\n -0.1884  -3.325e+06\n -0.1874  -3.325e+06\n -0.1865  -3.326e+06\n -0.1855  -3.340e+06\n -0.1845  -3.338e+06\n -0.1835  -3.337e+06\n -0.1826  -3.332e+06\n -0.1816  -3.341e+06\n -0.1806  -3.329e+06\n -0.1796  -3.345e+06\n -0.1786  -3.344e+06\n -0.1777  -3.337e+06\n -0.1767  -3.340e+06\n -0.1757  -3.328e+06\n -0.1747  -3.342e+06\n -0.1737  -3.350e+06\n -0.1728  -3.337e+06\n -0.1718  -3.337e+06\n -0.1708  -3.334e+06\n -0.1698  -3.336e+06\n -0.1689  -3.328e+06\n -0.1679  -3.330e+06\n -0.1669  -3.326e+06\n -0.1659  -3.332e+06\n -0.1649  -3.325e+06\n -0.1640  -3.338e+06\n -0.1630  -3.341e+06\n -0.1620  -3.337e+06\n -0.1610  -3.342e+06\n -0.1600  -3.341e+06\n -0.1591  -3.336e+06\n -0.1581  -3.343e+06\n -0.1571  -3.341e+06\n -0.1561  -3.345e+06\n -0.1552  -3.354e+06\n -0.1542  -3.341e+06\n -0.1532  -3.343e+06\n -0.1522  -3.343e+06\n -0.1512  -3.337e+06\n -0.1503  -3.334e+06\n -0.1493  -3.337e+06\n -0.1483  -3.333e+06\n -0.1473  -3.333e+06\n -0.1464  -3.349e+06\n -0.1454  -3.342e+06\n -0.1444  -3.348e+06\n -0.1434  -3.339e+06\n -0.1424  -3.338e+06\n -0.1415  -3.345e+06\n -0.1405  -3.344e+06\n -0.1395  -3.347e+06\n -0.1385  -3.347e+06\n -0.1375  -3.344e+06\n -0.1366  -3.337e+06\n -0.1356  -3.338e+06\n -0.1346  -3.338e+06\n -0.1336  -3.329e+06\n -0.1327  -3.330e+06\n -0.1317  -3.343e+06\n -0.1307  -3.331e+06\n -0.1297  -3.332e+06\n -0.1287  -3.344e+06\n -0.1278  -3.342e+06\n -0.1268  -3.337e+06\n -0.1258  -3.335e+06\n -0.1248  -3.339e+06\n -0.1238  -3.337e+06\n -0.1229  -3.336e+06\n -0.1219  -3.332e+06\n -0.1209  -3.282e+06\n -0.1199  -3.243e+06\n -0.1190  -3.280e+06\n -0.1180  -3.305e+06\n -0.1170  -3.327e+06\n -0.1160  -3.342e+06\n -0.1150  -3.332e+06\n -0.1141  -3.328e+06\n -0.1131  -3.327e+06\n -0.1121  -3.334e+06\n -0.1111  -3.334e+06\n -0.1101  -3.328e+06\n -0.1092  -3.347e+06\n -0.1082  -3.341e+06\n -0.1072  -3.339e+06\n -0.1062  -3.339e+06\n -0.1053  -3.322e+06\n -0.1043  -3.330e+06\n -0.1033  -3.338e+06\n -0.1023  -3.334e+06\n -0.1013  -3.331e+06\n -0.1004  -3.340e+06\n -0.0994  -3.338e+06\n -0.0984  -3.334e+06\n -0.0974  -3.328e+06\n -0.0965  -3.336e+06\n -0.0955  -3.337e+06\n -0.0945  -3.334e+06\n -0.0935  -3.335e+06\n -0.0925  -3.334e+06\n -0.0916  -3.333e+06\n -0.0906  -3.339e+06\n -0.0896  -3.343e+06\n -0.0886  -3.331e+06\n -0.0876  -3.346e+06\n -0.0867  -3.339e+06\n -0.0857  -3.337e+06\n -0.0847  -3.345e+06\n -0.0837  -3.341e+06\n -0.0828  -3.352e+06\n -0.0818  -3.346e+06\n -0.0808  -3.341e+06\n -0.0798  -3.342e+06\n -0.0788  -3.343e+06\n -0.0779  -3.338e+06\n -0.0769  -3.345e+06\n -0.0759  -3.332e+06\n -0.0749  -3.351e+06\n -0.0739  -3.349e+06\n -0.0730  -3.342e+06\n -0.0720  -3.355e+06\n -0.0710  -3.343e+06\n -0.0700  -3.346e+06\n -0.0691  -3.347e+06\n -0.0681  -3.341e+06\n -0.0671  -3.353e+06\n -0.0661  -3.344e+06\n -0.0651  -3.355e+06\n -0.0642  -3.350e+06\n -0.0632  -3.343e+06\n -0.0622  -3.347e+06\n -0.0612  -3.332e+06\n -0.0602  -3.338e+06\n -0.0593  -3.336e+06\n -0.0583  -3.344e+06\n -0.0573  -3.347e+06\n -0.0563  -3.345e+06\n -0.0554  -3.346e+06\n -0.0544  -3.342e+06\n -0.0534  -3.345e+06\n -0.0524  -3.339e+06\n -0.0514  -3.348e+06\n -0.0505  -3.343e+06\n -0.0495  -3.344e+06\n -0.0485  -3.353e+06\n -0.0475  -3.350e+06\n -0.0466  -3.353e+06\n -0.0456  -3.349e+06\n -0.0446  -3.340e+06\n -0.0436  -3.343e+06\n -0.0426  -3.344e+06\n -0.0417  -3.334e+06\n -0.0407  -3.341e+06\n -0.0397  -3.339e+06\n -0.0387  -3.343e+06\n -0.0377  -3.342e+06\n -0.0368  -3.339e+06\n -0.0358  -3.329e+06\n -0.0348  -3.344e+06\n -0.0338  -3.343e+06\n -0.0329  -3.350e+06\n -0.0319  -3.346e+06\n -0.0309  -3.339e+06\n -0.0299  -3.345e+06\n -0.0289  -3.352e+06\n -0.0280  -3.341e+06\n -0.0270  -3.354e+06\n -0.0260  -3.346e+06\n -0.0250  -3.332e+06\n -0.0240  -3.329e+06\n -0.0231  -3.328e+06\n -0.0221  -3.320e+06\n -0.0211  -3.334e+06\n -0.0201  -3.326e+06\n -0.0192  -3.330e+06\n -0.0182  -3.328e+06\n -0.0172  -3.318e+06\n -0.0162  -3.315e+06\n -0.0152  -3.313e+06\n -0.0143  -3.300e+06\n -0.0133  -3.296e+06\n -0.0123  -3.284e+06\n -0.0113  -3.274e+06\n -0.0103  -3.264e+06\n -0.0094  -3.218e+06\n -0.0084  -3.147e+06\n -0.0074  -2.882e+06\n -0.0064  -2.639e+06\n -0.0055  -2.887e+06\n -0.0045  -2.829e+06\n -0.0035  -2.526e+06\n -0.0025  -1.670e+06\n -0.0015   5.599e+05\n -0.0006   1.208e+07\n  0.0004   1.501e+07\n  0.0014   2.595e+06\n  0.0024  -5.569e+05\n  0.0033  -1.648e+06\n  0.0043  -2.123e+06\n  0.0053  -2.324e+06\n  0.0063  -2.119e+06\n  0.0073  -2.405e+06\n  0.0082  -2.691e+06\n  0.0092  -2.796e+06\n  0.0102  -2.873e+06\n  0.0112  -2.937e+06\n  0.0122  -2.953e+06\n  0.0131  -2.986e+06\n  0.0141  -3.043e+06\n  0.0151  -3.063e+06\n  0.0161  -3.088e+06\n  0.0170  -3.114e+06\n  0.0180  -3.129e+06\n  0.0190  -3.146e+06\n  0.0200  -3.159e+06\n  0.0210  -3.162e+06\n  0.0219  -3.189e+06\n  0.0229  -3.197e+06\n  0.0239  -3.212e+06\n  0.0249  -3.210e+06\n  0.0259  -3.223e+06\n  0.0268  -3.236e+06\n  0.0278  -3.243e+06\n  0.0288  -3.245e+06\n  0.0298  -3.262e+06\n  0.0307  -3.273e+06\n  0.0317  -3.267e+06\n  0.0327  -3.269e+06\n  0.0337  -3.265e+06\n  0.0347  -3.287e+06\n  0.0356  -3.289e+06\n  0.0366  -3.293e+06\n  0.0376  -3.281e+06\n  0.0386  -3.285e+06\n  0.0396  -3.296e+06\n  0.0405  -3.301e+06\n  0.0415  -3.292e+06\n  0.0425  -3.293e+06\n  0.0435  -3.295e+06\n  0.0444  -3.297e+06\n  0.0454  -3.303e+06\n  0.0464  -3.308e+06\n  0.0474  -3.303e+06\n  0.0484  -3.307e+06\n  0.0493  -3.310e+06\n  0.0503  -3.326e+06\n  0.0513  -3.313e+06\n  0.0523  -3.323e+06\n  0.0533  -3.318e+06\n  0.0542  -3.321e+06\n  0.0552  -3.319e+06\n  0.0562  -3.322e+06\n  0.0572  -3.326e+06\n  0.0581  -3.326e+06\n  0.0591  -3.338e+06\n  0.0601  -3.325e+06\n  0.0611  -3.329e+06\n  0.0621  -3.317e+06\n  0.0630  -3.322e+06\n  0.0640  -3.324e+06\n  0.0650  -3.327e+06\n  0.0660  -3.327e+06\n  0.0669  -3.340e+06\n  0.0679  -3.335e+06\n  0.0689  -3.329e+06\n  0.0699  -3.337e+06\n  0.0709  -3.343e+06\n  0.0718  -3.341e+06\n  0.0728  -3.334e+06\n  0.0738  -3.327e+06\n  0.0748  -3.315e+06\n  0.0758  -3.324e+06\n  0.0767  -3.329e+06\n  0.0777  -3.342e+06\n  0.0787  -3.335e+06\n  0.0797  -3.341e+06\n  0.0806  -3.326e+06\n  0.0816  -3.333e+06\n  0.0826  -3.342e+06\n  0.0836  -3.332e+06\n  0.0846  -3.338e+06\n  0.0855  -3.336e+06\n  0.0865  -3.334e+06\n  0.0875  -3.346e+06\n  0.0885  -3.335e+06\n  0.0895  -3.353e+06\n  0.0904  -3.345e+06\n  0.0914  -3.339e+06\n  0.0924  -3.347e+06\n  0.0934  -3.352e+06\n  0.0943  -3.354e+06\n  0.0953  -3.341e+06\n  0.0963  -3.346e+06\n  0.0973  -3.348e+06\n  0.0983  -3.331e+06\n  0.0992  -3.336e+06\n  0.1002  -3.331e+06\n  0.1012  -3.347e+06\n  0.1022  -3.341e+06\n  0.1032  -3.344e+06\n  0.1041  -3.348e+06\n  0.1051  -3.343e+06\n  0.1061  -3.344e+06\n  0.1071  -3.339e+06\n  0.1080  -3.334e+06\n  0.1090  -3.337e+06\n  0.1100  -3.340e+06\n  0.1110  -3.337e+06\n  0.1120  -3.338e+06\n  0.1129  -3.339e+06\n  0.1139  -3.332e+06\n  0.1149  -3.324e+06\n  0.1159  -3.281e+06\n  0.1168  -3.257e+06\n  0.1178  -3.294e+06\n  0.1188  -3.324e+06\n  0.1198  -3.332e+06\n  0.1208  -3.324e+06\n  0.1217  -3.331e+06\n  0.1227  -3.335e+06\n  0.1237  -3.339e+06\n  0.1247  -3.333e+06\n  0.1257  -3.354e+06\n  0.1266  -3.343e+06\n  0.1276  -3.343e+06\n  0.1286  -3.344e+06\n  0.1296  -3.337e+06\n  0.1305  -3.355e+06\n  0.1315  -3.354e+06\n  0.1325  -3.351e+06\n  0.1335  -3.353e+06\n  0.1345  -3.356e+06\n  0.1354  -3.358e+06\n  0.1364  -3.347e+06\n  0.1374  -3.357e+06\n  0.1384  -3.354e+06\n  0.1394  -3.361e+06\n  0.1403  -3.361e+06\n  0.1413  -3.359e+06\n  0.1423  -3.352e+06\n  0.1433  -3.354e+06\n  0.1442  -3.354e+06\n  0.1452  -3.356e+06\n  0.1462  -3.355e+06\n  0.1472  -3.351e+06\n  0.1482  -3.354e+06\n  0.1491  -3.349e+06\n  0.1501  -3.353e+06\n  0.1511  -3.344e+06\n  0.1521  -3.343e+06\n  0.1531  -3.353e+06\n  0.1540  -3.360e+06\n  0.1550  -3.347e+06\n  0.1560  -3.361e+06\n  0.1570  -3.360e+06\n  0.1579  -3.355e+06\n  0.1589  -3.344e+06\n  0.1599  -3.344e+06\n  0.1609  -3.353e+06\n  0.1619  -3.357e+06\n  0.1628  -3.362e+06\n  0.1638  -3.360e+06\n  0.1648  -3.355e+06\n  0.1658  -3.352e+06\n  0.1667  -3.339e+06\n  0.1677  -3.349e+06\n  0.1687  -3.358e+06\n  0.1697  -3.360e+06\n  0.1707  -3.371e+06\n  0.1716  -3.368e+06\n  0.1726  -3.355e+06\n  0.1736  -3.352e+06\n  0.1746  -3.355e+06\n  0.1756  -3.364e+06\n  0.1765  -3.370e+06\n  0.1775  -3.371e+06\n  0.1785  -3.367e+06\n  0.1795  -3.366e+06\n  0.1804  -3.355e+06\n  0.1814  -3.363e+06\n  0.1824  -3.354e+06\n  0.1834  -3.368e+06\n  0.1844  -3.352e+06\n  0.1853  -3.366e+06\n  0.1863  -3.364e+06\n  0.1873  -3.361e+06\n  0.1883  -3.367e+06\n  0.1893  -3.356e+06\n  0.1902  -3.353e+06\n  0.1912  -3.361e+06\n  0.1922  -3.360e+06\n  0.1932  -3.367e+06\n  0.1941  -3.361e+06\n  0.1951  -3.362e+06\n  0.1961  -3.360e+06\n  0.1971  -3.367e+06\n  0.1981  -3.363e+06\n  0.1990  -3.363e+06\n  0.2000  -3.355e+06\n  0.2010  -3.359e+06\n  0.2020  -3.364e+06\n  0.2030  -3.355e+06\n  0.2039  -3.360e+06\n  0.2049  -3.359e+06\n  0.2059  -3.351e+06\n  0.2069  -3.357e+06\n  0.2078  -3.360e+06\n  0.2088  -3.367e+06\n  0.2098  -3.368e+06\n  0.2108  -3.358e+06\n  0.2118  -3.369e+06\n  0.2127  -3.382e+06\n  0.2137  -3.363e+06\n  0.2147  -3.370e+06\n  0.2157  -3.356e+06\n  0.2166  -3.369e+06\n  0.2176  -3.363e+06\n  0.2186  -3.370e+06\n  0.2196  -3.373e+06\n  0.2206  -3.366e+06\n  0.2215  -3.355e+06\n  0.2225  -3.370e+06\n  0.2235  -3.362e+06\n  0.2245  -3.352e+06\n  0.2255  -3.358e+06\n  0.2264  -3.364e+06\n  0.2274  -3.371e+06\n  0.2284  -3.371e+06\n  0.2294  -3.366e+06\n  0.2303  -3.357e+06\n  0.2313  -3.361e+06\n  0.2323  -3.366e+06\n  0.2333  -3.367e+06\n  0.2343  -3.371e+06\n  0.2352  -3.373e+06\n  0.2362  -3.357e+06\n  0.2372  -3.365e+06\n  0.2382  -3.356e+06\n  0.2392  -3.364e+06\n  0.2401  -3.366e+06\n  0.2411  -3.369e+06\n  0.2421  -3.356e+06\n  0.2431  -3.359e+06\n  0.2440  -3.366e+06\n  0.2450  -3.363e+06\n  0.2460  -3.359e+06\n  0.2470  -3.364e+06\n  0.2480  -3.373e+06\n  0.2489  -3.368e+06\n  0.2499  -3.368e+06",
+  "is_error": false
+ },
+ {
+  "type": "thinking_delta",
+  "text": ""
+ },
+ {
+  "type": "block_stop",
+  "kind": "thinking"
+ },
+ {
+  "type": "usage",
+  "input_tokens": 2,
+  "output_tokens": 1461,
+  "cache_read_input_tokens": 59563
+ },
+ {
+  "type": "tool_use",
+  "id": "toolu_bdrk_016jLcBYKci3WZznVt6arMzF",
+  "name": "python",
+  "input": {
+   "code": "\nimport numpy as np\nexec(open('load.py').read())\nSp=np.load('Sp.npy'); n=len(Sp)\nhz=(np.arange(n)-n//2)*(SW_h/n); ppm=(hz+O1)/BF1 - 0.0004   # TMS -> 0.000\nr=Sp.real\n# robust baseline: iterative polynomial on points identified as baseline\nfrom numpy.polynomial import chebyshev as C\nx=np.linspace(-1,1,n)\nmask=np.ones(n,bool)\n# exclude extreme edges (filter rolloff)\nedge=(ppm<-0.9)|(ppm>12.4)\nmask&=~edge\nfor it in range(25):\n    c=np.polyfit(x[mask],r[mask],5)\n    bl=np.polyval(c,x)\n    d=r-bl\n    s=1.4826*np.median(np.abs(d[mask]-np.median(d[mask])))\n    newmask=(d< 2.5*s)&(~edge)&(d>-10*s)\n    if newmask.sum()<1000: break\n    if np.array_equal(newmask,mask): break\n    mask=newmask\nrb=r-bl\nnoise=np.std(rb[mask])\nprint('baseline-excluded frac', 1-mask.mean(), 'noise',noise)\nprint('median rb in peak-free', np.median(rb[mask]))\nnp.save('rb.npy',rb); np.save('ppm2.npy',ppm)\n# check residual baseline per region\nfor a in np.arange(-0.9,12.5,0.5):\n    m=(ppm>=a)&(ppm<a+0.5)&mask\n    if m.sum()>50: print(f\"{a:6.2f} bl-resid median={np.median(rb[m]):10.3e}  noise={np.std(rb[m]):9.3e}\")\n"
+  }
+ },
+ {
+  "type": "tool_result",
+  "id": "toolu_bdrk_016jLcBYKci3WZznVt6arMzF",
+  "name": "python",
+  "text": "baseline-excluded frac 0.3961029052734375 noise 160336.20247683596\nmedian rb in peak-free 35560.14920429746\n -0.90 bl-resid median= 1.350e+04  noise=2.558e+04\n -0.40 bl-resid median=-4.224e+04  noise=3.917e+04\n  0.10 bl-resid median=-5.319e+04  noise=1.059e+04\n  0.60 bl-resid median= 3.533e+04  noise=7.807e+04\n  1.10 bl-resid median= 2.233e+05  noise=4.087e+04\n  1.60 bl-resid median= 5.038e+04  noise=3.692e+04\n  2.10 bl-resid median= 9.609e+04  noise=6.458e+04\n  2.60 bl-resid median= 2.460e+05  noise=6.989e+04\n  3.10 bl-resid median=-4.190e+05  noise=2.697e+05\n  3.60 bl-resid median=-2.393e+05  noise=6.764e+04\n  4.10 bl-resid median=-7.765e+04  noise=6.978e+04\n  4.60 bl-resid median= 8.695e+04  noise=8.371e+04\n  5.10 bl-resid median= 4.988e+04  noise=1.986e+04\n  5.60 bl-resid median= 1.189e+05  noise=5.575e+04\n  6.10 bl-resid median= 1.811e+05  noise=5.694e+04\n  6.60 bl-resid median=-2.311e+05  noise=1.513e+05\n  7.10 bl-resid median= 1.571e+04  noise=7.884e+04\n  7.60 bl-resid median= 2.143e+05  noise=5.017e+04\n  9.10 bl-resid median=-4.355e+05  noise=1.379e+05\n  9.60 bl-resid median=-1.200e+05  noise=8.433e+04\n 10.10 bl-resid median= 6.097e+04  noise=3.422e+04\n 10.60 bl-resid median= 1.277e+05  noise=1.197e+04\n 11.10 bl-resid median= 1.182e+05  noise=1.775e+04\n 11.60 bl-resid median= 1.982e+04  noise=4.540e+04\n 12.10 bl-resid median=-1.411e+05  noise=4.351e+04",
+  "is_error": false
+ },
+ {
+  "type": "thinking_delta",
+  "text": ""
+ },
+ {
+  "type": "block_stop",
+  "kind": "thinking"
+ },
+ {
+  "type": "usage",
+  "input_tokens": 2,
+  "output_tokens": 1238,
+  "cache_read_input_tokens": 69548
+ },
+ {
+  "type": "tool_use",
+  "id": "toolu_bdrk_016DxnBKsofX9UcjoRvasdvd",
+  "name": "python",
+  "input": {
+   "code": "\nimport numpy as np, scipy.sparse as sp, scipy.sparse.linalg as spl\nexec(open('load.py').read())\nSp=np.load('Sp.npy'); n=len(Sp)\nhz=(np.arange(n)-n//2)*(SW_h/n); ppm=(hz+O1)/BF1-0.0004\nr=Sp.real\nD=sp.diags([1,-2,1],[0,1,2],shape=(n-2,n))\nDTD=(D.T@D).tocsc()\ndef whittaker(y,w,lam):\n    W=sp.diags(w)\n    return spl.spsolve((W+lam*DTD).tocsc(), w*y)\nw=np.ones(n)\nedge=(ppm<-0.9)|(ppm>12.4)\nlam=1e8\nfor it in range(30):\n    bl=whittaker(r,w,lam)\n    d=r-bl\n    s=1.4826*np.median(np.abs(d-np.median(d)))\n    w=np.where((d>2*s)|edge,0.0,1.0)\n    if w.sum()<500: break\nrb=r-bl\n# noise estimate from a quiet region\nq=(ppm>10.0)&(ppm<12.0)\nnoise=rb[q].std()\nprint('noise',noise, 'max',rb.max())\nfor a in np.arange(-0.9,12.5,0.5):\n    m=(ppm>=a)&(ppm<a+0.5)&(w>0)\n    if m.sum()>50: print(f\"{a:6.2f} med={np.median(rb[m]):10.3e} sd={rb[m].std():9.3e}\")\nnp.save('rb.npy',rb); np.save('ppm2.npy',ppm); np.save('bl.npy',bl)\n"
+  }
+ },
+ {
+  "type": "tool_result",
+  "id": "toolu_bdrk_016DxnBKsofX9UcjoRvasdvd",
+  "name": "python",
+  "text": "noise 6654.212700844295 max 872277700.5087352\n -0.90 med= 1.513e+02 sd=6.388e+03\n -0.40 med=-2.443e+02 sd=7.709e+03\n  0.10 med= 2.332e+02 sd=6.820e+03\n  0.60 med=-1.799e+02 sd=8.548e+03\n  1.10 med=-5.618e+02 sd=9.863e+03\n  1.60 med= 1.178e+02 sd=7.014e+03\n  2.10 med= 2.296e+01 sd=8.587e+03\n  2.60 med=-8.116e+03 sd=1.438e+04\n  3.10 med= 1.606e+03 sd=1.022e+04\n  3.60 med=-3.075e+02 sd=8.904e+03\n  4.10 med=-4.974e+02 sd=6.900e+03\n  4.60 med= 6.903e+02 sd=1.015e+04\n  5.10 med=-2.795e+00 sd=7.954e+03\n  5.60 med=-2.521e+02 sd=8.816e+03\n  6.10 med=-1.113e+03 sd=8.261e+03\n  6.60 med=-6.054e+02 sd=1.225e+04\n  7.10 med= 6.537e+01 sd=6.581e+03\n  7.60 med=-2.670e+02 sd=6.532e+03\n  8.10 med=-2.936e+02 sd=7.735e+03\n  8.60 med=-3.375e+03 sd=1.411e+04\n  9.10 med= 4.315e+02 sd=8.543e+03\n  9.60 med=-2.590e+02 sd=6.555e+03\n 10.10 med=-3.749e+01 sd=6.659e+03\n 10.60 med=-2.834e+02 sd=6.884e+03\n 11.10 med=-1.343e+02 sd=6.444e+03\n 11.60 med=-1.289e+02 sd=6.539e+03\n 12.10 med=-7.060e-01 sd=6.411e+03\n\n[stderr]\n/gpfs/home/smansfield/claude-jobs/envs/nmr-sandbox/lib/python3.11/site-packages/scipy/sparse/_construct.py:543: FutureWarning: Input has data type int64, but the output has been cast to float64.  In the future, the output data type will match the input. To avoid this warning, set the `dtype` parameter to `None` to have the output dtype match the input, or set it to the desired output data type.\nNote: In Python 3.11, this warning can be generated by a call of scipy.sparse.diags(), but the code indicated in the warning message will refer to an internal call of scipy.sparse.diags_array(). If that happens, check your code for the use of diags().\n  A = diags_array(diagonals, offsets=offsets, shape=shape, dtype=dtype)",
+  "is_error": false
+ },
+ {
+  "type": "thinking_delta",
+  "text": ""
+ },
+ {
+  "type": "block_stop",
+  "kind": "thinking"
+ },
+ {
+  "type": "usage",
+  "input_tokens": 2,
+  "output_tokens": 572,
+  "cache_read_input_tokens": 71812
+ },
+ {
+  "type": "tool_use",
+  "id": "toolu_bdrk_01WfH3wvpjdBCHsfNtEhv8an",
+  "name": "python",
+  "input": {
+   "code": "\nimport numpy as np\nrb=np.load('rb.npy'); ppm=np.load('ppm2.npy'); n=len(rb)\nnoise=6654.\nhzpp=499.84\n# smooth slightly for peak detection\nfrom scipy.ndimage import uniform_filter1d\nsm=uniform_filter1d(rb,5)\nloc=np.where((sm[1:-1]>=sm[:-2])&(sm[1:-1]>sm[2:]))[0]+1\nloc=loc[(rb[loc]>15*noise)&(ppm[loc]>-0.8)&(ppm[loc]<12.3)]\nprint(len(loc))\n# cluster into groups separated by >0.05 ppm\ngroups=[];cur=[loc[0]]\nfor i in loc[1:]:\n    if ppm[i]-ppm[cur[-1]]<0.06: cur.append(i)\n    else: groups.append(cur);cur=[i]\ngroups.append(cur)\nfor g in groups:\n    print('---')\n    for i in g:\n        print(f\"  {ppm[i]:8.4f}  h={rb[i]:10.3e}\")\n"
+  }
+ },
+ {
+  "type": "tool_result",
+  "id": "toolu_bdrk_01WfH3wvpjdBCHsfNtEhv8an",
+  "name": "python",
+  "text": "237\n---\n   -0.0071  h= 7.151e+05\n   -0.0005  h= 2.381e+07\n    0.0061  h= 1.204e+06\n    0.0198  h= 1.561e+05\n    0.0237  h= 1.050e+05\n---\n    1.0310  h= 3.817e+06\n    1.0377  h= 2.330e+05\n    1.0386  h= 2.261e+05\n    1.0433  h= 3.881e+06\n    1.0580  h= 1.101e+05\n    1.0602  h= 1.100e+05\n    1.0631  h= 1.091e+05\n    1.0692  h= 1.439e+05\n    1.0712  h= 1.519e+05\n    1.0724  h= 1.498e+05\n    1.0973  h= 4.021e+06\n    1.1103  h= 4.387e+06\n    1.1218  h= 4.418e+06\n    1.1348  h= 4.583e+06\n    1.1538  h= 1.449e+06\n    1.1749  h= 2.588e+06\n    1.2265  h= 8.259e+08\n    1.2395  h= 8.723e+08\n    1.2510  h= 8.447e+08\n    1.2642  h= 8.375e+08\n---\n    1.3520  h= 5.258e+06\n    1.3649  h= 5.233e+06\n    1.3767  h= 4.784e+06\n    1.3896  h= 4.546e+06\n    1.4227  h= 3.977e+05\n    1.4266  h= 3.542e+05\n    1.4317  h= 3.038e+05\n    1.4342  h= 2.899e+05\n    1.4366  h= 2.857e+05\n    1.4481  h= 1.855e+05\n    1.4513  h= 1.598e+05\n    1.4537  h= 1.595e+05\n    1.4584  h= 1.291e+05\n---\n    2.0860  h= 1.895e+05\n---\n    2.3625  h= 1.114e+05\n    2.3659  h= 2.673e+05\n    2.3696  h= 3.494e+05\n    2.3730  h= 2.585e+05\n    2.3764  h= 1.317e+05\n---\n    2.4762  h= 1.360e+05\n    2.5051  h= 3.269e+07\n    2.5085  h= 4.696e+07\n    2.5119  h= 3.685e+07\n    2.5687  h= 1.509e+05\n---\n    2.6364  h= 1.191e+05\n    2.6398  h= 2.778e+05\n    2.6433  h= 3.692e+05\n    2.6469  h= 2.883e+05\n    2.6922  h= 2.072e+05\n    2.6954  h= 2.266e+05\n    2.7005  h= 2.623e+05\n    2.7196  h= 5.137e+05\n    2.7230  h= 5.156e+05\n    2.7255  h= 5.121e+05\n    2.7282  h= 5.089e+05\n    2.7343  h= 5.303e+05\n    2.7372  h= 5.546e+05\n    2.7423  h= 5.794e+05\n    2.7455  h= 5.843e+05\n    2.7489  h= 5.738e+05\n    2.7536  h= 5.550e+05\n    2.7551  h= 5.560e+05\n---\n    2.8659  h= 7.725e+07\n    2.8849  h= 6.175e+07\n    2.9295  h= 9.542e+07\n    2.9510  h= 5.676e+07\n---\n    3.0234  h= 3.223e+05\n    3.0694  h= 3.431e+05\n    3.0723  h= 3.507e+05\n    3.0833  h= 2.430e+05\n    3.0875  h= 2.580e+05\n    3.0902  h= 2.579e+05\n    3.0924  h= 2.652e+05\n    3.0965  h= 2.398e+05\n    3.1031  h= 1.833e+05\n    3.1071  h= 1.640e+05\n    3.1090  h= 1.662e+05\n    3.1156  h= 1.499e+05\n    3.1296  h= 3.057e+05\n    3.1562  h= 7.369e+05\n    3.1577  h= 7.393e+05\n    3.1596  h= 7.429e+05\n    3.1636  h= 7.072e+05\n    3.1653  h= 7.082e+05\n    3.1680  h= 7.093e+05\n    3.1689  h= 7.131e+05\n    3.1707  h= 7.114e+05\n    3.1785  h= 6.456e+05\n    3.1821  h= 6.389e+05\n    3.1853  h= 6.355e+05\n    3.1868  h= 6.341e+05\n    3.1910  h= 6.277e+05\n    3.1929  h= 6.284e+05\n    3.1956  h= 6.344e+05\n    3.1990  h= 6.573e+05\n    3.2012  h= 6.690e+05\n---\n    3.2925  h= 6.602e+07\n    3.3035  h= 8.314e+07\n    3.3145  h= 6.665e+07\n---\n    3.4067  h= 1.366e+08\n---\n    3.4816  h= 1.073e+05\n---\n    4.4037  h= 3.905e+05\n    4.4120  h= 3.787e+05\n---\n    4.6589  h= 2.004e+05\n    4.6608  h= 1.972e+05\n    4.6657  h= 1.812e+05\n    4.6733  h= 1.806e+05\n    4.6787  h= 2.141e+05\n    4.6843  h= 1.761e+05\n    4.6938  h= 1.285e+05\n    4.6965  h= 1.175e+05\n    4.6995  h= 1.224e+05\n    4.7044  h= 1.299e+05\n    4.7070  h= 1.290e+05\n    4.7115  h= 1.628e+05\n    4.7134  h= 1.621e+05\n    4.7200  h= 1.883e+05\n    4.7220  h= 1.841e+05\n    4.7247  h= 2.139e+05\n    4.7269  h= 2.180e+05\n    4.7286  h= 2.108e+05\n    4.7335  h= 2.421e+05\n    4.7381  h= 2.742e+05\n    4.7413  h= 2.822e+05\n    4.7432  h= 2.926e+05\n    4.7447  h= 2.880e+05\n    4.7481  h= 3.039e+05\n    4.7988  h= 1.246e+07\n    4.8046  h= 2.236e+07\n    4.8110  h= 1.783e+07\n    4.8186  h= 1.665e+07\n    4.8247  h= 2.336e+07\n    4.8306  h= 1.690e+07\n---\n    4.9020  h= 2.581e+05\n    4.9047  h= 2.261e+05\n    4.9194  h= 1.210e+05\n    4.9458  h= 3.981e+05\n    4.9519  h= 3.231e+05\n    4.9568  h= 2.671e+05\n    4.9617  h= 3.254e+05\n    4.9663  h= 4.082e+05\n---\n    5.8584  h= 1.172e+05\n    5.8606  h= 1.259e+05\n    5.8621  h= 1.302e+05\n    5.8663  h= 1.537e+05\n    5.8687  h= 1.521e+05\n    5.8716  h= 1.616e+05\n    5.8763  h= 1.991e+05\n    5.8868  h= 2.784e+05\n    5.9007  h= 4.924e+05\n    5.9519  h= 2.387e+08\n    5.9592  h= 2.477e+08\n---\n    6.0512  h= 1.359e+05\n---\n    6.4616  h= 8.114e+05\n    6.4651  h= 8.965e+05\n    6.4780  h= 9.717e+05\n    6.4812  h= 1.128e+06\n    6.4973  h= 3.645e+05\n    6.5015  h= 3.618e+05\n    6.5069  h= 2.349e+05\n    6.5096  h= 2.497e+05\n    6.5140  h= 2.777e+05\n    6.5150  h= 2.837e+05\n    6.5199  h= 2.958e+05\n    6.5243  h= 3.133e+05\n    6.5274  h= 3.192e+05\n    6.5294  h= 3.404e+05\n    6.5338  h= 3.635e+05\n    6.5360  h= 3.677e+05\n    6.5394  h= 3.845e+05\n    6.5416  h= 4.011e+05\n    6.5446  h= 4.329e+05\n    6.5683  h= 1.819e+06\n    6.5844  h= 2.918e+06\n    6.6206  h= 1.671e+08\n    6.6245  h= 1.789e+08\n    6.6368  h= 2.238e+08\n    6.6409  h= 2.404e+08\n    6.6752  h= 3.367e+06\n    6.6798  h= 2.753e+06\n    6.6911  h= 2.012e+06\n    6.6962  h= 2.066e+06\n    6.7285  h= 4.826e+08\n    6.7444  h= 3.553e+08\n    6.7787  h= 5.161e+06\n    6.7831  h= 5.167e+06\n    6.8048  h= 3.978e+08\n    6.8087  h= 3.989e+08\n---\n    6.8748  h= 4.533e+05\n    6.8833  h= 1.657e+06\n    6.8995  h= 1.407e+06\n    6.9589  h= 1.649e+06\n    6.9624  h= 1.685e+06\n---\n    8.3317  h= 1.032e+05\n    8.3327  h= 1.121e+05\n    8.3358  h= 1.170e+05\n    8.3400  h= 1.438e+05\n    8.3454  h= 1.743e+05\n    8.3493  h= 1.913e+05\n    8.3532  h= 2.168e+05\n    8.3659  h= 3.173e+05\n    8.3730  h= 3.772e+05\n---\n    8.5242  h= 4.812e+07\n---\n    8.6639  h= 1.575e+05\n    8.6673  h= 1.424e+05\n---\n    8.7600  h= 1.167e+05\n    8.7627  h= 1.274e+05\n    8.7673  h= 1.552e+05\n    8.7715  h= 1.657e+05\n    8.7744  h= 1.805e+05\n    8.7771  h= 2.134e+05\n    8.7791  h= 2.118e+05\n    8.7805  h= 2.189e+05\n    8.7857  h= 2.415e+05\n    8.7891  h= 2.710e+05\n    8.7925  h= 2.791e+05\n    8.7979  h= 3.212e+05\n    8.8013  h= 3.369e+05\n    8.8045  h= 3.583e+05\n    8.8114  h= 4.270e+05\n    8.8216  h= 4.942e+05\n    8.8297  h= 5.778e+05\n    8.8505  h= 7.854e+05\n    8.8559  h= 8.431e+05\n    8.8904  h= 1.843e+06\n    8.8962  h= 1.631e+06\n    8.9058  h= 2.085e+06\n---\n    8.9931  h= 4.141e+08\n    9.0320  h= 4.269e+08\n    9.0873  h= 2.019e+06\n---\n    9.1925  h= 4.790e+07\n---\n    9.3160  h= 1.619e+05",
+  "is_error": false
+ },
+ {
+  "type": "thinking_delta",
+  "text": ""
+ },
+ {
+  "type": "block_stop",
+  "kind": "thinking"
+ },
+ {
+  "type": "usage",
+  "input_tokens": 2,
+  "output_tokens": 7049,
+  "cache_read_input_tokens": 74024
+ },
+ {
+  "type": "tool_use",
+  "id": "toolu_bdrk_01MMfg2ovf5qEezTS6AQx2fD",
+  "name": "python",
+  "input": {
+   "code": "\nimport numpy as np\nrb=np.load('rb.npy'); ppm=np.load('ppm2.npy')\ndppm=abs(ppm[1]-ppm[0])\ndef integ(a,b):\n    m=(ppm>=a)&(ppm<=b)\n    return rb[m].sum()\nregions=[(-0.06,0.06,'TMS 0.00'),(1.19,1.28,'1.23 main'),(1.08,1.15,'sat lo'),(1.34,1.40,'sat hi'),\n(2.49,2.53,'DMSO'),(2.84,2.96,'2.9'),(3.28,3.33,'3.30'),(3.39,3.42,'3.41'),(4.78,4.84,'4.81'),\n(5.94,5.97,'5.955'),(6.60,6.66,'6.63'),(6.72,6.76,'6.74'),(6.79,6.82,'6.81'),(8.51,8.54,'8.52'),\n(8.97,9.01,'8.99'),(9.01,9.05,'9.03'),(9.18,9.21,'9.19'),(2.68,2.77,'ped2.7'),(3.14,3.21,'ped3.17'),\n(4.64,4.76,'presat'),(8.75,8.92,'ped8.8'),(6.46,6.59,'sat6.5'),(2.35,2.39,'2.37'),(2.63,2.65,'2.64')]\ntot=integ(-0.8,12.3)\nfor a,b,l in regions:\n    v=integ(a,b)\n    print(f\"{l:12s} {a:6.2f}-{b:6.2f} I={v:12.4e}  rel={v/integ(6.72,6.76):8.3f}\")\nprint('total', tot)\n"
+  }
+ },
+ {
+  "type": "tool_result",
+  "id": "toolu_bdrk_01MMfg2ovf5qEezTS6AQx2fD",
+  "name": "python",
+  "text": "TMS 0.00      -0.06-  0.06 I=  2.5508e+08  rel=   0.019\n1.23 main      1.19-  1.28 I=  8.4991e+10  rel=   6.307\nsat lo         1.08-  1.15 I=  5.7872e+08  rel=   0.043\nsat hi         1.34-  1.40 I=  7.1923e+08  rel=   0.053\nDMSO           2.49-  2.53 I=  2.1572e+09  rel=   0.160\n2.9            2.84-  2.96 I=  2.6813e+10  rel=   1.990\n3.30           3.28-  3.33 I=  1.2155e+10  rel=   0.902\n3.41           3.39-  3.42 I=  3.4969e+09  rel=   0.260\n4.81           4.78-  4.84 I=  2.8392e+09  rel=   0.211\n5.955          5.94-  5.97 I=  1.3803e+10  rel=   1.024\n6.63           6.60-  6.66 I=  1.4381e+10  rel=   1.067\n6.74           6.72-  6.76 I=  1.3475e+10  rel=   1.000\n6.81           6.79-  6.82 I=  1.3515e+10  rel=   1.003\n8.52           8.51-  8.54 I=  5.5066e+09  rel=   0.409\n8.99           8.97-  9.01 I=  1.4097e+10  rel=   1.046\n9.03           9.01-  9.05 I=  1.4476e+10  rel=   1.074\n9.19           9.18-  9.21 I=  5.3814e+09  rel=   0.399\nped2.7         2.68-  2.77 I=  1.6156e+08  rel=   0.012\nped3.17        3.14-  3.21 I=  1.8857e+08  rel=   0.014\npresat         4.64-  4.76 I=  7.4261e+07  rel=   0.006\nped8.8         8.75-  8.92 I=  5.5831e+08  rel=   0.041\nsat6.5         6.46-  6.59 I=  3.5569e+08  rel=   0.026\n2.37           2.35-  2.39 I=  1.4893e+07  rel=   0.001\n2.64           2.63-  2.65 I=  1.3494e+07  rel=   0.001\ntotal 262083811456.30402",
+  "is_error": false
+ },
+ {
+  "type": "thinking_delta",
+  "text": ""
+ },
+ {
+  "type": "block_stop",
+  "kind": "thinking"
+ },
+ {
+  "type": "usage",
+  "input_tokens": 2,
+  "output_tokens": 2796,
+  "cache_read_input_tokens": 78448
+ },
+ {
+  "type": "tool_use",
+  "id": "toolu_bdrk_01LHwHNyK2gQn4ZG32CpMNH3",
+  "name": "python",
+  "input": {
+   "code": "\nimport numpy as np\nrb=np.load('rb.npy'); ppm=np.load('ppm2.npy')\ndef show(a,b,step=None):\n    m=(ppm>=a)&(ppm<=b); i=np.where(m)[0]\n    if step is None: step=max(1,len(i)//90)\n    for j in i[::step]:\n        bar='#'*int(60*max(rb[j],0)/rb[m].max())\n        print(f\"{ppm[j]:8.4f} {rb[j]:10.3e} {bar}\")\nprint(\"=== 2.84-2.97\");show(2.84,2.97)\n"
+  }
+ },
+ {
+  "type": "tool_result",
+  "id": "toolu_bdrk_01LHwHNyK2gQn4ZG32CpMNH3",
+  "name": "python",
+  "text": "=== 2.84-2.97\n  2.8402  3.201e+07 ####################\n  2.8414  3.339e+07 ####################\n  2.8426  3.439e+07 #####################\n  2.8439  3.505e+07 ######################\n  2.8451  3.544e+07 ######################\n  2.8463  3.567e+07 ######################\n  2.8475  3.590e+07 ######################\n  2.8487  3.630e+07 ######################\n  2.8500  3.711e+07 #######################\n  2.8512  3.851e+07 ########################\n  2.8524  4.063e+07 #########################\n  2.8536  4.351e+07 ###########################\n  2.8549  4.716e+07 #############################\n  2.8561  5.141e+07 ################################\n  2.8573  5.602e+07 ###################################\n  2.8585  6.078e+07 ######################################\n  2.8598  6.534e+07 #########################################\n  2.8610  6.944e+07 ###########################################\n  2.8622  7.283e+07 #############################################\n  2.8634  7.532e+07 ###############################################\n  2.8646  7.682e+07 ################################################\n  2.8659  7.725e+07 ################################################\n  2.8671  7.665e+07 ################################################\n  2.8683  7.513e+07 ###############################################\n  2.8695  7.283e+07 #############################################\n  2.8708  7.001e+07 ############################################\n  2.8720  6.695e+07 ##########################################\n  2.8732  6.401e+07 ########################################\n  2.8744  6.143e+07 ######################################\n  2.8757  5.950e+07 #####################################\n  2.8769  5.834e+07 ####################################\n  2.8781  5.800e+07 ####################################\n  2.8793  5.830e+07 ####################################\n  2.8805  5.908e+07 #####################################\n  2.8818  6.006e+07 #####################################\n  2.8830  6.099e+07 ######################################\n  2.8842  6.161e+07 ######################################\n  2.8854  6.172e+07 ######################################\n  2.8867  6.118e+07 ######################################\n  2.8879  5.988e+07 #####################################\n  2.8891  5.780e+07 ####################################\n  2.8903  5.498e+07 ##################################\n  2.8916  5.151e+07 ################################\n  2.8928  4.755e+07 #############################\n  2.8940  4.332e+07 ###########################\n  2.8952  3.905e+07 ########################\n  2.8964  3.498e+07 #####################\n  2.8977  3.125e+07 ###################\n  2.8989  2.800e+07 #################\n  2.9001  2.528e+07 ###############\n  2.9013  2.312e+07 ##############\n  2.9026  2.151e+07 #############\n  2.9038  2.043e+07 ############\n  2.9050  1.984e+07 ############\n  2.9062  1.979e+07 ############\n  2.9075  2.026e+07 ############\n  2.9087  2.125e+07 #############\n  2.9099  2.284e+07 ##############\n  2.9111  2.505e+07 ###############\n  2.9123  2.795e+07 #################\n  2.9136  3.155e+07 ###################\n  2.9148  3.588e+07 ######################\n  2.9160  4.092e+07 #########################\n  2.9172  4.661e+07 #############################\n  2.9185  5.280e+07 #################################\n  2.9197  5.937e+07 #####################################\n  2.9209  6.606e+07 #########################################\n  2.9221  7.264e+07 #############################################\n  2.9234  7.884e+07 #################################################\n  2.9246  8.441e+07 #####################################################\n  2.9258  8.904e+07 #######################################################\n  2.9270  9.253e+07 ##########################################################\n  2.9282  9.467e+07 ###########################################################\n  2.9295  9.542e+07 ############################################################\n  2.9307  9.475e+07 ###########################################################\n  2.9319  9.274e+07 ##########################################################\n  2.9331  8.957e+07 ########################################################\n  2.9344  8.554e+07 #####################################################\n  2.9356  8.094e+07 ##################################################\n  2.9368  7.608e+07 ###############################################\n  2.9380  7.132e+07 ############################################\n  2.9392  6.693e+07 ##########################################\n  2.9405  6.315e+07 #######################################\n  2.9417  6.014e+07 #####################################\n  2.9429  5.796e+07 ####################################\n  2.9441  5.657e+07 ###################################\n  2.9454  5.590e+07 ###################################\n  2.9466  5.579e+07 ###################################\n  2.9478  5.601e+07 ###################################\n  2.9490  5.638e+07 ###################################\n  2.9503  5.669e+07 ###################################\n  2.9515  5.673e+07 ###################################\n  2.9527  5.635e+07 ###################################\n  2.9539  5.544e+07 ##################################\n  2.9551  5.391e+07 #################################\n  2.9564  5.177e+07 ################################\n  2.9576  4.905e+07 ##############################\n  2.9588  4.582e+07 ############################\n  2.9600  4.224e+07 ##########################\n  2.9613  3.843e+07 ########################\n  2.9625  3.452e+07 #####################\n  2.9637  3.066e+07 ###################\n  2.9649  2.695e+07 ################\n  2.9662  2.351e+07 ##############\n  2.9674  2.040e+07 ############\n  2.9686  1.763e+07 ###########\n  2.9698  1.523e+07 #########",
+  "is_error": false
+ },
+ {
+  "type": "thinking_delta",
+  "text": ""
+ },
+ {
+  "type": "block_stop",
+  "kind": "thinking"
+ },
+ {
+  "type": "usage",
+  "input_tokens": 2,
+  "output_tokens": 7439,
+  "cache_read_input_tokens": 86296
+ },
+ {
+  "type": "tool_use",
+  "id": "toolu_bdrk_01KjQeksLeuCgUv2dzkZ8drR",
+  "name": "python",
+  "input": {
+   "code": "\nimport numpy as np\nrb=np.load('rb.npy'); ppm=np.load('ppm2.npy')\nhzax=ppm*499.84\ndef show(a,b,step=None,w=70):\n    m=(ppm>=a)&(ppm<=b); i=np.where(m)[0]\n    if step is None: step=max(1,len(i)//70)\n    mx=rb[m].max()\n    for j in i[::step]:\n        print(f\"{ppm[j]:8.4f} {rb[j]:10.3e} {'#'*int(w*max(rb[j],0)/mx)}\")\nprint(\"=== 3.24-3.37 (septet?)\");show(3.24,3.37)\n"
+  }
+ },
+ {
+  "type": "tool_result",
+  "id": "toolu_bdrk_01KjQeksLeuCgUv2dzkZ8drR",
+  "name": "python",
+  "text": "=== 3.24-3.37 (septet?)\n  3.2401  1.652e+06 #\n  3.2418  1.765e+06 #\n  3.2435  1.913e+06 #\n  3.2453  2.058e+06 #\n  3.2470  2.264e+06 #\n  3.2487  2.506e+06 ##\n  3.2504  2.799e+06 ##\n  3.2521  3.170e+06 ##\n  3.2538  3.659e+06 ###\n  3.2555  4.251e+06 ###\n  3.2572  5.001e+06 ####\n  3.2590  5.932e+06 ####\n  3.2607  6.996e+06 #####\n  3.2624  8.181e+06 ######\n  3.2641  9.453e+06 #######\n  3.2658  1.090e+07 #########\n  3.2675  1.261e+07 ##########\n  3.2692  1.484e+07 ############\n  3.2709  1.772e+07 ##############\n  3.2727  2.120e+07 #################\n  3.2744  2.501e+07 #####################\n  3.2761  2.858e+07 ########################\n  3.2778  3.151e+07 ##########################\n  3.2795  3.394e+07 ############################\n  3.2812  3.657e+07 ##############################\n  3.2829  4.025e+07 #################################\n  3.2846  4.550e+07 ######################################\n  3.2864  5.199e+07 ###########################################\n  3.2881  5.861e+07 #################################################\n  3.2898  6.362e+07 #####################################################\n  3.2915  6.583e+07 #######################################################\n  3.2932  6.590e+07 #######################################################\n  3.2949  6.575e+07 #######################################################\n  3.2966  6.719e+07 ########################################################\n  3.2983  7.093e+07 ###########################################################\n  3.3000  7.630e+07 ################################################################\n  3.3018  8.123e+07 ####################################################################\n  3.3035  8.314e+07 ######################################################################\n  3.3052  8.096e+07 ####################################################################\n  3.3069  7.599e+07 ###############################################################\n  3.3086  7.086e+07 ###########################################################\n  3.3103  6.744e+07 ########################################################\n  3.3120  6.633e+07 #######################################################\n  3.3137  6.657e+07 ########################################################\n  3.3155  6.634e+07 #######################################################\n  3.3172  6.381e+07 #####################################################\n  3.3189  5.859e+07 #################################################\n  3.3206  5.201e+07 ###########################################\n  3.3223  4.568e+07 ######################################\n  3.3240  4.068e+07 ##################################\n  3.3257  3.714e+07 ###############################\n  3.3274  3.450e+07 #############################\n  3.3292  3.193e+07 ##########################\n  3.3309  2.878e+07 ########################\n  3.3326  2.508e+07 #####################\n  3.3343  2.125e+07 #################\n  3.3360  1.781e+07 ##############\n  3.3377  1.498e+07 ############\n  3.3394  1.278e+07 ##########\n  3.3411  1.102e+07 #########\n  3.3429  9.529e+06 ########\n  3.3446  8.167e+06 ######\n  3.3463  6.931e+06 #####\n  3.3480  5.826e+06 ####\n  3.3497  4.874e+06 ####\n  3.3514  4.105e+06 ###\n  3.3531  3.509e+06 ##\n  3.3548  3.002e+06 ##\n  3.3566  2.580e+06 ##\n  3.3583  2.262e+06 #\n  3.3600  2.035e+06 #\n  3.3617  1.862e+06 #\n  3.3634  1.734e+06 #\n  3.3651  1.622e+06 #\n  3.3668  1.516e+06 #\n  3.3685  1.450e+06 #",
+  "is_error": false
+ },
+ {
+  "type": "thinking_delta",
+  "text": ""
+ },
+ {
+  "type": "block_stop",
+  "kind": "thinking"
+ },
+ {
+  "type": "usage",
+  "input_tokens": 2,
+  "output_tokens": 1710,
+  "cache_read_input_tokens": 90996
+ },
+ {
+  "type": "tool_use",
+  "id": "toolu_bdrk_01SEszyMLvv8e2obBZeSFhZd",
+  "name": "python",
+  "input": {
+   "code": "\nimport numpy as np\nfrom scipy.optimize import least_squares\nrb=np.load('rb.npy'); ppm=np.load('ppm2.npy')\nhz=ppm*499.84\ndef lor(x,x0,w,a):  # w = FWHM\n    return a/(1+((x-x0)/(w/2))**2)\ndef multiplet(x,center,Js,n_each,w,amp):\n    # build stick pattern\n    pos=np.array([0.0]); wt=np.array([1.0])\n    for J,ne in zip(Js,n_each):\n        np_=[]; nw=[]\n        for k in range(ne+1):\n            from math import comb\n            np_.append((k-ne/2)*J); nw.append(comb(ne,k))\n        np_=np.array(np_);nw=np.array(nw,float)\n        pos=(pos[:,None]+np_[None,:]).ravel(); wt=(wt[:,None]*nw[None,:]).ravel()\n    wt=wt/wt.sum()\n    y=np.zeros_like(x)\n    for p,ww in zip(pos,wt):\n        y+=lor(x,center+p,w,amp*ww)\n    return y\ndef fitregion(a,b,model,p0,bounds):\n    m=(ppm>=a)&(ppm<=b); x=hz[m]; y=rb[m]\n    f=lambda p: (model(x,p)-y)/y.max()\n    r=least_squares(f,p0,bounds=bounds)\n    resid=np.sqrt(np.mean((model(x,r.x)-y)**2))/y.max()\n    return r.x, resid\n# septet at 3.30\nc0=3.3035*499.84\nfor ne,lab in [(6,'sept'),(5,'sext'),(7,'oct'),(4,'quint')]:\n    mod=lambda x,p: multiplet(x,p[0],[p[1]],[ne],p[2],p[3])\n    px,res=fitregion(3.23,3.38,mod,[c0,6.5,1.5,8e7],([c0-5,3,0.3,1e7],[c0+5,9,5,1e9]))\n    print(lab, f\"center={px[0]/499.84:.4f} J={px[1]:.2f} w={px[2]:.2f} amp={px[3]:.3e} resid={res:.4f}\")\n"
+  }
+ },
+ {
+  "type": "tool_result",
+  "id": "toolu_bdrk_01SEszyMLvv8e2obBZeSFhZd",
+  "name": "python",
+  "text": "sept center=3.3035 J=6.12 w=5.00 amp=2.453e+08 resid=0.0433\nsext center=3.3038 J=5.71 w=5.00 amp=2.298e+08 resid=0.0834\noct center=3.3036 J=5.24 w=5.00 amp=2.386e+08 resid=0.0601\nquint center=3.3035 J=6.68 w=5.00 amp=2.337e+08 resid=0.0642",
+  "is_error": false
+ },
+ {
+  "type": "thinking_delta",
+  "text": ""
+ },
+ {
+  "type": "block_stop",
+  "kind": "thinking"
+ },
+ {
+  "type": "usage",
+  "input_tokens": 2,
+  "output_tokens": 1314,
+  "cache_read_input_tokens": 99752
+ },
+ {
+  "type": "tool_use",
+  "id": "toolu_bdrk_01BTyC3Dpy14Xs5wZbajuu63",
+  "name": "python",
+  "input": {
+   "code": "\nimport numpy as np\nfrom scipy.optimize import least_squares\nfrom math import comb\nrb=np.load('rb.npy'); ppm=np.load('ppm2.npy'); hz=ppm*499.84\ndef lor(x,x0,w,a): return a/(1+((x-x0)/(w/2))**2)\ndef sticks(Js,ns):\n    pos=np.array([0.0]); wt=np.array([1.0])\n    for J,ne in zip(Js,ns):\n        p=np.array([(k-ne/2)*J for k in range(ne+1)]); q=np.array([comb(ne,k) for k in range(ne+1)],float)\n        pos=(pos[:,None]+p[None,:]).ravel(); wt=(wt[:,None]*q[None,:]).ravel()\n    return pos, wt/wt.sum()\ndef model_factory(ns):\n    def mod(x,p):\n        nj=len(ns); c=p[0]; Js=p[1:1+nj]; w=p[1+nj]; a=p[2+nj]\n        pos,wt=sticks(Js,ns); y=np.zeros_like(x)\n        for pp,ww in zip(pos,wt): y+=lor(x,c+pp,w,a*ww)\n        return y\n    return mod\nm=(ppm>=3.23)&(ppm<=3.38); x=hz[m]; y=rb[m]\nfor ns,p0,lo,hi in [([6],[3.3035*499.84,6.5,2.,2e8],[1645,4,0.5,1e7],[1655,9,8,1e9]),\n                    ([6,1],[3.3035*499.84,6.5,5.,2.,2e8],[1645,4,0.5,0.5,1e7],[1655,9,15,6,1e9])]:\n    mod=model_factory(ns)\n    f=lambda p:(mod(x,p)-y)/y.max()\n    r=least_squares(f,p0,bounds=(lo,hi))\n    res=np.sqrt(np.mean(f(r.x)**2))\n    print(ns, [f\"{v:.3f}\" for v in r.x], f\"center={r.x[0]/499.84:.4f}\", f\"resid={res:.4f}\")\n"
+  }
+ },
+ {
+  "type": "tool_result",
+  "id": "toolu_bdrk_01BTyC3Dpy14Xs5wZbajuu63",
+  "name": "python",
+  "text": "[6] ['1651.216', '6.032', '6.854', '190169053.288'] center=3.3035 resid=0.0158\n[6, 1] ['1651.218', '6.298', '2.559', '5.100', '247788348.873'] center=3.3035 resid=0.0064",
+  "is_error": false
+ },
+ {
+  "type": "thinking_delta",
+  "text": ""
+ },
+ {
+  "type": "block_stop",
+  "kind": "thinking"
+ },
+ {
+  "type": "usage",
+  "input_tokens": 2,
+  "output_tokens": 2818,
+  "cache_read_input_tokens": 101622
+ },
+ {
+  "type": "tool_use",
+  "id": "toolu_bdrk_01UbZejzf4VKhVgxwQi8pcrh",
+  "name": "python",
+  "input": {
+   "code": "\nimport numpy as np\nfrom scipy.optimize import least_squares\nfrom math import comb\nrb=np.load('rb.npy'); ppm=np.load('ppm2.npy'); hz=ppm*499.84\ndef lor(x,x0,w,a): return a/(1+((x-x0)/(w/2))**2)\ndef fit(a,b,mod,p0,lo,hi,label):\n    m=(ppm>=a)&(ppm<=b); x=hz[m]; y=rb[m]\n    f=lambda p:(mod(x,p)-y)/y.max()\n    r=least_squares(f,p0,bounds=(lo,hi))\n    print(label,'resid=%.4f'%np.sqrt(np.mean(f(r.x)**2)))\n    return r.x\n# --- CH3: two doublets\ndef m_ch3(x,p):\n    c1,J1,c2,J2,w,a1,a2=p\n    return (lor(x,c1-J1/2,w,a1)+lor(x,c1+J1/2,w,a1)+lor(x,c2-J2/2,w,a2)+lor(x,c2+J2/2,w,a2))\np=fit(1.17,1.30,m_ch3,[1.2330*499.84,6.5,1.2576*499.84,6.5,1.5,8.5e8,8.5e8],\n      [600,5,610,5,0.3,1e7,1e7],[620,8,625,8,4,2e9,2e9],'CH3')\nprint(f\"  dA center={p[0]/499.84:.4f} J={p[1]:.2f}  dB center={p[2]/499.84:.4f} J={p[3]:.2f} w={p[4]:.2f} amps={p[5]:.3e},{p[6]:.3e}\")\n# --- CH2: two dd sharing Jgem\ndef m_ch2(x,p):\n    cA,cB,Jg,Ja,Jb,w,aA,aB=p\n    y=0\n    for s1 in (-1,1):\n        for s2 in (-1,1):\n            y=y+lor(x,cA+s1*Jg/2+s2*Ja/2,w,aA)\n            y=y+lor(x,cB+s1*Jg/2+s2*Jb/2,w,aB)\n    return y\np2=fit(2.82,2.99,m_ch2,[2.8757*499.84,2.9403*499.84,12.5,3.,3.,1.5,2e7,2e7],\n       [1430,1460,8,0.5,0.5,0.3,1e5,1e5],[1445,1480,16,8,8,4,1e9,1e9],'CH2')\nprint(f\"  A={p2[0]/499.84:.4f} B={p2[1]/499.84:.4f} Jgem={p2[2]:.2f} Ja={p2[3]:.2f} Jb={p2[4]:.2f} w={p2[5]:.2f} a={p2[6]:.2e},{p2[7]:.2e}\")\n"
+  }
+ },
+ {
+  "type": "tool_result",
+  "id": "toolu_bdrk_01UbZejzf4VKhVgxwQi8pcrh",
+  "name": "python",
+  "text": "[stderr]\nTraceback (most recent call last):\n  File \"<stdin>\", line 17, in <module>\n  File \"<stdin>\", line 10, in fit\n  File \"/gpfs/home/smansfield/claude-jobs/envs/nmr-sandbox/lib/python3.11/site-packages/scipy/_lib/_util.py\", line 717, in inner\n    return func(*args, **kwargs)\n           ^^^^^^^^^^^^^^^^^^^^^\n  File \"/gpfs/home/smansfield/claude-jobs/envs/nmr-sandbox/lib/python3.11/site-packages/scipy/optimize/_lsq/least_squares.py\", line 901, in least_squares\n    raise ValueError(\"Initial guess is outside of provided bounds\")\nValueError: Initial guess is outside of provided bounds\nsrun: error: emb0706: task 0: Exited with exit code 1",
+  "is_error": true
+ },
+ {
+  "type": "thinking_delta",
+  "text": ""
+ },
+ {
+  "type": "block_stop",
+  "kind": "thinking"
+ },
+ {
+  "type": "usage",
+  "input_tokens": 2,
+  "output_tokens": 1073,
+  "cache_read_input_tokens": 103034
+ },
+ {
+  "type": "tool_use",
+  "id": "toolu_bdrk_01DaMuHRqiiCn3RWZ4dwQooC",
+  "name": "python",
+  "input": {
+   "code": "\nimport numpy as np\nfrom scipy.optimize import least_squares\nrb=np.load('rb.npy'); ppm=np.load('ppm2.npy'); hz=ppm*499.84\ndef lor(x,x0,w,a): return a/(1+((x-x0)/(w/2))**2)\ndef fit(a,b,mod,p0,lo,hi,label):\n    m=(ppm>=a)&(ppm<=b); x=hz[m]; y=rb[m]\n    f=lambda p:(mod(x,p)-y)/y.max()\n    r=least_squares(f,p0,bounds=(lo,hi))\n    print(label,'resid=%.4f'%np.sqrt(np.mean(f(r.x)**2)))\n    return r.x\ndef m_ch3(x,p):\n    c1,J1,c2,J2,w,a1,a2=p\n    return (lor(x,c1-J1/2,w,a1)+lor(x,c1+J1/2,w,a1)+lor(x,c2-J2/2,w,a2)+lor(x,c2+J2/2,w,a2))\np=fit(1.17,1.30,m_ch3,[616.3,6.5,628.8,6.5,1.5,8.5e8,8.5e8],\n      [610,5,622,5,0.3,1e7,1e7],[622,8,636,8,4,2e9,2e9],'CH3')\nprint(f\"  dA {p[0]/499.84:.4f} J={p[1]:.2f} | dB {p[2]/499.84:.4f} J={p[3]:.2f} | w={p[4]:.2f} a={p[5]:.3e},{p[6]:.3e}\")\ndef m_ch2(x,p):\n    cA,cB,Jg,Ja,Jb,w,aA,aB=p\n    y=0\n    for s1 in (-1,1):\n        for s2 in (-1,1):\n            y=y+lor(x,cA+s1*Jg/2+s2*Ja/2,w,aA)\n            y=y+lor(x,cB+s1*Jg/2+s2*Jb/2,w,aB)\n    return y\ncA=2.8757*499.84; cB=2.9403*499.84\np2=fit(2.80,3.00,m_ch2,[cA,cB,12.5,3.,3.,1.5,2e7,2e7],\n       [cA-8,cB-8,8,0.3,0.3,0.3,1e5,1e5],[cA+8,cB+8,16,9,9,4,1e9,1e9],'CH2')\nprint(f\"  A={p2[0]/499.84:.4f} B={p2[1]/499.84:.4f} Jgem={p2[2]:.2f} Ja={p2[3]:.2f} Jb={p2[4]:.2f} w={p2[5]:.2f} a={p2[6]:.2e},{p2[7]:.2e}\")\n"
+  }
+ },
+ {
+  "type": "tool_result",
+  "id": "toolu_bdrk_01DaMuHRqiiCn3RWZ4dwQooC",
+  "name": "python",
+  "text": "CH3 resid=0.0138\n  dA 1.2330 J=6.45 | dB 1.2576 J=6.49 | w=2.15 a=7.865e+08,8.037e+08\nCH2 resid=0.1346\n  A=2.8725 B=2.9381 Jgem=10.84 Ja=5.32 Jb=5.09 w=4.00 a=6.30e+07,6.92e+07",
+  "is_error": false
+ },
+ {
+  "type": "thinking_delta",
+  "text": ""
+ },
+ {
+  "type": "block_stop",
+  "kind": "thinking"
+ },
+ {
+  "type": "usage",
+  "input_tokens": 2,
+  "output_tokens": 1681,
+  "cache_read_input_tokens": 106168
+ },
+ {
+  "type": "tool_use",
+  "id": "toolu_bdrk_01VjA9qLmgwxAmoPkSvTUBFm",
+  "name": "python",
+  "input": {
+   "code": "\nimport numpy as np\nfrom scipy.optimize import least_squares\nrb=np.load('rb.npy'); ppm=np.load('ppm2.npy'); hz=ppm*499.84\ndef lor(x,x0,w,a): return a/(1+((x-x0)/(w/2))**2)\nm=(ppm>=2.80)&(ppm<=3.00); x=hz[m]; y=rb[m]\ndef mod(p):\n    cA,J1a,J2a,wA,aA, cB,J1b,J2b,wB,aB = p\n    yy=0\n    for s1 in(-1,1):\n        for s2 in(-1,1):\n            yy=yy+lor(x,cA+s1*J1a/2+s2*J2a/2,wA,aA)+lor(x,cB+s1*J1b/2+s2*J2b/2,wB,aB)\n    return yy\ncA=2.8757*499.84; cB=2.9403*499.84\np0=[cA,12.5,9.5,1.8,3e7, cB,12.5,3.5,1.8,3e7]\nlo=[cA-10,6,0.3,0.5,1e5, cB-10,6,0.3,0.5,1e5]\nhi=[cA+10,18,14,6,1e9, cB+10,18,14,6,1e9]\nf=lambda p:(mod(p)-y)/y.max()\nr=least_squares(f,p0,bounds=(lo,hi))\nprint('resid',np.sqrt(np.mean(f(r.x)**2)))\nq=r.x\nprint(f\"A {q[0]/499.84:.4f} J={q[1]:.2f},{q[2]:.2f} w={q[3]:.2f} a={q[4]:.2e}\")\nprint(f\"B {q[5]/499.84:.4f} J={q[6]:.2f},{q[7]:.2f} w={q[8]:.2f} a={q[9]:.2e}\")\n# areas (Lorentzian area = pi/2*w*a per line, 4 lines each)\nprint('area ratio A/B', (q[3]*q[4])/(q[8]*q[9]))\n"
+  }
+ },
+ {
+  "type": "tool_result",
+  "id": "toolu_bdrk_01VjA9qLmgwxAmoPkSvTUBFm",
+  "name": "python",
+  "text": "resid 0.0874051185381431\nA 2.8673 J=12.74,7.98 w=6.00 a=4.93e+07\nB 2.9378 J=10.91,5.15 w=6.00 a=5.07e+07\narea ratio A/B 0.9715768845693361",
+  "is_error": false
+ },
+ {
+  "type": "thinking_delta",
+  "text": ""
+ },
+ {
+  "type": "block_stop",
+  "kind": "thinking"
+ },
+ {
+  "type": "usage",
+  "input_tokens": 2,
+  "output_tokens": 599,
+  "cache_read_input_tokens": 107384
+ },
+ {
+  "type": "tool_use",
+  "id": "toolu_bdrk_01Y9Cb4xGLV1j6jPsd3nQnUY",
+  "name": "python",
+  "input": {
+   "code": "\nimport numpy as np\nfrom scipy.ndimage import gaussian_filter1d\nrb=np.load('rb.npy'); ppm=np.load('ppm2.npy'); hz=ppm*499.84\nm=(ppm>=2.82)&(ppm<=2.99); x=hz[m]; y=rb[m]\nd2=-gaussian_filter1d(y,8,order=2)\nloc=np.where((d2[1:-1]>d2[:-2])&(d2[1:-1]>d2[2:])&(d2[1:-1]>0.05*d2.max()))[0]+1\npp=ppm[m][loc]\nprint([f\"{v:.4f}\" for v in pp])\nprint([f\"{v*499.84:.2f}\" for v in pp])\nprint('diffs Hz', [f\"{(pp[i+1]-pp[i])*499.84:.2f}\" for i in range(len(pp)-1)])\nprint('d2 amps', [f\"{d2[l]/d2.max():.2f}\" for l in loc])\n"
+  }
+ },
+ {
+  "type": "tool_result",
+  "id": "toolu_bdrk_01Y9Cb4xGLV1j6jPsd3nQnUY",
+  "name": "python",
+  "text": "['2.8407', '2.8649', '2.8879', '2.9287', '2.9549']\n['1419.88', '1431.99', '1443.48', '1463.90', '1476.98']\ndiffs Hz ['12.10', '11.49', '20.42', '13.08']\nd2 amps ['0.26', '0.74', '0.54', '1.00', '0.43']",
+  "is_error": false
+ },
+ {
+  "type": "thinking_delta",
+  "text": ""
+ },
+ {
+  "type": "block_stop",
+  "kind": "thinking"
+ },
+ {
+  "type": "usage",
+  "input_tokens": 2,
+  "output_tokens": 2225,
+  "cache_read_input_tokens": 109162
+ },
+ {
+  "type": "tool_use",
+  "id": "toolu_bdrk_01PTSbMRQesDyJkyBXjoWHrk",
+  "name": "python",
+  "input": {
+   "code": "\nimport numpy as np\nrb=np.load('rb.npy'); ppm=np.load('ppm2.npy')\nm=(ppm>=2.845)&(ppm<=2.90); i=np.where(m)[0]\nmx=rb[i].max()\nfor j in i[::2]:\n    print(f\"{ppm[j]:8.4f} {ppm[j]*499.84:8.2f} {rb[j]:10.3e} {'#'*int(70*rb[j]/mx)}\")\n"
+  }
+ },
+ {
+  "type": "tool_result",
+  "id": "toolu_bdrk_01PTSbMRQesDyJkyBXjoWHrk",
+  "name": "python",
+  "text": "2.8451  1422.08  3.544e+07 ################################\n  2.8456  1422.33  3.554e+07 ################################\n  2.8461  1422.57  3.563e+07 ################################\n  2.8465  1422.82  3.571e+07 ################################\n  2.8470  1423.06  3.580e+07 ################################\n  2.8475  1423.30  3.590e+07 ################################\n  2.8480  1423.55  3.602e+07 ################################\n  2.8485  1423.79  3.619e+07 ################################\n  2.8490  1424.04  3.642e+07 #################################\n  2.8495  1424.28  3.673e+07 #################################\n  2.8500  1424.53  3.711e+07 #################################\n  2.8505  1424.77  3.759e+07 ##################################\n  2.8509  1425.02  3.818e+07 ##################################\n  2.8514  1425.26  3.887e+07 ###################################\n  2.8519  1425.51  3.969e+07 ###################################\n  2.8524  1425.75  4.063e+07 ####################################\n  2.8529  1425.99  4.169e+07 #####################################\n  2.8534  1426.24  4.288e+07 ######################################\n  2.8539  1426.48  4.418e+07 ########################################\n  2.8544  1426.73  4.562e+07 #########################################\n  2.8549  1426.97  4.716e+07 ##########################################\n  2.8553  1427.22  4.879e+07 ############################################\n  2.8558  1427.46  5.052e+07 #############################################\n  2.8563  1427.71  5.231e+07 ###############################################\n  2.8568  1427.95  5.415e+07 #################################################\n  2.8573  1428.20  5.602e+07 ##################################################\n  2.8578  1428.44  5.792e+07 ####################################################\n  2.8583  1428.68  5.983e+07 ######################################################\n  2.8588  1428.93  6.171e+07 #######################################################\n  2.8593  1429.17  6.356e+07 #########################################################\n  2.8598  1429.42  6.534e+07 ###########################################################\n  2.8602  1429.66  6.704e+07 ############################################################\n  2.8607  1429.91  6.867e+07 ##############################################################\n  2.8612  1430.15  7.019e+07 ###############################################################\n  2.8617  1430.40  7.158e+07 ################################################################\n  2.8622  1430.64  7.283e+07 #################################################################\n  2.8627  1430.89  7.395e+07 ###################################################################\n  2.8632  1431.13  7.490e+07 ###################################################################\n  2.8637  1431.37  7.569e+07 ####################################################################\n  2.8642  1431.62  7.634e+07 #####################################################################\n  2.8646  1431.86  7.682e+07 #####################################################################\n  2.8651  1432.11  7.712e+07 #####################################################################\n  2.8656  1432.35  7.725e+07 ######################################################################\n  2.8661  1432.60  7.721e+07 #####################################################################\n  2.8666  1432.84  7.700e+07 #####################################################################\n  2.8671  1433.09  7.665e+07 #####################################################################\n  2.8676  1433.33  7.615e+07 #####################################################################\n  2.8681  1433.58  7.550e+07 ####################################################################\n  2.8686  1433.82  7.472e+07 ###################################################################\n  2.8690  1434.06  7.384e+07 ##################################################################\n  2.8695  1434.31  7.283e+07 #################################################################\n  2.8700  1434.55  7.175e+07 #################################################################\n  2.8705  1434.80  7.060e+07 ###############################################################\n  2.8710  1435.04  6.942e+07 ##############################################################\n  2.8715  1435.29  6.819e+07 #############################################################\n  2.8720  1435.53  6.695e+07 ############################################################\n  2.8725  1435.78  6.575e+07 ###########################################################\n  2.8730  1436.02  6.458e+07 ##########################################################\n  2.8734  1436.27  6.345e+07 #########################################################\n  2.8739  1436.51  6.239e+07 ########################################################\n  2.8744  1436.75  6.143e+07 #######################################################\n  2.8749  1437.00  6.057e+07 ######################################################\n  2.8754  1437.24  5.983e+07 ######################################################\n  2.8759  1437.49  5.921e+07 #####################################################\n  2.8764  1437.73  5.871e+07 #####################################################\n  2.8769  1437.98  5.834e+07 ####################################################\n  2.8774  1438.22  5.812e+07 ####################################################\n  2.8779  1438.47  5.801e+07 ####################################################\n  2.8783  1438.71  5.800e+07 ####################################################\n  2.8788  1438.96  5.810e+07 ####################################################\n  2.8793  1439.20  5.830e+07 ####################################################\n  2.8798  1439.44  5.858e+07 #####################################################\n  2.8803  1439.69  5.891e+07 #####################################################\n  2.8808  1439.93  5.927e+07 #####################################################\n  2.8813  1440.18  5.966e+07 ######################################################\n  2.8818  1440.42  6.006e+07 ######################################################\n  2.8823  1440.67  6.045e+07 ######################################################\n  2.8827  1440.91  6.082e+07 #######################################################\n  2.8832  1441.16  6.114e+07 #######################################################\n  2.8837  1441.40  6.141e+07 #######################################################\n  2.8842  1441.64  6.161e+07 #######################################################\n  2.8847  1441.89  6.172e+07 #######################################################\n  2.8852  1442.13  6.174e+07 #######################################################\n  2.8857  1442.38  6.166e+07 #######################################################\n  2.8862  1442.62  6.148e+07 #######################################################\n  2.8867  1442.87  6.118e+07 #######################################################\n  2.8871  1443.11  6.075e+07 #######################################################\n  2.8876  1443.36  6.020e+07 ######################################################\n  2.8881  1443.60  5.953e+07 #####################################################\n  2.8886  1443.85  5.873e+07 #####################################################\n  2.8891  1444.09  5.780e+07 ####################################################\n  2.8896  1444.33  5.677e+07 ###################################################\n  2.8901  1444.58  5.560e+07 ##################################################\n  2.8906  1444.82  5.433e+07 #################################################\n  2.8911  1445.07  5.296e+07 ###############################################\n  2.8916  1445.31  5.151e+07 ##############################################\n  2.8920  1445.56  4.997e+07 #############################################\n  2.8925  1445.80  4.837e+07 ###########################################\n  2.8930  1446.05  4.672e+07 ##########################################\n  2.8935  1446.29  4.503e+07 ########################################\n  2.8940  1446.54  4.332e+07 #######################################\n  2.8945  1446.78  4.160e+07 #####################################\n  2.8950  1447.02  3.989e+07 ####################################\n  2.8955  1447.27  3.821e+07 ##################################\n  2.8960  1447.51  3.657e+07 #################################\n  2.8964  1447.76  3.498e+07 ###############################\n  2.8969  1448.00  3.344e+07 ##############################\n  2.8974  1448.25  3.196e+07 ############################\n  2.8979  1448.49  3.056e+07 ###########################\n  2.8984  1448.74  2.924e+07 ##########################\n  2.8989  1448.98  2.800e+07 #########################\n  2.8994  1449.23  2.685e+07 ########################\n  2.8999  1449.47  2.578e+07 #######################",
+  "is_error": false
+ },
+ {
+  "type": "thinking_delta",
+  "text": ""
+ },
+ {
+  "type": "block_stop",
+  "kind": "thinking"
+ },
+ {
+  "type": "usage",
+  "input_tokens": 2,
+  "output_tokens": 1462,
+  "cache_read_input_tokens": 109887
+ },
+ {
+  "type": "tool_use",
+  "id": "toolu_bdrk_018spUt1zXTZ6V5MyETVQ7sE",
+  "name": "python",
+  "input": {
+   "code": "\nimport numpy as np\nfrom scipy.optimize import nnls\nrb=np.load('rb.npy'); ppm=np.load('ppm2.npy'); hz=ppm*499.84\ndef deconv(a,b,w=2.15,step=0.4):\n    m=(ppm>=a)&(ppm<=b); x=hz[m]; y=rb[m]\n    grid=np.arange(x.min(),x.max(),step)\n    A=1.0/(1+((x[:,None]-grid[None,:])/(w/2))**2)\n    c,_=nnls(A,y)\n    return grid,c,x,y,A\nfor reg in [(2.82,2.99),(3.23,3.38)]:\n    grid,c,x,y,A=deconv(*reg)\n    fit=A@c\n    print(f\"--- {reg} resid={np.sqrt(np.mean((fit-y)**2))/y.max():.4f}\")\n    # cluster sticks\n    idx=np.where(c>0.02*c.max())[0]\n    groups=[];cur=[idx[0]]\n    for i in idx[1:]:\n        if i-cur[-1]<=2: cur.append(i)\n        else: groups.append(cur); cur=[i]\n    groups.append(cur)\n    for g in groups:\n        wsum=c[g].sum(); pos=(grid[g]*c[g]).sum()/wsum\n        print(f\"   {pos:9.2f} Hz  {pos/499.84:8.4f} ppm  amp={wsum:10.3e}\")\n"
+  }
+ },
+ {
+  "type": "tool_result",
+  "id": "toolu_bdrk_018spUt1zXTZ6V5MyETVQ7sE",
+  "name": "python",
+  "text": "--- (2.82, 2.99) resid=0.0000\n     1409.61 Hz    2.8201 ppm  amp= 1.345e+06\n     1451.10 Hz    2.9031 ppm  amp= 1.097e+09\n     1491.61 Hz    2.9842 ppm  amp= 3.571e+05\n     1494.41 Hz    2.9898 ppm  amp= 2.961e+05\n--- (3.23, 3.38) resid=0.0000\n     1614.53 Hz    3.2301 ppm  amp= 3.747e+05\n     1622.92 Hz    3.2469 ppm  amp= 5.087e+05\n     1651.22 Hz    3.3035 ppm  amp= 5.623e+08\n     1686.53 Hz    3.3741 ppm  amp= 2.730e+05\n     1689.33 Hz    3.3797 ppm  amp= 7.724e+05",
+  "is_error": false
+ },
+ {
+  "type": "thinking_delta",
+  "text": ""
+ },
+ {
+  "type": "block_stop",
+  "kind": "thinking"
+ },
+ {
+  "type": "usage",
+  "input_tokens": 2,
+  "output_tokens": 1201,
+  "cache_read_input_tokens": 114793
+ },
+ {
+  "type": "tool_use",
+  "id": "toolu_bdrk_01MdhR2BgpECpPogntguXaM6",
+  "name": "python",
+  "input": {
+   "code": "\nimport numpy as np\nexec(open('load.py').read())\nn=65536\nt=np.arange(len(data))/SW_h\nLB=-2.0; GB=0.07   # Lorentz-to-Gauss\nAQ=len(data)/SW_h\nwin=np.exp(np.pi*(-LB)*t*-1)  # placeholder\nw=np.exp(-np.pi*LB*t)*np.exp(-((t-GB*AQ)**2)/(2*(0.6*GB*AQ)**2)*0)  # just exponential first\nfid=data*np.exp(np.pi*2.0*t)*np.exp(-(t/(0.30*AQ))**2)\nfidz=np.concatenate([fid,np.zeros(n-len(fid),complex)])\nS=np.fft.fft(fidz)*np.exp(2j*np.pi*grpdly*np.arange(n)/n)\nS=np.fft.fftshift(S)\nhz=(np.arange(n)-n//2)*(SW_h/n); ppm=(hz+O1)/BF1-0.0004\nA=[11.68462031,134.0539344]\nS=S*np.exp(-1j*np.radians(A[1]+A[0]*(ppm)))\nr=S.real\nnp.save('rres.npy',r); np.save('ppmres.npy',ppm)\n# check CH3 lines resolution\nfor reg in [(1.19,1.29),(2.84,2.97)]:\n    m=(ppm>=reg[0])&(ppm<=reg[1]); i=np.where(m)[0]\n    sm=r\n    loc=[j for j in i if r[j]>r[j-1] and r[j]>r[j+1] and r[j]>0.03*r[m].max()]\n    print(reg,[f\"{ppm[j]:.4f}({r[j]:.2e})\" for j in loc])\n    print('   Hz diffs',[f\"{(ppm[loc[k+1]]-ppm[loc[k]])*499.84:.2f}\" for k in range(len(loc)-1)])\n"
+  }
+ },
+ {
+  "type": "tool_result",
+  "id": "toolu_bdrk_01MdhR2BgpECpPogntguXaM6",
+  "name": "python",
+  "text": "(1.19, 1.29) ['1.2265(3.87e+09)', '1.2395(4.01e+09)', '1.2510(3.69e+09)', '1.2639(3.73e+09)']\n   Hz diffs ['6.48', '5.75', '6.48']\n(2.84, 2.97) ['2.8414(3.56e+07)', '2.8431(3.68e+07)', '2.8446(3.63e+07)', '2.8461(3.50e+07)', '2.8485(3.27e+07)', '2.8497(3.25e+07)', '2.8512(3.34e+07)', '2.8656(9.17e+07)', '2.8779(5.70e+07)', '2.8849(6.93e+07)', '2.8864(7.02e+07)', '2.9028(1.21e+07)', '2.9045(1.02e+07)', '2.9060(9.45e+06)', '2.9079(1.03e+07)', '2.9290(1.16e+08)', '2.9302(1.16e+08)', '2.9434(5.51e+07)', '2.9449(5.44e+07)', '2.9463(5.53e+07)', '2.9517(6.26e+07)', '2.9532(6.32e+07)']\n   Hz diffs ['0.86', '0.73', '0.73', '1.22', '0.61', '0.73', '7.21', '6.11', '3.55', '0.73', '8.19', '0.86', '0.73', '0.98', '10.51', '0.61', '6.60', '0.73', '0.73', '2.69', '0.73']",
+  "is_error": false
+ },
+ {
+  "type": "thinking_delta",
+  "text": ""
+ },
+ {
+  "type": "block_stop",
+  "kind": "thinking"
+ },
+ {
+  "type": "usage",
+  "input_tokens": 2,
+  "output_tokens": 740,
+  "cache_read_input_tokens": 116569
+ },
+ {
+  "type": "tool_use",
+  "id": "toolu_bdrk_01BdNSNdxpPyT5RgdsBaFryS",
+  "name": "python",
+  "input": {
+   "code": "\nimport numpy as np\nexec(open('load.py').read())\nn=65536\nt=np.arange(len(data))/SW_h; AQ=len(data)/SW_h\nfid=data*np.exp(np.pi*1.4*t)*np.exp(-(t/(0.22*AQ))**2)\nfidz=np.concatenate([fid,np.zeros(n-len(fid),complex)])\nS=np.fft.fft(fidz)*np.exp(2j*np.pi*grpdly*np.arange(n)/n); S=np.fft.fftshift(S)\nhz=(np.arange(n)-n//2)*(SW_h/n); ppm=(hz+O1)/BF1-0.0004\nS=S*np.exp(-1j*np.radians(134.0539344+11.68462031*ppm))\nr=S.real\nm=(ppm>=2.835)&(ppm<=2.975); i=np.where(m)[0]; mx=r[i].max()\nfor j in i[::3]:\n    print(f\"{ppm[j]:8.4f} {ppm[j]*499.84:8.2f} {r[j]:10.3e} {'#'*int(60*max(r[j],0)/mx)}\")\n"
+  }
+ },
+ {
+  "type": "tool_result",
+  "id": "toolu_bdrk_01BdNSNdxpPyT5RgdsBaFryS",
+  "name": "python",
+  "text": "2.8350  1417.07  2.069e+07 ###########\n  2.8358  1417.44  2.263e+07 ############\n  2.8365  1417.80  2.457e+07 #############\n  2.8372  1418.17  2.645e+07 ##############\n  2.8380  1418.54  2.815e+07 ###############\n  2.8387  1418.90  2.967e+07 ################\n  2.8394  1419.27  3.101e+07 #################\n  2.8402  1419.64  3.217e+07 #################\n  2.8409  1420.00  3.312e+07 ##################\n  2.8417  1420.37  3.384e+07 ##################\n  2.8424  1420.74  3.436e+07 ###################\n  2.8431  1421.10  3.469e+07 ###################\n  2.8439  1421.47  3.480e+07 ###################\n  2.8446  1421.84  3.475e+07 ###################\n  2.8453  1422.20  3.456e+07 ###################\n  2.8461  1422.57  3.426e+07 ##################\n  2.8468  1422.94  3.392e+07 ##################\n  2.8475  1423.30  3.356e+07 ##################\n  2.8483  1423.67  3.325e+07 ##################\n  2.8490  1424.04  3.312e+07 ##################\n  2.8497  1424.41  3.324e+07 ##################\n  2.8505  1424.77  3.366e+07 ##################\n  2.8512  1425.14  3.444e+07 ###################\n  2.8519  1425.51  3.562e+07 ###################\n  2.8527  1425.87  3.726e+07 ####################\n  2.8534  1426.24  3.933e+07 #####################\n  2.8541  1426.61  4.187e+07 #######################\n  2.8549  1426.97  4.485e+07 ########################\n  2.8556  1427.34  4.821e+07 ##########################\n  2.8563  1427.71  5.183e+07 ############################\n  2.8571  1428.07  5.562e+07 ##############################\n  2.8578  1428.44  5.957e+07 ################################\n  2.8585  1428.81  6.358e+07 ###################################\n  2.8593  1429.17  6.747e+07 #####################################\n  2.8600  1429.54  7.115e+07 #######################################\n  2.8607  1429.91  7.458e+07 #########################################\n  2.8615  1430.27  7.769e+07 ###########################################\n  2.8622  1430.64  8.033e+07 ############################################\n  2.8629  1431.01  8.248e+07 #############################################\n  2.8637  1431.37  8.411e+07 ##############################################\n  2.8644  1431.74  8.527e+07 ###############################################\n  2.8651  1432.11  8.588e+07 ###############################################\n  2.8659  1432.47  8.587e+07 ###############################################\n  2.8666  1432.84  8.532e+07 ###############################################\n  2.8673  1433.21  8.429e+07 ##############################################\n  2.8681  1433.58  8.278e+07 #############################################\n  2.8688  1433.94  8.082e+07 ############################################\n  2.8695  1434.31  7.848e+07 ###########################################\n  2.8703  1434.68  7.586e+07 ##########################################\n  2.8710  1435.04  7.305e+07 ########################################\n  2.8717  1435.41  7.015e+07 ######################################\n  2.8725  1435.78  6.733e+07 #####################################\n  2.8732  1436.14  6.464e+07 ###################################\n  2.8739  1436.51  6.214e+07 ##################################\n  2.8747  1436.88  6.003e+07 #################################\n  2.8754  1437.24  5.838e+07 ################################\n  2.8761  1437.61  5.718e+07 ###############################\n  2.8769  1437.98  5.649e+07 ###############################\n  2.8776  1438.34  5.634e+07 ###############################\n  2.8783  1438.71  5.660e+07 ###############################\n  2.8791  1439.08  5.724e+07 ###############################\n  2.8798  1439.44  5.823e+07 ################################\n  2.8805  1439.81  5.940e+07 ################################\n  2.8813  1440.18  6.067e+07 #################################\n  2.8820  1440.54  6.199e+07 ##################################\n  2.8827  1440.91  6.323e+07 ###################################\n  2.8835  1441.28  6.433e+07 ###################################\n  2.8842  1441.64  6.521e+07 ####################################\n  2.8849  1442.01  6.578e+07 ####################################\n  2.8857  1442.38  6.603e+07 ####################################\n  2.8864  1442.75  6.592e+07 ####################################\n  2.8871  1443.11  6.539e+07 ####################################\n  2.8879  1443.48  6.444e+07 ###################################\n  2.8886  1443.85  6.308e+07 ##################################\n  2.8893  1444.21  6.129e+07 #################################\n  2.8901  1444.58  5.906e+07 ################################\n  2.8908  1444.95  5.648e+07 ###############################\n  2.8916  1445.31  5.359e+07 #############################\n  2.8923  1445.68  5.041e+07 ###########################\n  2.8930  1446.05  4.703e+07 ##########################\n  2.8938  1446.41  4.353e+07 ########################\n  2.8945  1446.78  3.998e+07 ######################\n  2.8952  1447.15  3.648e+07 ####################\n  2.8960  1447.51  3.314e+07 ##################\n  2.8967  1447.88  2.998e+07 ################\n  2.8974  1448.25  2.702e+07 ##############\n  2.8982  1448.61  2.432e+07 #############\n  2.8989  1448.98  2.191e+07 ############\n  2.8996  1449.35  1.976e+07 ##########\n  2.9004  1449.71  1.788e+07 #########\n  2.9011  1450.08  1.626e+07 #########\n  2.9018  1450.45  1.491e+07 ########\n  2.9026  1450.81  1.385e+07 #######\n  2.9033  1451.18  1.301e+07 #######\n  2.9040  1451.55  1.234e+07 ######\n  2.9048  1451.92  1.187e+07 ######\n  2.9055  1452.28  1.160e+07 ######\n  2.9062  1452.65  1.158e+07 ######\n  2.9070  1453.02  1.178e+07 ######\n  2.9077  1453.38  1.217e+07 ######\n  2.9084  1453.75  1.275e+07 #######\n  2.9092  1454.12  1.358e+07 #######\n  2.9099  1454.48  1.468e+07 ########\n  2.9106  1454.85  1.605e+07 ########\n  2.9114  1455.22  1.770e+07 #########\n  2.9121  1455.58  1.967e+07 ##########\n  2.9128  1455.95  2.197e+07 ############\n  2.9136  1456.32  2.465e+07 #############\n  2.9143  1456.68  2.769e+07 ###############\n  2.9150  1457.05  3.104e+07 #################\n  2.9158  1457.42  3.478e+07 ###################\n  2.9165  1457.78  3.892e+07 #####################\n  2.9172  1458.15  4.338e+07 ########################\n  2.9180  1458.52  4.809e+07 ##########################\n  2.9187  1458.88  5.304e+07 #############################\n  2.9194  1459.25  5.823e+07 ################################\n  2.9202  1459.62  6.354e+07 ###################################\n  2.9209  1459.98  6.888e+07 ######################################\n  2.9216  1460.35  7.419e+07 #########################################\n  2.9224  1460.72  7.939e+07 ###########################################\n  2.9231  1461.09  8.442e+07 ##############################################\n  2.9238  1461.45  8.923e+07 #################################################\n  2.9246  1461.82  9.367e+07 ###################################################\n  2.9253  1462.19  9.761e+07 ######################################################\n  2.9260  1462.55  1.010e+08 #######################################################\n  2.9268  1462.92  1.039e+08 #########################################################\n  2.9275  1463.29  1.060e+08 ##########################################################\n  2.9282  1463.65  1.075e+08 ###########################################################\n  2.9290  1464.02  1.082e+08 ###########################################################\n  2.9297  1464.39  1.083e+08 ###########################################################\n  2.9304  1464.75  1.075e+08 ###########################################################\n  2.9312  1465.12  1.061e+08 ##########################################################\n  2.9319  1465.49  1.040e+08 #########################################################\n  2.9326  1465.85  1.013e+08 ########################################################\n  2.9334  1466.22  9.810e+07 ######################################################\n  2.9341  1466.59  9.452e+07 ####################################################\n  2.9348  1466.95  9.064e+07 ##################################################\n  2.9356  1467.32  8.656e+07 ###############################################\n  2.9363  1467.69  8.236e+07 #############################################\n  2.9370  1468.05  7.817e+07 ###########################################\n  2.9378  1468.42  7.411e+07 #########################################\n  2.9385  1468.79  7.026e+07 ######################################\n  2.9392  1469.15  6.671e+07 ####################################\n  2.9400  1469.52  6.355e+07 ###################################\n  2.9407  1469.89  6.080e+07 #################################\n  2.9415  1470.26  5.852e+07 ################################\n  2.9422  1470.62  5.675e+07 ###############################\n  2.9429  1470.99  5.546e+07 ##############################\n  2.9437  1471.36  5.456e+07 ##############################\n  2.9444  1471.72  5.408e+07 #############################\n  2.9451  1472.09  5.402e+07 #############################\n  2.9459  1472.46  5.430e+07 ##############################\n  2.9466  1472.82  5.481e+07 ##############################\n  2.9473  1473.19  5.548e+07 ##############################\n  2.9481  1473.56  5.627e+07 ###############################\n  2.9488  1473.92  5.710e+07 ###############################\n  2.9495  1474.29  5.791e+07 ################################\n  2.9503  1474.66  5.866e+07 ################################\n  2.9510  1475.02  5.924e+07 ################################\n  2.9517  1475.39  5.960e+07 #################################\n  2.9525  1475.76  5.971e+07 #################################\n  2.9532  1476.12  5.957e+07 ################################\n  2.9539  1476.49  5.908e+07 ################################\n  2.9547  1476.86  5.823e+07 ################################\n  2.9554  1477.22  5.708e+07 ###############################\n  2.9561  1477.59  5.559e+07 ##############################\n  2.9569  1477.96  5.378e+07 #############################\n  2.9576  1478.32  5.167e+07 ############################\n  2.9583  1478.69  4.928e+07 ###########################\n  2.9591  1479.06  4.669e+07 #########################\n  2.9598  1479.43  4.394e+07 ########################\n  2.9605  1479.79  4.106e+07 ######################\n  2.9613  1480.16  3.809e+07 #####################\n  2.9620  1480.53  3.509e+07 ###################\n  2.9627  1480.89  3.209e+07 #################\n  2.9635  1481.26  2.915e+07 ################\n  2.9642  1481.63  2.629e+07 ##############\n  2.9649  1481.99  2.355e+07 #############\n  2.9657  1482.36  2.098e+07 ###########\n  2.9664  1482.73  1.860e+07 ##########\n  2.9671  1483.09  1.637e+07 #########\n  2.9679  1483.46  1.431e+07 #######\n  2.9686  1483.83  1.245e+07 ######\n  2.9693  1484.19  1.081e+07 #####\n  2.9701  1484.56  9.342e+06 #####\n  2.9708  1484.93  8.020e+06 ####\n  2.9715  1485.29  6.821e+06 ###\n  2.9723  1485.66  5.770e+06 ###\n  2.9730  1486.03  4.883e+06 ##\n  2.9737  1486.39  4.079e+06 ##\n  2.9745  1486.76  3.360e+06 #",
+  "is_error": false
+ },
+ {
+  "type": "thinking_delta",
+  "text": ""
+ },
+ {
+  "type": "block_stop",
+  "kind": "thinking"
+ },
+ {
+  "type": "usage",
+  "input_tokens": 2,
+  "output_tokens": 2464,
+  "cache_read_input_tokens": 118300
+ },
+ {
+  "type": "tool_use",
+  "id": "toolu_bdrk_014YCyBBsvUEKRzNyfBUz7Yc",
+  "name": "python",
+  "input": {
+   "code": "\nimport numpy as np\nfrom scipy.optimize import least_squares\nrb=np.load('rb.npy'); ppm=np.load('ppm2.npy'); hz=ppm*499.84\ndef lor(x,x0,w,a): return a/(1+((x-x0)/(w/2))**2)\nm=(ppm>=2.80)&(ppm<=3.00); x=hz[m]; y=rb[m]\ndef mk(p):\n    cA,J1a,J2a,wA,aA,cB,J1b,J2b,wB,aB=p\n    yy=0\n    for s1 in(-1,1):\n        for s2 in(-1,1):\n            yy=yy+lor(x,cA+s1*J1a/2+s2*J2a/2,wA,aA)+lor(x,cB+s1*J1b/2+s2*J2b/2,wB,aB)\n    return yy\nbest=None\nfor g in [[1431.7,12,9,2.5,2e7,1469.9,12,3,2.5,2e7],[1431.7,12.5,10.5,2.0,2e7,1469.9,12.5,3,2,2e7],\n          [1431.7,21,0.5,2.5,2e7,1469.9,11.5,1,2.5,2e7]]:\n    r=least_squares(lambda p:(mk(p)-y)/y.max(),g,\n        bounds=([1420,4,0.1,0.5,1e5,1455,4,0.1,0.5,1e5],[1445,22,22,12,1e9,1485,22,22,12,1e9]))\n    res=np.sqrt(np.mean(((mk(r.x)-y)/y.max())**2))\n    print(f\"resid={res:.4f}  A {r.x[0]/499.84:.4f} J={r.x[1]:.2f},{r.x[2]:.2f} w={r.x[3]:.2f} | B {r.x[5]/499.84:.4f} J={r.x[6]:.2f},{r.x[7]:.2f} w={r.x[8]:.2f}  area A/B={r.x[3]*r.x[4]/(r.x[8]*r.x[9]):.3f}\")\n    if best is None or res<best[0]: best=(res,r.x)\n"
+  }
+ },
+ {
+  "type": "tool_result",
+  "id": "toolu_bdrk_014YCyBBsvUEKRzNyfBUz7Yc",
+  "name": "python",
+  "text": "resid=0.0743  A 2.8683 J=11.02,8.22 w=10.20 | B 2.9380 J=10.62,4.65 w=7.67  area A/B=1.050\nresid=0.0743  A 2.8683 J=11.02,8.22 w=10.20 | B 2.9380 J=10.62,4.65 w=7.67  area A/B=1.050\nresid=0.0743  A 2.8683 J=11.02,8.22 w=10.20 | B 2.9380 J=10.62,4.65 w=7.67  area A/B=1.050",
+  "is_error": false
+ },
+ {
+  "type": "thinking_delta",
+  "text": ""
+ },
+ {
+  "type": "block_stop",
+  "kind": "thinking"
+ },
+ {
+  "type": "usage",
+  "input_tokens": 2,
+  "output_tokens": 2145,
+  "cache_read_input_tokens": 123319
+ },
+ {
+  "type": "tool_use",
+  "id": "toolu_bdrk_011qY6ixFuo1G4M4kJZRVNKk",
+  "name": "python",
+  "input": {
+   "code": "\nimport numpy as np\nfrom scipy.optimize import least_squares\nrb=np.load('rb.npy'); ppm=np.load('ppm2.npy'); hz=ppm*499.84\nsx=np.array([[0,.5],[.5,0]]); sy=np.array([[0,-.5j],[.5j,0]]); sz=np.array([[.5,0],[0,-.5]]); I2=np.eye(2)\ndef kron(*a):\n    r=np.array([[1.0+0j]])\n    for m in a: r=np.kron(r,m)\n    return r\ndef ops(n):\n    X=[];Y=[];Z=[]\n    for i in range(n):\n        l=[I2]*n\n        l[i]=sx; X.append(kron(*l))\n        l[i]=sy; Y.append(kron(*l))\n        l[i]=sz; Z.append(kron(*l))\n    return X,Y,Z\ndef spectrum(nu,J,n=3):\n    X,Y,Z=ops(n)\n    H=sum(nu[i]*Z[i] for i in range(n))\n    for i in range(n):\n        for j in range(i+1,n):\n            H=H+J[i][j]*(X[i]@X[j]+Y[i]@Y[j]+Z[i]@Z[j])\n    E,V=np.linalg.eigh(H)\n    Fx=sum(X)\n    M=V.conj().T@Fx@V\n    Mz=np.round(np.diag(V.conj().T@sum(Z)@V).real*2)/2\n    lines=[]\n    for a in range(len(E)):\n        for b in range(len(E)):\n            if E[b]-E[a]>0 and abs(M[a,b])**2>1e-6:\n                lines.append((E[b]-E[a], abs(M[a,b])**2))\n    return lines\ndef lor(x,x0,w,a): return a/(1+((x-x0)/(w/2))**2)\nm=(ppm>=2.80)&(ppm<=3.00); x=hz[m]; y=rb[m]\nnuX=4.8046*499.84\ndef mk(p):\n    nA,nB,Jab,Jax,Jbx,w,amp=p\n    lines=spectrum([nA,nB,nuX],[[0,Jab,Jax],[0,0,Jbx],[0,0,0]])\n    yy=np.zeros_like(x)\n    for f,i in lines:\n        if 1380<f<1520: yy=yy+lor(x,f,w,amp*i)\n    return yy\nbest=None\nfor g in [[1431.7,1469.9,12.5,9.5,3.0,2.2,2e8],[1431.7,1469.9,12.5,3.0,9.5,2.2,2e8],\n          [1431.7,1469.9,13.5,10.5,2.0,2.2,2e8],[1431.7,1469.9,12.0,7.0,7.0,2.2,2e8]]:\n    r=least_squares(lambda p:(mk(p)-y)/y.max(),g,\n      bounds=([1410,1450,6,0.1,0.1,0.5,1e6],[1450,1490,20,14,14,8,1e10]))\n    res=np.sqrt(np.mean(((mk(r.x)-y)/y.max())**2))\n    print(f\"resid={res:.4f} nA={r.x[0]/499.84:.4f} nB={r.x[1]/499.84:.4f} Jab={r.x[2]:.2f} Jax={r.x[3]:.2f} Jbx={r.x[4]:.2f} w={r.x[5]:.2f}\")\n"
+  }
+ },
+ {
+  "type": "tool_result",
+  "id": "toolu_bdrk_011qY6ixFuo1G4M4kJZRVNKk",
+  "name": "python",
+  "text": "resid=0.0278 nA=2.8665 nB=2.9393 Jab=12.18 Jax=9.27 Jbx=3.84 w=8.00\nresid=0.0278 nA=2.8665 nB=2.9393 Jab=12.18 Jax=9.27 Jbx=3.84 w=8.00\nresid=0.0278 nA=2.8665 nB=2.9393 Jab=12.18 Jax=9.27 Jbx=3.84 w=8.00\nresid=0.0278 nA=2.8665 nB=2.9393 Jab=12.18 Jax=9.27 Jbx=3.84 w=8.00",
+  "is_error": false
+ },
+ {
+  "type": "thinking_delta",
+  "text": ""
+ },
+ {
+  "type": "block_stop",
+  "kind": "thinking"
+ },
+ {
+  "type": "usage",
+  "input_tokens": 2,
+  "output_tokens": 3232,
+  "cache_read_input_tokens": 125979
+ },
+ {
+  "type": "tool_use",
+  "id": "toolu_bdrk_01H1SeLGP27rVDERW4io3ZLQ",
+  "name": "python",
+  "input": {
+   "code": "\nimport numpy as np\nrb=np.load('rb.npy'); ppm=np.load('ppm2.npy')\ndef I(a,b): \n    m=(ppm>=a)&(ppm<=b); return rb[m].sum()\ndef pk(a,b):\n    m=(ppm>=a)&(ppm<=b); i=np.where(m)[0]; j=i[np.argmax(rb[i])]\n    return ppm[j], rb[j]\nregs=[('TMS',-0.03,0.03),('CH3-a',1.2155,1.2453),('CH3-b',1.2453,1.2800),('CH3 all',1.1900,1.2800),\n('DMSO',2.487,2.531),('CH2-A',2.830,2.9062),('CH2-B',2.9062,2.980),('CH iPr',3.250,3.360),\n('H2O',3.390,3.430),('CHOH',4.775,4.845),('OH d',5.935,5.975),('Ar 6.63',6.603,6.657),\n('Ar 6.74',6.713,6.766),('Ar 6.81',6.788,6.826),('8.52',8.487,8.562),('8.99',8.974,9.012),\n('9.03',9.012,9.056),('9.19',9.157,9.228)]\nar=I(6.603,6.657)+I(6.713,6.766)+I(6.788,6.826)\nsc=3.0/ar\nfor l,a,b in regs:\n    p,h=pk(a,b)\n    print(f\"{l:9s} {a:.3f}-{b:.3f}  top={p:7.4f} h={h:9.3e}  I={I(a,b)*sc:7.3f}\")\n"
+  }
+ },
+ {
+  "type": "tool_result",
+  "id": "toolu_bdrk_01H1SeLGP27rVDERW4io3ZLQ",
+  "name": "python",
+  "text": "TMS       -0.030-0.030  top=-0.0005 h=2.381e+07  I=  0.018\nCH3-a     1.216-1.245  top= 1.2395 h=8.723e+08  I=  2.875\nCH3-b     1.245-1.280  top= 1.2510 h=8.447e+08  I=  3.103\nCH3 all   1.190-1.280  top= 1.2395 h=8.723e+08  I=  6.067\nDMSO      2.487-2.531  top= 2.5085 h=4.696e+07  I=  0.155\nCH2-A     2.830-2.906  top= 2.8656 h=7.725e+07  I=  1.041\nCH2-B     2.906-2.980  top= 2.9295 h=9.542e+07  I=  1.047\nCH iPr    3.250-3.360  top= 3.3035 h=8.314e+07  I=  1.080\nH2O       3.390-3.430  top= 3.4067 h=1.366e+08  I=  0.260\nCHOH      4.775-4.845  top= 4.8247 h=2.336e+07  I=  0.209\nOH d      5.935-5.975  top= 5.9592 h=2.477e+08  I=  1.023\nAr 6.63   6.603-6.657  top= 6.6409 h=2.404e+08  I=  1.017\nAr 6.74   6.713-6.766  top= 6.7285 h=4.826e+08  I=  0.989\nAr 6.81   6.788-6.826  top= 6.8087 h=3.989e+08  I=  0.994\n8.52      8.487-8.562  top= 8.5239 h=4.812e+07  I=  0.740\n8.99      8.974-9.012  top= 8.9931 h=4.141e+08  I=  1.011\n9.03      9.012-9.056  top= 9.0320 h=4.269e+08  I=  1.039\n9.19      9.157-9.228  top= 9.1925 h=4.790e+07  I=  0.708",
+  "is_error": false
+ },
+ {
+  "type": "thinking_delta",
+  "text": ""
+ },
+ {
+  "type": "block_stop",
+  "kind": "thinking"
+ },
+ {
+  "type": "usage",
+  "input_tokens": 2,
+  "output_tokens": 1255,
+  "cache_read_input_tokens": 128348
+ },
+ {
+  "type": "tool_use",
+  "id": "toolu_bdrk_018Qt67Z1mSPcG3ik3hzgg7y",
+  "name": "python",
+  "input": {
+   "code": "\nimport numpy as np\nrb=np.load('rb.npy'); ppm=np.load('ppm2.npy')\ndef I(a,b):\n    m=(ppm>=a)&(ppm<=b); return rb[m].sum()\nar=I(6.603,6.657)+I(6.713,6.766)+I(6.788,6.826); sc=3.0/ar\nfor a,b in [(8.49,8.56),(8.47,8.58),(8.44,8.61),(8.40,8.65)]:\n    print('8.52',a,b, round(I(a,b)*sc,3))\nfor a,b in [(9.16,9.23),(9.14,9.25),(9.11,9.28),(9.07,9.32)]:\n    print('9.19',a,b, round(I(a,b)*sc,3))\n# widths via fit\nfrom scipy.optimize import least_squares\nhz=ppm*499.84\ndef lor(x,x0,w,a): return a/(1+((x-x0)/(w/2))**2)\nfor lab,a,b in [('8.52',8.42,8.63),('9.19',9.09,9.30),('8.99',8.96,9.012),('9.03',9.012,9.07),('5.96d',5.93,5.98),('6.74d',6.70,6.78)]:\n    m=(ppm>=a)&(ppm<=b); x=hz[m]; y=rb[m]\n    if 'd' in lab:\n        f=lambda p: lor(x,p[0]-p[1]/2,p[2],p[3])+lor(x,p[0]+p[1]/2,p[2],p[3])-y\n        r=least_squares(f,[x[np.argmax(y)],5,2,y.max()])\n        print(lab,f\"center={r.x[0]/499.84:.4f} J={r.x[1]:.2f} w={r.x[2]:.2f}\")\n    else:\n        f=lambda p: lor(x,p[0],p[1],p[2])-y\n        r=least_squares(f,[x[np.argmax(y)],3,y.max()])\n        print(lab,f\"center={r.x[0]/499.84:.4f} w={r.x[1]:.2f} Hz\")\n"
+  }
+ },
+ {
+  "type": "tool_result",
+  "id": "toolu_bdrk_018Qt67Z1mSPcG3ik3hzgg7y",
+  "name": "python",
+  "text": "8.52 8.49 8.56 0.715\n8.52 8.47 8.58 0.848\n8.52 8.44 8.61 0.918\n8.52 8.4 8.65 0.946\n9.19 9.16 9.23 0.701\n9.19 9.14 9.25 0.827\n9.19 9.11 9.28 0.892\n9.19 9.07 9.32 0.926\n8.52 center=8.5242 w=24.83 Hz\n9.19 center=9.1919 w=24.22 Hz\n8.99 center=8.9933 w=2.87 Hz\n9.03 center=9.0321 w=2.78 Hz\n5.96d center=5.9556 J=3.86 w=2.73\n6.74d center=-1390344.5552 J=-209347851.57 w=376605274.46",
+  "is_error": false
+ },
+ {
+  "type": "thinking_delta",
+  "text": ""
+ },
+ {
+  "type": "block_stop",
+  "kind": "thinking"
+ },
+ {
+  "type": "usage",
+  "input_tokens": 2,
+  "output_tokens": 1321,
+  "cache_read_input_tokens": 132259
+ },
+ {
+  "type": "tool_use",
+  "id": "toolu_bdrk_01743WgQoKj85XkeCgAk6Mip",
+  "name": "python",
+  "input": {
+   "code": "\nimport numpy as np\nfrom scipy.optimize import least_squares\nrb=np.load('rb.npy'); ppm=np.load('ppm2.npy'); hz=ppm*499.84\ndef lor(x,x0,w,a): return a/(1+((x-x0)/(w/2))**2)\ndef fitd(a,b,c0,J0,w0=2.0):\n    m=(ppm>=a)&(ppm<=b); x=hz[m]; y=rb[m]\n    f=lambda p: (lor(x,p[0]-p[1]/2,p[2],p[3])+lor(x,p[0]+p[1]/2,p[2],p[3])-y)/y.max()\n    r=least_squares(f,[c0*499.84,J0,w0,y.max()],bounds=([c0*499.84-10,0.2,0.3,1],[c0*499.84+10,15,8,1e10]))\n    return r.x, np.sqrt(np.mean(f(r.x)**2))\ndef fitdd(a,b,c0,J1,J2,w0=2.0):\n    m=(ppm>=a)&(ppm<=b); x=hz[m]; y=rb[m]\n    def mk(p):\n        s=0\n        for s1 in(-1,1):\n            for s2 in(-1,1): s=s+lor(x,p[0]+s1*p[1]/2+s2*p[2]/2,p[3],p[4])\n        return s\n    f=lambda p:(mk(p)-y)/y.max()\n    r=least_squares(f,[c0*499.84,J1,J2,w0,y.max()],bounds=([c0*499.84-10,2,0.2,0.3,1],[c0*499.84+10,12,8,8,1e10]))\n    return r.x, np.sqrt(np.mean(f(r.x)**2))\np,res=fitd(6.705,6.770,6.7365,8.0); print(f\"6.74 d: {p[0]/499.84:.4f} J={p[1]:.2f} w={p[2]:.2f} resid={res:.4f}\")\np,res=fitd(6.785,6.830,6.8068,2.0); print(f\"6.81 d: {p[0]/499.84:.4f} J={p[1]:.2f} w={p[2]:.2f} resid={res:.4f}\")\np,res=fitdd(6.600,6.665,6.6308,8.1,2.0); print(f\"6.63 dd: {p[0]/499.84:.4f} J={p[1]:.2f},{p[2]:.2f} w={p[3]:.2f} resid={res:.4f}\")\np,res=fitd(5.930,5.982,5.9556,3.7); print(f\"5.96 d: {p[0]/499.84:.4f} J={p[1]:.2f} w={p[2]:.2f} resid={res:.4f}\")\np,res=fitd(2.495,2.523,2.5085,1.9); print(f\"DMSO(as d): {p[0]/499.84:.4f} J={p[1]:.2f} w={p[2]:.2f} resid={res:.4f}\")\n"
+  }
+ },
+ {
+  "type": "tool_result",
+  "id": "toolu_bdrk_01743WgQoKj85XkeCgAk6Mip",
+  "name": "python",
+  "text": "6.74 d: 6.7365 J=8.05 w=1.26 resid=0.0337\n6.81 d: 6.8068 J=2.08 w=1.56 resid=0.0203\n6.63 dd: 6.6308 J=8.09,2.09 w=1.59 resid=0.0590\n5.96 d: 5.9556 J=3.86 w=2.73 resid=0.0299\nDMSO(as d): 2.5091 J=2.29 w=3.95 resid=0.0672",
+  "is_error": false
+ },
+ {
+  "type": "thinking_delta",
+  "text": ""
+ },
+ {
+  "type": "block_stop",
+  "kind": "thinking"
+ },
+ {
+  "type": "usage",
+  "input_tokens": 2,
+  "output_tokens": 1134,
+  "cache_read_input_tokens": 133784
+ },
+ {
+  "type": "tool_use",
+  "id": "toolu_bdrk_01N93Lm617fZbWxmPfnCxkxt",
+  "name": "python",
+  "input": {
+   "code": "\nimport numpy as np\nfrom scipy.optimize import least_squares\nrb=np.load('rb.npy'); ppm=np.load('ppm2.npy'); hz=ppm*499.84\ndef lor(x,x0,w,a): return a/(1+((x-x0)/(w/2))**2)\nm=(ppm>=4.770)&(ppm<=4.855); x=hz[m]; y=rb[m]\ndef mk(p):\n    c,J1,J2,J3,w,a=p; s=0\n    for s1 in(-1,1):\n        for s2 in(-1,1):\n            for s3 in(-1,1): s=s+lor(x,c+s1*J1/2+s2*J2/2+s3*J3/2,w,a)\n    return s\nf=lambda p:(mk(p)-y)/y.max()\nr=least_squares(f,[4.8147*499.84,9.3,3.9,3.7,1.6,3e6],bounds=([4.80*499.84,5,1,1,0.3,1e3],[4.83*499.84,13,8,8,6,1e9]))\nprint(f\"4.81 ddd: center={r.x[0]/499.84:.4f} J={r.x[1]:.2f},{r.x[2]:.2f},{r.x[3]:.2f} w={r.x[4]:.2f} resid={np.sqrt(np.mean(f(r.x)**2)):.4f}\")\n# also simple dd\ndef mk2(p):\n    c,J1,J2,w,a=p; s=0\n    for s1 in(-1,1):\n        for s2 in(-1,1): s=s+lor(x,c+s1*J1/2+s2*J2/2,w,a)\n    return s\nf2=lambda p:(mk2(p)-y)/y.max()\nr2=least_squares(f2,[4.8147*499.84,9.3,3.9,1.6,5e6],bounds=([4.80*499.84,5,1,0.3,1e3],[4.83*499.84,13,8,6,1e9]))\nprint(f\"4.81 dd : center={r2.x[0]/499.84:.4f} J={r2.x[1]:.2f},{r2.x[2]:.2f} w={r2.x[3]:.2f} resid={np.sqrt(np.mean(f2(r2.x)**2)):.4f}\")\n"
+  }
+ },
+ {
+  "type": "tool_result",
+  "id": "toolu_bdrk_01N93Lm617fZbWxmPfnCxkxt",
+  "name": "python",
+  "text": "4.81 ddd: center=4.8155 J=10.07,3.54,2.87 w=3.51 resid=0.0551\n4.81 dd : center=4.8162 J=9.93,3.10 w=5.58 resid=0.0652",
+  "is_error": false
+ },
+ {
+  "type": "thinking_delta",
+  "text": ""
+ },
+ {
+  "type": "block_stop",
+  "kind": "thinking"
+ },
+ {
+  "type": "usage",
+  "input_tokens": 2,
+  "output_tokens": 2688,
+  "cache_read_input_tokens": 135276
+ },
+ {
+  "type": "tool_use",
+  "id": "toolu_bdrk_01XB3PWqKCxRFzdaEKgEF9ct",
+  "name": "python",
+  "input": {
+   "code": "\nimport numpy as np, matplotlib\nmatplotlib.use('Agg')\nimport matplotlib.pyplot as plt\nrb=np.load('rb.npy'); ppm=np.load('ppm2.npy')\nsc=1.0/max(rb)\nregions=[(1.1900,1.2800,'1.23\\n6H'),(2.830,2.980,'2.87/2.94\\n2H'),(3.250,3.360,'3.30\\n1H'),\n(3.390,3.430,'H2O'),(4.775,4.845,'4.82'),(5.935,5.975,'5.96\\n1H'),(6.603,6.657,''),(6.713,6.766,''),\n(6.788,6.826,'6.63-6.81\\n3H'),(8.42,8.63,'8.52\\n1H'),(8.974,9.012,''),(9.012,9.056,'8.99/9.03\\n2H'),\n(9.09,9.30,'9.19\\n1H'),(2.487,2.531,'DMSO'),(-0.03,0.03,'TMS')]\nfig=plt.figure(figsize=(13,8.5))\nax=fig.add_axes([0.06,0.56,0.90,0.40])\nax.plot(ppm,rb*sc,lw=0.6,color='k')\nax.set_xlim(10.0,-0.5); ax.set_ylim(-0.03,1.08)\nax.set_xlabel('$\\\\delta$ / ppm'); ax.set_yticks([])\nax.set_title('bmse001209  1H (500 MHz, DMSO-$d_6$) \u2014 FT + phased + baseline-corrected')\nfor a,b,lab in regions:\n    if lab:\n        m=(ppm>=a)&(ppm<=b)\n        ax.annotate(lab,(0.5*(a+b),min(1.0,rb[m].max()*sc+0.04)),ha='center',fontsize=7,color='C0')\n# zoomed trace x40\nax2=fig.add_axes([0.06,0.30,0.90,0.22])\nax2.plot(ppm,rb*sc*40,lw=0.6,color='0.25')\nax2.set_xlim(10.0,-0.5); ax2.set_ylim(-0.05,1.5)\nax2.set_yticks([]); ax2.set_xlabel('$\\\\delta$ / ppm'); ax2.text(0.01,0.85,'vertical scale \u00d740',transform=ax2.transAxes,fontsize=8)\n# insets\nins=[(1.185,1.285,'CH$_3$ \u00d72'),(2.825,2.985,'CH$_2$'),(3.245,3.365,'CH(CH$_3$)$_2$'),\n     (4.770,4.860,'CHOH (presat.)'),(5.930,5.982,'OH'),(6.59,6.84,'ArH'),(8.96,9.07,'ArOH \u00d72')]\nfor k,(a,b,lab) in enumerate(ins):\n    axi=fig.add_axes([0.06+k*0.133,0.05,0.118,0.18])\n    m=(ppm>=a)&(ppm<=b)\n    axi.plot(ppm[m],rb[m],lw=0.7,color='k'); axi.set_xlim(b,a); axi.set_yticks([])\n    axi.set_title(lab,fontsize=8); axi.tick_params(labelsize=6)\nfig.savefig('spectrum.png',dpi=150)\nprint('saved')\n"
+  }
+ },
+ {
+  "type": "tool_result",
+  "id": "toolu_bdrk_01XB3PWqKCxRFzdaEKgEF9ct",
+  "name": "python",
+  "text": "saved",
+  "is_error": false
+ },
+ {
+  "type": "thinking_delta",
+  "text": ""
+ },
+ {
+  "type": "block_stop",
+  "kind": "thinking"
+ },
+ {
+  "type": "usage",
+  "input_tokens": 2,
+  "output_tokens": 606,
+  "cache_read_input_tokens": 136495
+ },
+ {
+  "type": "tool_use",
+  "id": "toolu_bdrk_01Uonzj44Tj9rKB9RTheSwj5",
+  "name": "python",
+  "input": {
+   "code": "\nimport numpy as np\nrb=np.load('rb.npy'); ppm=np.load('ppm2.npy')\nlo,hi=-0.4,9.6; nb=100\nedges=np.linspace(hi,lo,nb+1)\nrows=22\nvals=[]\nfor k in range(nb):\n    m=(ppm<=edges[k])&(ppm>edges[k+1])\n    vals.append(rb[m].max() if m.sum() else 0)\nvals=np.array(vals); v=np.sqrt(np.clip(vals,0,None)/vals.max())  # sqrt scale\ngrid=[[' ']*nb for _ in range(rows)]\nfor k,val in enumerate(v):\n    h=int(round(val*(rows-1)))\n    for rr in range(h+1): grid[rows-1-rr][k]='|' if rr<h else '^'\nprint('   intensity (sqrt scale)')\nfor row in grid: print('  '+''.join(row))\nprint('  '+'-'*nb)\nlab=[' ']*nb\nfor t in [9,8,7,6,5,4,3,2,1,0]:\n    k=int((hi-t)/(hi-lo)*nb)\n    s=f\"{t}\"\n    if 0<=k<nb: lab[k]=s\nprint('  '+''.join(lab)+'   ppm')\n"
+  }
+ },
+ {
+  "type": "tool_result",
+  "id": "toolu_bdrk_01Uonzj44Tj9rKB9RTheSwj5",
+  "name": "python",
+  "text": "intensity (sqrt scale)\n                                                                                     ^                \n                                                                                     |                \n                                                                                     |                \n                                                                                     |                \n                                                                                     |                \n                              ^                                                      |                \n       ^                      |                                                      |                \n       |^                    ^|                                                      |                \n       ||                    ||                                                      |                \n       ||                    ||                                                      |                \n       ||                    ||^      ^                                              |                \n       ||                    |||      |                                              |                \n       ||                    |||      |                                              |                \n       ||                    |||      |                        ^                     |                \n       ||                    |||      |                        |    ^                |                \n       ||                    |||      |                        |^^  |^               |                \n     ^^||   ^                |||      |                        |||  ||  ^            |                \n     ||||   |^               |||      |                        |||  ||  |            |                \n     ||||   ||               |||      |          ^^            |||  ||  |            |           ^^   \n     ||||   ||               |||      |          ||            |||  ||  |^          ^|^          ||   \n     ||||^ ^||^             ^|||^^   ^|          ||            |||^^||^ ||         ^|||^         ||   \n  ^^^|||||^||||^^^^^^^^^^^^^||||||^^^||^^^^^^^^^^||^^^^^^^^^^^^||||||||^||^^^^^^^^^|||||^^^^^^^^^||^^^\n  ----------------------------------------------------------------------------------------------------\n       9         8         7          6         5        4         3          2         1         0      ppm",
+  "is_error": false
+ },
+ {
+  "type": "thinking_delta",
+  "text": ""
+ },
+ {
+  "type": "block_stop",
+  "kind": "thinking"
+ },
+ {
+  "type": "text_delta",
+  "text": "## Processing\n\n| step | what I did |\n|---|---|\n| read | `nmrglue` Bruker read \u2192 16 384 complex points, SW = 8012.8 Hz, SFO1 = 499.8424 MHz, DMSO\u2011*d*\u2086, `zgcppr` (presat at 4.750 ppm) |\n| group delay | GRPDLY = 67.98 removed **exactly** as a frequency\u2011domain ramp `exp(2\u03c0i\u00b7g\u00b7k/N)` after the FT (a truncated time shift left a huge residual ramp) |\n| window / ZF | exponential LB = 0.3 Hz, zero\u2011fill 16 k \u2192 64 k |\n| FT | complex FT; axis sense fixed empirically (DMSO\u2011*d*\u2085 quintet 1.9 Hz lands at 2.509, HDO at 3.41 \u2014 the mirrored option was nonsense) |\n| phase | auto\u2011routines failed (the 8.7\u00b710\u2078 methyl tail dominates every peak\u2011top phase). Instead I integrated 9 isolated multiplets, took arg(\u222b) of each, and fitted it linearly vs \u03b4 \u2192 \u03c6(\u03b4) = \u2013(134.05\u00b0 + 11.685\u00b0\u00b7\u03b4/ppm), i.e. **p0 \u2248 \u2013134\u00b0, p1 \u2248 \u2013187\u00b0 over the 16.03 ppm SW**. All multiplet phases then came out within \u00b14\u00b0 of 0. |\n| baseline | residual DC/roll (\u2248 \u20133.3\u00b710\u2076) removed with an iterative asymmetric Whittaker smoother (\u03bb = 1e8, peaks masked). Peak\u2011free medians now \u2248 10\u00b2\u201310\u00b3 vs noise 6.7\u00b710\u00b3 |\n| reference | sharp singlet at 0.000 ppm (TMS) set to 0 \u2192 DMSO\u2011*d*\u2085 2.509, consistent |\n\nPlot written to **`spectrum.png`** (full spectrum + \u00d740 trace + 7 multiplet insets). Text preview:\n\n```\n   intensity (sqrt scale)\n                                                                     ^                \n                                                                     |                \n                              ^                                      |                \n       ^                      |                                      |                \n       ||                    ||^      ^                              |                \n       ||                    |||      |                ^             |                \n       ||                    |||      |                |^^  |^       |                \n     ^^||   ^                |||      |                |||  ||  ^    |           ^^   \n     ||||   ||               |||      |          ||     |||  ||  |^   ^|^          ||   \n  ^^^|||||^||||^^^^^^^^^^^^^||||||^^^||^^^^^^^^^^||^^^^^^||||||||^||^^^|||||^^^^^^^|||^^\n  ----------------------------------------------------------------------------------\n       9         8         7          6         5        4         3        2       1       0  ppm\n```\n\n## Peak table\n\nIntegrals normalised so the three aromatic protons = 3.00 H (equivalently the 1.23 ppm block = 6.07 H). Line widths 1.3\u20132.2 Hz for the sharp signals; J's from Lorentzian multiplet fits (the CH\u2082 was fitted as a full **ABX** simulation, not first\u2011order).\n\n| \u03b4 (ppm) | region (ppm) | mult | J (Hz) | \u222b (H) | assignment |\n|---|---|---|---|---|---|\n| 9.192 | 9.09\u20139.30 | br s (w \u2248 24 Hz) | \u2013 | 0.95 | NH\u207a |\n| 9.032 | 9.012\u20139.056 | s | \u2013 | 1.04 | Ar\u2011OH |\n| 8.993 | 8.974\u20139.012 | s | \u2013 | 1.01 | Ar\u2011OH |\n| 8.524 | 8.42\u20138.63 | br s (w \u2248 25 Hz) | \u2013 | 0.95 | NH\u207a |\n| 6.807 | 6.788\u20136.826 | d | 2.1 | 0.99 | ArH |\n| 6.736 | 6.713\u20136.766 | d | 8.1 | 0.99 | ArH |\n| 6.631 | 6.603\u20136.657 | dd | 8.1, 2.1 | 1.02 | ArH |\n| 5.956 | 5.935\u20135.975 | d | 3.9 | 1.02 | CH\u2013**OH** |\n| 4.816 | 4.775\u20134.845 | ddd | 9.9, 3.6, 2.9 | 0.21* | C**H**(OH) \u2013 *sits 30 Hz from the presat carrier \u2192 ~80 % saturated, integral not quantitative* |\n| 3.407 | 3.390\u20133.430 | s | \u2013 | 0.26 | H\u2082O (HDO) |\n| 3.304 | 3.250\u20133.360 | sept | 6.3 | 1.08 | C**H**(CH\u2083)\u2082 (lines broadened \u22485 Hz by unresolved NH\u207a coupling) |\n| 2.939 | 2.906\u20132.980 | dd | 12.2, 3.8 | 1.05 | CH\u2082 (H_B) |\n| 2.867 | 2.830\u20132.906 | dd | 12.2, 9.3 | 1.04 | CH\u2082 (H_A) |\n| 2.509 | 2.487\u20132.531 | quint | 1.9 | 0.16 | DMSO\u2011*d*\u2085 |\n| 1.258 | 1.245\u20131.280 | d | 6.5 | 3.10 | CH\u2083 |\n| 1.233 | 1.216\u20131.245 | d | 6.5 | 2.88 | CH\u2083 |\n| 0.000 | \u22120.03\u20130.03 | s | \u2013 | 0.02 | TMS |\n\nNotes\n- The two methyl doublets overlap (\u0394\u03b4 = 12.3 Hz, same J = 6.45/6.49 Hz); the split at 1.2453 ppm makes the individual integrals \u00b15 %, their **sum is 6.07 H**.\n- Everything else in the spectrum is accounted for as \u00b9\u00b3C satellites (\u00b162 Hz on 1.23; \u00b172 Hz on 2.87/2.94 and 3.30; \u00b180 Hz on the ArH's; \u00b172 Hz on 4.82) or the presat hole at 4.65\u20134.75 \u2014 no unassigned signals above 15\u03c3.\n- Proton count (17.3 H observed, 18 H expected with the 0.8 H lost from the saturated CH) and the pattern (6 H as two CH\u2083 d, iPr septet, ABX CH\u2082 + CHOH, OH d 3.9 Hz, 1,2,4\u2011trisubstituted catechol ring, 2 ArOH, 2 NH\u207a) identify the sample as **isoprenaline (isoproterenol) hydrochloride**.\n\n```json\n{\"peaks\": [\n {\"shift\": 9.192, \"range\": [9.09, 9.30],    \"mult\": \"br s\", \"J\": [],          \"integral\": 0.95},\n {\"shift\": 9.032, \"range\": [9.012, 9.056],  \"mult\": \"s\",    \"J\": [],          \"integral\": 1.04},\n {\"shift\": 8.993, \"range\": [8.974, 9.012],  \"mult\": \"s\",    \"J\": [],          \"integral\": 1.01},\n {\"shift\": 8.524, \"range\": [8.42, 8.63],    \"mult\": \"br s\", \"J\": [],          \"integral\": 0.95},\n {\"shift\": 6.807, \"range\": [6.788, 6.826],  \"mult\": \"d\",    \"J\": [2.1],       \"integral\": 0.99},\n {\"shift\": 6.736, \"range\": [6.713, 6.766],  \"mult\": \"d\",    \"J\": [8.1],       \"integral\": 0.99},\n {\"shift\": 6.631, \"range\": [6.603, 6.657],  \"mult\": \"dd\",   \"J\": [8.1, 2.1],  \"integral\": 1.02},\n {\"shift\": 5.956, \"range\": [5.935, 5.975],  \"mult\": \"d\",    \"J\": [3.9],       \"integral\": 1.02},\n {\"shift\": 4.816, \"range\": [4.775, 4.845],  \"mult\": \"ddd\",  \"J\": [9.9, 3.6, 2.9], \"integral\": 0.21},\n {\"shift\": 3.407, \"range\": [3.390, 3.430],  \"mult\": \"s\",    \"J\": [],          \"integral\": 0.26},\n {\"shift\": 3.304, \"range\": [3.250, 3.360],  \"mult\": \"sept\", \"J\": [6.3],       \"integral\": 1.08},\n {\"shift\": 2.939, \"range\": [2.906, 2.980],  \"mult\": \"dd\",   \"J\": [12.2, 3.8], \"integral\": 1.05},\n {\"shift\": 2.867, \"range\": [2.830, 2.906],  \"mult\": \"dd\",   \"J\": [12.2, 9.3], \"integral\": 1.04},\n {\"shift\": 2.509, \"range\": [2.487, 2.531],  \"mult\": \"quint\",\"J\": [1.9],       \"integral\": 0.16},\n {\"shift\": 1.258, \"range\": [1.245, 1.280],  \"mult\": \"d\",    \"J\": [6.5],       \"integral\": 3.10},\n {\"shift\": 1.233, \"range\": [1.216, 1.245],  \"mult\": \"d\",    \"J\": [6.5],       \"integral\": 2.88},\n {\"shift\": 0.000, \"range\": [-0.03, 0.03],   \"mult\": \"s\",    \"J\": [],          \"integral\": 0.02}\n]}\n```"
+ },
+ {
+  "type": "block_stop",
+  "kind": "text"
+ },
+ {
+  "type": "usage",
+  "input_tokens": 2,
+  "output_tokens": 4761,
+  "cache_read_input_tokens": 139190
+ },
+ {
+  "type": "done",
+  "stop_reason": "end_turn"
+ }
+]

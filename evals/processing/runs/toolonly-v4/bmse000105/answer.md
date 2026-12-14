@@ -1,0 +1,1 @@
+{"peaks": [{"shift": 8.649, "range": [8.6, 8.69], "mult": "m", "J": [], "integral": 3.35}, {"shift": 2.745, "range": [2.72, 2.77], "mult": "s", "J": [], "integral": 4.93}, {"shift": 2.326, "range": [2.23, 2.45], "mult": "m", "J": [], "integral": 4.98}]}

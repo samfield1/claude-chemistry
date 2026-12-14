@@ -1,0 +1,134 @@
+{
+ "id": "F01",
+ "rep": 2,
+ "seconds": 301.9,
+ "usage": {
+  "input_tokens": 3984,
+  "output_tokens": 26086,
+  "cache_read_input_tokens": 4802
+ },
+ "tools": [
+  "nmr_environments",
+  "identity",
+  "nmr_environments"
+ ],
+ "errors": [],
+ "text": "Now let me carefully reason through each environment. The molecule is 6-chloro-2,3-dihydro-1H-pyrrolo[2,3-d]pyridazine \u2014 a dihydropyrrole ring fused to a chloropyridazine.\n\n**Atom map (SMILES order):**\n- C1: aromatic C\u2013Cl (adj. to N6)\n- C2: aromatic C\u2013H (only Ar-H)\n- C3: aromatic C, ring junction (bonded to CH\u2082, C9)\n- C4: aromatic C, ring junction (bonded to NH, between N5 and C3)\n- N5, N6: pyridazine N's\n- N7: secondary amine NH\n- C8: N\u2013CH\u2082\n- C9: Ar\u2013CH\u2082\n\nDatabase evidence is thin (r \u2264 2 for all atoms). I'll anchor the prediction to 3-amino-6-chloropyridazine (lit. \u00b9\u00b3C in DMSO: C3(C\u2013NH\u2082) \u2248 158, C6(C\u2013Cl) \u2248 145, C4 \u2248 114, C5 \u2248 128) and to indoline for the aliphatic ring, then adjust.\n\n---\n\n## \u00b9\u00b3C reasoning (6 lines expected)\n\n| Atom | Type | Reasoning | Predicted \u03b4 |\n|------|------|-----------|-------------|\n| C4 | quat. C, between two ring-N, bears NH | Analogous to C3 of 3-amino-6-Cl-pyridazine (~158), but cyclic secondary amine donates less than free NH\u2082 \u2192 ~5 ppm upfield. Database: 153.8 (r = 2, 30 mols, IQR 151.7\u2013157.2) supports this. | **153.0** |\n| C1 | quat. C\u2013Cl, adj. to N6 | Analogous to C6 of reference (~145). Database: 146.9 (r = 2, 3 mols). | **147.0** |\n| C2 | aromatic CH | Analogous to C5 of reference (~128). Small ortho alkyl-substitution effect from C3 (+0.7). \u03b3-gauche shielding from CH\u2082 chain partially offsets. | **127.0** |\n| C3 | quat. C, junction to CH\u2082 ring | Analogous to C4 of reference (~114, shielded ortho to amino). Ipso alkyl substitution \u03b1-effect (+9) for the fused CH\u2082. | **123.0** |\n| C8 | N\u2013CH\u2082 | Database 46.9 (r = 2, 6 mols, IQR 45.0\u201347.5). Indoline N\u2013CH\u2082 \u2248 47. Electron-poor pyridazine slightly reduces N shielding. | **45.0** |\n| C9 | Ar\u2013CH\u2082 | Database 29.1 (r = 2, 19 mols, IQR 27.5\u201329.7). Indoline Ar\u2013CH\u2082 \u2248 27. | **28.0** |\n\n---\n\n## \u00b9H reasoning (4 signals, 6 H total)\n\n| Signal | Environment | Reasoning | \u03b4 / mult / J / nH |\n|--------|-------------|-----------|---------------------|\n| Ar-H | C2\u2013H, singlet (no adjacent Ar\u2013H) | Ref. H5 of 3-amino-6-Cl-pyridazine \u2248 7.42. Fused dihydropyrrole vs. free NH\u2082 slightly reduces donation \u2192 marginal shielding. Estimate ~7.05. | 7.05, s, 1H |\n| NH | N7\u2013H, exchangeable, slow exchange in DMSO-d6 | Ref. NH\u2082 of 3-amino-6-Cl-pyridazine in DMSO \u2248 6.7. Secondary cyclic amine, slightly less downfield. Broad from residual exchange. | 6.50, br s, 1H |\n| N\u2013CH\u2082 | C8\u2013H\u2082, coupled to Ar\u2013CH\u2082 | Indoline N\u2013CH\u2082 \u2248 3.4 in DMSO-d6. \u00b3J to ArCH\u2082 \u2248 7.5 Hz (5-ring vicinal). NH coupling small and broadened \u2192 apparent triplet. | 3.40, t, J = 7.5 Hz, 2H |\n| Ar\u2013CH\u2082 | C9\u2013H\u2082, coupled to N\u2013CH\u2082 | Database 2.99 (r = 2). Indoline Ar\u2013CH\u2082 \u2248 2.95. \u00b3J \u2248 7.5 Hz. | 2.95, t, J = 7.5 Hz, 2H |\n\n**Integration check:** 1 + 1 + 2 + 2 = 6 H \u2713  \n**\u00b9\u00b3C line check:** 6 lines for 6 non-equivalent carbons \u2713\n\n---\n\n## Predicted spectra\n\n**\u00b9H NMR (500 MHz, DMSO-*d*\u2086):** \u03b4 7.05 (s, 1H), 6.50 (br s, 1H, NH), 3.40 (t, *J* = 7.5 Hz, 2H), 2.95 (t, *J* = 7.5 Hz, 2H).\n\n**\u00b9\u00b3C NMR (126 MHz, DMSO-*d*\u2086):** \u03b4 153.0, 147.0, 127.0, 123.0, 45.0, 28.0.\n\n```json\n{\n  \"h1\": [\n    {\"shift\": 7.05, \"mult\": \"s\", \"J\": [], \"nH\": 1},\n    {\"shift\": 6.50, \"mult\": \"br s\", \"J\": [], \"nH\": 1},\n    {\"shift\": 3.40, \"mult\": \"t\", \"J\": [7.5], \"nH\": 2},\n    {\"shift\": 2.95, \"mult\": \"t\", \"J\": [7.5], \"nH\": 2}\n  ],\n  \"c13\": [\n    {\"shift\": 153.0, \"nC\": 1},\n    {\"shift\": 147.0, \"nC\": 1},\n    {\"shift\": 127.0, \"nC\": 1},\n    {\"shift\": 123.0, \"nC\": 1},\n    {\"shift\": 45.0, \"nC\": 1},\n    {\"shift\": 28.0, \"nC\": 1}\n  ]\n}\n```",
+ "pred": {
+  "h1": [
+   {
+    "shift": 7.05,
+    "mult": "s",
+    "J": [],
+    "nH": 1
+   },
+   {
+    "shift": 6.5,
+    "mult": "br s",
+    "J": [],
+    "nH": 1
+   },
+   {
+    "shift": 3.4,
+    "mult": "t",
+    "J": [
+     7.5
+    ],
+    "nH": 2
+   },
+   {
+    "shift": 2.95,
+    "mult": "t",
+    "J": [
+     7.5
+    ],
+    "nH": 2
+   }
+  ],
+  "c13": [
+   {
+    "shift": 153.0,
+    "nC": 1
+   },
+   {
+    "shift": 147.0,
+    "nC": 1
+   },
+   {
+    "shift": 127.0,
+    "nC": 1
+   },
+   {
+    "shift": 123.0,
+    "nC": 1
+   },
+   {
+    "shift": 45.0,
+    "nC": 1
+   },
+   {
+    "shift": 28.0,
+    "nC": 1
+   }
+  ]
+ },
+ "score": {
+  "id": "F01",
+  "class": "P1",
+  "h1": {
+   "n_exp": 6,
+   "n_pred": 6,
+   "n_matched": 6,
+   "within": 4,
+   "abs_err": [
+    0.20999999999999996,
+    0.7000000000000002,
+    0.14000000000000012,
+    0.14000000000000012,
+    0.09999999999999964,
+    0.09999999999999964
+   ],
+   "signed": [
+    -0.20999999999999996,
+    -0.7000000000000002,
+    -0.14000000000000012,
+    -0.14000000000000012,
+    -0.09999999999999964,
+    -0.09999999999999964
+   ],
+   "mult": {
+    "exact": 4,
+    "lenient": 2,
+    "wrong": 0,
+    "missing": 0
+   },
+   "dJ": [
+    0.6999999999999993
+   ],
+   "n_J_exp": 1
+  },
+  "c13": {
+   "n_exp": 6,
+   "n_pred": 6,
+   "n_matched": 6,
+   "within": 1,
+   "abs_err": [
+    12.099999999999994,
+    1.9000000000000057,
+    8.599999999999994,
+    0.09999999999999432,
+    1.7000000000000028,
+    1.5
+   ],
+   "signed": [
+    -12.099999999999994,
+    1.9000000000000057,
+    -8.599999999999994,
+    -0.09999999999999432,
+    1.7000000000000028,
+    1.5
+   ]
+  },
+  "parsed": true
+ }
+}

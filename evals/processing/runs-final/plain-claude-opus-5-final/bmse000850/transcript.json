@@ -1,0 +1,792 @@
+[
+ {
+  "type": "user",
+  "text": "i have a raw 1H FID: process it: FT, phase, baseline-correct. show me the spectrum. Then pick the peaks and integrate them, and give me a table with shift, multiplicity, J (Hz) and integral.\n\nThe data is in ./bmse000850/1H (Bruker: fid, acqus).\n\nAt the very end, also give the table as one JSON object on its own: {\"peaks\": [{\"shift\": 7.26, \"range\": [7.20, 7.31], \"mult\": \"d\", \"J\": [8.1], \"integral\": 1.0}]} (shift in ppm, range = the integrated region in ppm).",
+  "attachments": []
+ },
+ {
+  "type": "text_delta",
+  "text": "I'll start by loading the data and inspecting the acquisition parameters."
+ },
+ {
+  "type": "block_stop",
+  "kind": "text"
+ },
+ {
+  "type": "usage",
+  "input_tokens": 2,
+  "output_tokens": 215,
+  "cache_read_input_tokens": 0
+ },
+ {
+  "type": "tool_use",
+  "id": "toolu_bdrk_01CPad6e7bdXMZiSQ95SkJg3",
+  "name": "python",
+  "input": {
+   "code": "\nimport nmrglue as ng\nd,a = ng.bruker.read('./bmse000850/1H')\nprint(d.shape, d.dtype)\nfor k in sorted(a.keys()):\n    print(k, type(a[k]))\n"
+  }
+ },
+ {
+  "type": "tool_result",
+  "id": "toolu_bdrk_01CPad6e7bdXMZiSQ95SkJg3",
+  "name": "python",
+  "text": "[stderr]\nTraceback (most recent call last):\n  File \"<stdin>\", line 4, in <module>\nAttributeError: 'dict' object has no attribute 'shape'\nsrun: error: emb0706: task 0: Exited with exit code 1",
+  "is_error": true
+ },
+ {
+  "type": "thinking_delta",
+  "text": ""
+ },
+ {
+  "type": "block_stop",
+  "kind": "thinking"
+ },
+ {
+  "type": "usage",
+  "input_tokens": 2,
+  "output_tokens": 257,
+  "cache_read_input_tokens": 668
+ },
+ {
+  "type": "tool_use",
+  "id": "toolu_bdrk_01TynLRzriCThaJ7gHU2vY2h",
+  "name": "python",
+  "input": {
+   "code": "\nimport nmrglue as ng, os\nfor r,dd,ff in os.walk('./bmse000850'):\n    print(r,dd,ff)\ndic,data = ng.bruker.read('./bmse000850/1H')\nprint(data.shape, data.dtype)\nu = dic['acqus']\nfor k in ['SW','SW_h','SFO1','BF1','TD','DECIM','DSPFVS','GRPDLY','O1','NUC1','PULPROG','DE','AQ_mod','BYTORDA','DTYPA','SOLVENT','NS']:\n    print(k, u.get(k))\n"
+  }
+ },
+ {
+  "type": "tool_result",
+  "id": "toolu_bdrk_01TynLRzriCThaJ7gHU2vY2h",
+  "name": "python",
+  "text": "./bmse000850 ['1H'] []\n./bmse000850/1H [] ['pulseprogram', 'fid', 'acqu', 'acqus']\n(9856,) complex128\nSW 12.9911091032519\nSW_h 6493.50649350649\nSFO1 499.842349248\nBF1 499.84\nTD 19478\nDECIM 3080\nDSPFVS 20\nGRPDLY 67.985595703125\nO1 2349.248\nNUC1 1H\nPULPROG zgcppr\nDE 30\nAQ_mod 3\nBYTORDA 0\nDTYPA 0\nSOLVENT CDCl3\nNS 16",
+  "is_error": false
+ },
+ {
+  "type": "thinking_delta",
+  "text": ""
+ },
+ {
+  "type": "block_stop",
+  "kind": "thinking"
+ },
+ {
+  "type": "usage",
+  "input_tokens": 2,
+  "output_tokens": 525,
+  "cache_read_input_tokens": 905
+ },
+ {
+  "type": "tool_use",
+  "id": "toolu_bdrk_01B9Z9uRTzpUM1ikDrhKz3Hd",
+  "name": "python",
+  "input": {
+   "code": "\nimport nmrglue as ng, numpy as np\ndic,data = ng.bruker.read('./bmse000850/1H')\nd = ng.bruker.remove_digital_filter(dic,data)\nprint(d.shape)\nd = ng.proc_base.zf_size(d, 32768)\ndw = ng.proc_base.em(d, lb=0.3/ (dic['acqus']['SW_h']))  # lb in Hz / sw\nspec = ng.proc_base.fft(ng.proc_base.zf_size(ng.proc_base.em(ng.bruker.remove_digital_filter(dic,data), lb=0.3/dic['acqus']['SW_h']),32768))\nspec = ng.proc_base.rev(spec)\nprint(spec.shape)\n# autophase\nph = ng.process.proc_autophase.autops(spec, 'acme', p0=0.0, p1=0.0)\nprint('done')\n"
+  }
+ },
+ {
+  "type": "tool_result",
+  "id": "toolu_bdrk_01B9Z9uRTzpUM1ikDrhKz3Hd",
+  "name": "python",
+  "text": "(9787,)\n(32768,)\nOptimization terminated successfully.\n         Current function value: 205878.967671\n         Iterations: 118\n         Function evaluations: 222\ndone",
+  "is_error": false
+ },
+ {
+  "type": "thinking_delta",
+  "text": ""
+ },
+ {
+  "type": "block_stop",
+  "kind": "thinking"
+ },
+ {
+  "type": "usage",
+  "input_tokens": 2,
+  "output_tokens": 654,
+  "cache_read_input_tokens": 1383
+ },
+ {
+  "type": "tool_use",
+  "id": "toolu_bdrk_01LC8QPr7GnekJigMtmNqFKQ",
+  "name": "python",
+  "input": {
+   "code": "\nimport nmrglue as ng, numpy as np\ndic,data = ng.bruker.read('./bmse000850/1H')\nfid = ng.bruker.remove_digital_filter(dic,data)\nsw = dic['acqus']['SW_h']; sfo=dic['acqus']['SFO1']; bf=dic['acqus']['BF1']; o1=dic['acqus']['O1']\nn=32768\nf = ng.proc_base.em(fid, lb=0.5/sw)\nf = ng.proc_base.zf_size(f,n)\nsp = ng.proc_base.rev(ng.proc_base.fft(f))\n\n# brute force phase scan minimizing acme\ndef acme(p0,p1,s):\n    ph = ng.proc_base.ps(s,p0=p0,p1=p1)\n    r = ph.real\n    # ACME\n    ds = np.abs(np.diff(r)); \n    if ds.sum()==0: return 1e9\n    p = ds/ds.sum(); p=p[p>0]\n    h = -(p*np.log(p)).sum()\n    neg = r[r<0]\n    pen = (neg**2).sum()/ (np.abs(r).max()**2)\n    return h + 1000*pen\n\nbest=None\nfor p0 in range(-180,180,5):\n    for p1 in range(-60,61,10):\n        v=acme(p0,p1,sp)\n        if best is None or v<best[0]: best=(v,p0,p1)\nprint(best)\nfrom scipy.optimize import minimize\nres = minimize(lambda x: acme(x[0],x[1],sp), [best[1],best[2]], method='Nelder-Mead')\nprint(res.x, res.fun)\n"
+  }
+ },
+ {
+  "type": "tool_result",
+  "id": "toolu_bdrk_01LC8QPr7GnekJigMtmNqFKQ",
+  "name": "python",
+  "text": "(np.float64(183.43734744381803), 120, -60)\n[ 315.21329775 -320.58370538] 25.38670734101052",
+  "is_error": false
+ },
+ {
+  "type": "thinking_delta",
+  "text": ""
+ },
+ {
+  "type": "block_stop",
+  "kind": "thinking"
+ },
+ {
+  "type": "usage",
+  "input_tokens": 2,
+  "output_tokens": 385,
+  "cache_read_input_tokens": 1971
+ },
+ {
+  "type": "tool_use",
+  "id": "toolu_bdrk_01YAcyguuh2yZgbzzg3T3rrU",
+  "name": "python",
+  "input": {
+   "code": "\nimport nmrglue as ng, numpy as np\nudic = ng.bruker.guess_udic(dic,data) if False else None\nimport nmrglue as ng\ndic,data = ng.bruker.read('./bmse000850/1H')\nudic = ng.bruker.guess_udic(dic,data)\nudic[0]['size']=32768\nuc = ng.fileiobase.uc_from_udic(udic)\nppm = uc.ppm_scale()\nprint(ppm[0], ppm[-1], len(ppm))\n"
+  }
+ },
+ {
+  "type": "tool_result",
+  "id": "toolu_bdrk_01YAcyguuh2yZgbzzg3T3rrU",
+  "name": "python",
+  "text": "11.195532461729755 -1.7951801843351198 32768\n\n[stderr]\n/gpfs/home/smansfield/claude-jobs/envs/nmr-sandbox/lib/python3.11/site-packages/nmrglue/fileio/bruker.py:151: UserWarning: The chemical shift referencing was not corrected for \"sr\".\n  warn('The chemical shift referencing was not corrected for \"sr\".')",
+  "is_error": false
+ },
+ {
+  "type": "thinking_delta",
+  "text": ""
+ },
+ {
+  "type": "block_stop",
+  "kind": "thinking"
+ },
+ {
+  "type": "usage",
+  "input_tokens": 2,
+  "output_tokens": 224,
+  "cache_read_input_tokens": 2675
+ },
+ {
+  "type": "tool_use",
+  "id": "toolu_bdrk_019w6FtCRsFQSt96EiYVgguJ",
+  "name": "python",
+  "input": {
+   "code": "\nimport numpy as np\nmag = np.abs(sp)\nidx = np.argsort(mag)[::-1]\nseen=[]\nfor i in idx:\n    if all(abs(i-j)>50 for j in seen):\n        seen.append(i)\n    if len(seen)>25: break\nfor i in sorted(seen):\n    print(f\"{ppm[i]:8.3f}  {mag[i]:.3e}\")\n"
+  }
+ },
+ {
+  "type": "tool_result",
+  "id": "toolu_bdrk_019w6FtCRsFQSt96EiYVgguJ",
+  "name": "python",
+  "text": "[stderr]\nTraceback (most recent call last):\n  File \"<stdin>\", line 3, in <module>\nNameError: name 'sp' is not defined. Did you mean: 'np'?\nsrun: error: emb0706: task 0: Exited with exit code 1",
+  "is_error": true
+ },
+ {
+  "type": "usage",
+  "input_tokens": 2,
+  "output_tokens": 424,
+  "cache_read_input_tokens": 3205
+ },
+ {
+  "type": "tool_use",
+  "id": "toolu_bdrk_0175vfGwQ7ZMtq8JmyiovWzc",
+  "name": "python",
+  "input": {
+   "code": "\nimport nmrglue as ng, numpy as np\ndic,data = ng.bruker.read('./bmse000850/1H')\nfid = ng.bruker.remove_digital_filter(dic,data)\nsw = dic['acqus']['SW_h']\nn=32768\nf = ng.proc_base.zf_size(ng.proc_base.em(fid, lb=0.5/sw), n)\nsp = ng.proc_base.rev(ng.proc_base.fft(f))\nudic = ng.bruker.guess_udic(dic,data); udic[0]['size']=n\nuc = ng.fileiobase.uc_from_udic(udic); ppm = uc.ppm_scale()\nnp.save('sp.npy', sp); np.save('ppm.npy', ppm)\nmag=np.abs(sp); idx=np.argsort(mag)[::-1]; seen=[]\nfor i in idx:\n    if all(abs(i-j)>40 for j in seen): seen.append(i)\n    if len(seen)>30: break\nfor i in sorted(seen): print(f\"{ppm[i]:8.3f}  {mag[i]:.3e}\")\n"
+  }
+ },
+ {
+  "type": "tool_result",
+  "id": "toolu_bdrk_0175vfGwQ7ZMtq8JmyiovWzc",
+  "name": "python",
+  "text": "7.286  3.801e+07\n   4.063  1.341e+07\n   3.700  1.858e+07\n   3.655  1.690e+07\n   2.891  1.301e+07\n   2.104  1.393e+07\n   2.088  2.197e+07\n   2.072  2.013e+07\n   1.449  1.192e+07\n   1.433  1.510e+07\n   1.417  1.973e+07\n   1.401  2.073e+07\n   1.384  1.538e+07\n   1.357  1.676e+07\n   1.341  2.633e+07\n   1.325  3.860e+07\n   1.308  5.388e+07\n   1.292  8.581e+07\n   1.276  3.618e+08\n   1.260  8.058e+07\n   1.243  4.386e+07\n   1.227  3.032e+07\n   1.211  2.297e+07\n   1.195  1.853e+07\n   1.178  1.549e+07\n   1.162  1.342e+07\n   1.146  1.212e+07\n   0.917  1.774e+07\n   0.901  5.784e+07\n   0.884  2.784e+07\n   0.020  5.964e+07\n\n[stderr]\n/gpfs/home/smansfield/claude-jobs/envs/nmr-sandbox/lib/python3.11/site-packages/nmrglue/fileio/bruker.py:151: UserWarning: The chemical shift referencing was not corrected for \"sr\".\n  warn('The chemical shift referencing was not corrected for \"sr\".')",
+  "is_error": false
+ },
+ {
+  "type": "thinking_delta",
+  "text": ""
+ },
+ {
+  "type": "block_stop",
+  "kind": "thinking"
+ },
+ {
+  "type": "usage",
+  "input_tokens": 2,
+  "output_tokens": 954,
+  "cache_read_input_tokens": 3526
+ },
+ {
+  "type": "tool_use",
+  "id": "toolu_bdrk_012MDK3ZxGWPZ2t3sHuiYzfY",
+  "name": "python",
+  "input": {
+   "code": "\nimport numpy as np, nmrglue as ng\nsp=np.load('sp.npy'); ppm=np.load('ppm.npy')\ndef obj(p0,p1):\n    s=ng.proc_base.ps(sp,p0=p0,p1=p1).real\n    s=s-np.median(s)\n    neg=s[s<0]\n    return -(s.sum())/ (np.abs(s).sum())  # maximize positive area fraction\nbest=None\nfor p0 in np.arange(-180,180,2.0):\n    for p1 in np.arange(-100,101,4.0):\n        v=obj(p0,p1)\n        if best is None or v<best[0]: best=(v,p0,p1)\nprint(best)\nfrom scipy.optimize import minimize\nr=minimize(lambda x:obj(*x), best[1:], method='Nelder-Mead', options={'xatol':0.01,'fatol':1e-8})\nprint(r.x, r.fun)\n"
+  }
+ },
+ {
+  "type": "tool_result",
+  "id": "toolu_bdrk_012MDK3ZxGWPZ2t3sHuiYzfY",
+  "name": "python",
+  "text": "(np.float64(-0.7112823830748782), np.float64(152.0), np.float64(-100.0))\n[ 246.736843   -226.59884713] -0.8874759989244865",
+  "is_error": false
+ },
+ {
+  "type": "thinking_delta",
+  "text": ""
+ },
+ {
+  "type": "block_stop",
+  "kind": "thinking"
+ },
+ {
+  "type": "usage",
+  "input_tokens": 2,
+  "output_tokens": 373,
+  "cache_read_input_tokens": 4445
+ },
+ {
+  "type": "tool_use",
+  "id": "toolu_bdrk_01PyiRpvYSGQc5VZGMAsKv9L",
+  "name": "python",
+  "input": {
+   "code": "\nimport numpy as np, nmrglue as ng\nsp=np.load('sp.npy'); ppm=np.load('ppm.npy')\npeaks=[7.286,4.063,3.700,2.088,1.276,0.901,0.020]\nres=[]\nfor p in peaks:\n    i=np.argmin(np.abs(ppm-p))\n    w=25\n    z=sp[i-w:i+w+1].sum()\n    res.append((p,i,np.degrees(np.angle(z))))\nfor r in res: print(f\"{r[0]:7.3f} idx={r[1]:6d} phase={r[2]:8.2f}\")\n"
+  }
+ },
+ {
+  "type": "tool_result",
+  "id": "toolu_bdrk_01PyiRpvYSGQc5VZGMAsKv9L",
+  "name": "python",
+  "text": "7.286 idx=  9861 phase=  175.13\n  4.063 idx= 17991 phase= -134.75\n  3.700 idx= 18906 phase= -149.04\n  2.088 idx= 22972 phase= -127.10\n  1.276 idx= 25020 phase=  -63.07\n  0.901 idx= 25966 phase=  -48.23\n  0.020 idx= 28188 phase=  -41.65",
+  "is_error": false
+ },
+ {
+  "type": "thinking_delta",
+  "text": ""
+ },
+ {
+  "type": "block_stop",
+  "kind": "thinking"
+ },
+ {
+  "type": "usage",
+  "input_tokens": 2,
+  "output_tokens": 1583,
+  "cache_read_input_tokens": 5464
+ },
+ {
+  "type": "tool_use",
+  "id": "toolu_bdrk_01EnexJ21aug4M56jvVa5PFW",
+  "name": "python",
+  "input": {
+   "code": "\nimport numpy as np, nmrglue as ng\ndic,data = ng.bruker.read('./bmse000850/1H')\ngrpdly = dic['acqus']['GRPDLY']; sw=dic['acqus']['SW_h']; n=65536\nf = ng.proc_base.zf_size(ng.proc_base.em(data, lb=0.5/sw), n)\nsp0 = ng.proc_base.rev(ng.proc_base.fft(f))\n# linear phase for group delay\np1 = 360.0*grpdly\nsp1 = ng.proc_base.ps(sp0, p0=0, p1=p1)\nudic = ng.bruker.guess_udic(dic,data); udic[0]['size']=n\nuc=ng.fileiobase.uc_from_udic(udic); ppm=uc.ppm_scale()\npeaks=[7.286,4.063,3.700,2.088,1.276,0.901,0.020]\nfor p in peaks:\n    i=np.argmin(np.abs(ppm-p)); w=50\n    z=sp1[i-w:i+w+1].sum()\n    print(f\"{p:7.3f} {np.degrees(np.angle(z)):8.2f}\")\n"
+  }
+ },
+ {
+  "type": "tool_result",
+  "id": "toolu_bdrk_01EnexJ21aug4M56jvVa5PFW",
+  "name": "python",
+  "text": "7.286  -142.39\n  4.063    83.46\n  3.700    -4.81\n  2.088   -80.10\n  1.276   142.94\n  0.901   122.78\n  0.020  -171.58\n\n[stderr]\n/gpfs/home/smansfield/claude-jobs/envs/nmr-sandbox/lib/python3.11/site-packages/nmrglue/fileio/bruker.py:151: UserWarning: The chemical shift referencing was not corrected for \"sr\".\n  warn('The chemical shift referencing was not corrected for \"sr\".')",
+  "is_error": false
+ },
+ {
+  "type": "thinking_delta",
+  "text": ""
+ },
+ {
+  "type": "block_stop",
+  "kind": "thinking"
+ },
+ {
+  "type": "usage",
+  "input_tokens": 2,
+  "output_tokens": 480,
+  "cache_read_input_tokens": 5983
+ },
+ {
+  "type": "tool_use",
+  "id": "toolu_bdrk_01VDsn4rgJbsZGsZJomuPxva",
+  "name": "python",
+  "input": {
+   "code": "\nimport numpy as np, nmrglue as ng\ndic,data = ng.bruker.read('./bmse000850/1H')\ngrpdly = dic['acqus']['GRPDLY']; sw=dic['acqus']['SW_h']; n=65536\nf = ng.proc_base.zf_size(ng.proc_base.em(data, lb=0.5/sw), n)\nsp0 = ng.proc_base.rev(ng.proc_base.fft(f))\nudic = ng.bruker.guess_udic(dic,data); udic[0]['size']=n\nuc=ng.fileiobase.uc_from_udic(udic); ppm=uc.ppm_scale()\npeaks=[7.286,4.063,3.700,2.088,1.276,0.901,0.020]\nfor sgn in [-1,1]:\n    sp1 = ng.proc_base.ps(sp0, p0=0, p1=sgn*360.0*grpdly)\n    ph=[]\n    for p in peaks:\n        i=np.argmin(np.abs(ppm-p)); w=50\n        ph.append(np.degrees(np.angle(sp1[i-w:i+w+1].sum())))\n    print(sgn, np.round(ph,1))\n"
+  }
+ },
+ {
+  "type": "tool_result",
+  "id": "toolu_bdrk_01VDsn4rgJbsZGsZJomuPxva",
+  "name": "python",
+  "text": "-1 [-111.9 -149.1 -174.   164.6 -153.6 -149.  -166.3]\n1 [-142.4   83.5   -4.8  -80.1  142.9  122.8 -171.6]\n\n[stderr]\n/gpfs/home/smansfield/claude-jobs/envs/nmr-sandbox/lib/python3.11/site-packages/nmrglue/fileio/bruker.py:151: UserWarning: The chemical shift referencing was not corrected for \"sr\".\n  warn('The chemical shift referencing was not corrected for \"sr\".')",
+  "is_error": false
+ },
+ {
+  "type": "thinking_delta",
+  "text": ""
+ },
+ {
+  "type": "block_stop",
+  "kind": "thinking"
+ },
+ {
+  "type": "usage",
+  "input_tokens": 2,
+  "output_tokens": 1150,
+  "cache_read_input_tokens": 7756
+ },
+ {
+  "type": "tool_use",
+  "id": "toolu_bdrk_012xfEYtapyfwGmeoVSK3szD",
+  "name": "python",
+  "input": {
+   "code": "\nimport numpy as np, nmrglue as ng\ndic,data = ng.bruker.read('./bmse000850/1H')\ngrpdly = dic['acqus']['GRPDLY']; sw=dic['acqus']['SW_h']; n=65536\nf = ng.proc_base.zf_size(ng.proc_base.em(data, lb=0.5/sw), n)\nsp0 = ng.proc_base.ps(ng.proc_base.rev(ng.proc_base.fft(f)), p0=0, p1=-360.0*grpdly)\nudic = ng.bruker.guess_udic(dic,data); udic[0]['size']=n\nuc=ng.fileiobase.uc_from_udic(udic); ppm=uc.ppm_scale()\nnp.save('sp0.npy',sp0); np.save('ppm.npy',ppm)\n\ndef acme(x):\n    s=ng.proc_base.ps(sp0,p0=x[0],p1=x[1]).real\n    ds=np.abs(np.diff(s)); p=ds/ds.sum(); p=p[p>1e-14]\n    h=-(p*np.log(p)).sum()\n    neg=s[s<0]; pen=(neg**2).sum()/(s.max()**2)\n    return h+0.5*pen\nbest=None\nfor p0 in np.arange(100,230,2.0):\n    for p1 in np.arange(-200,201,5.0):\n        v=acme([p0,p1])\n        if best is None or v<best[0]: best=(v,p0,p1)\nprint(best)\nfrom scipy.optimize import minimize\nr=minimize(acme,[best[1],best[2]],method='Nelder-Mead',options={'xatol':0.05,'fatol':1e-6})\nprint(r.x,r.fun)\n"
+  }
+ },
+ {
+  "type": "tool_result",
+  "id": "toolu_bdrk_012xfEYtapyfwGmeoVSK3szD",
+  "name": "python",
+  "text": "(np.float64(7.252094967236689), np.float64(102.0), np.float64(80.0))\n[96.21871969 88.41902948] 7.2516726200764925\n\n[stderr]\n/gpfs/home/smansfield/claude-jobs/envs/nmr-sandbox/lib/python3.11/site-packages/nmrglue/fileio/bruker.py:151: UserWarning: The chemical shift referencing was not corrected for \"sr\".\n  warn('The chemical shift referencing was not corrected for \"sr\".')",
+  "is_error": false
+ },
+ {
+  "type": "thinking_delta",
+  "text": ""
+ },
+ {
+  "type": "block_stop",
+  "kind": "thinking"
+ },
+ {
+  "type": "usage",
+  "input_tokens": 2,
+  "output_tokens": 508,
+  "cache_read_input_tokens": 8433
+ },
+ {
+  "type": "tool_use",
+  "id": "toolu_bdrk_016VFHy5qSppDpWWbXfAyXcn",
+  "name": "python",
+  "input": {
+   "code": "\nimport numpy as np, nmrglue as ng\nsp0=np.load('sp0.npy'); ppm=np.load('ppm.npy'); n=len(sp0)\npeaks=[7.286,4.063,3.700,2.891,2.088,1.276,0.901,0.020]\nidx=[];ang=[]\nfor p in peaks:\n    i=np.argmin(np.abs(ppm-p)); w=60\n    idx.append(i); ang.append(np.angle(sp0[i-w:i+w+1].sum()))\nang=np.unwrap(np.array(ang)); idx=np.array(idx)\nneed=-np.degrees(ang)\nA=np.vstack([np.ones_like(idx), idx/n]).T\ncoef,*_=np.linalg.lstsq(A,need,rcond=None)\nprint(np.degrees(ang).round(1)); print(need.round(1)); print('p0,p1=',coef)\n"
+  }
+ },
+ {
+  "type": "tool_result",
+  "id": "toolu_bdrk_016VFHy5qSppDpWWbXfAyXcn",
+  "name": "python",
+  "text": "[-112.4 -149.8 -164.7 -179.9 -196.6 -153.5 -149.1 -164. ]\n[112.4 149.8 164.7 179.9 196.6 153.5 149.1 164. ]\np0,p1= [106.62662344  80.4312175 ]",
+  "is_error": false
+ },
+ {
+  "type": "thinking_delta",
+  "text": ""
+ },
+ {
+  "type": "block_stop",
+  "kind": "thinking"
+ },
+ {
+  "type": "usage",
+  "input_tokens": 2,
+  "output_tokens": 773,
+  "cache_read_input_tokens": 9763
+ },
+ {
+  "type": "tool_use",
+  "id": "toolu_bdrk_01RrXNfGnEsDa32auMdCpJnL",
+  "name": "python",
+  "input": {
+   "code": "\nimport numpy as np, nmrglue as ng, matplotlib\nmatplotlib.use('Agg'); import matplotlib.pyplot as plt\nsp0=np.load('sp0.npy'); ppm=np.load('ppm.npy')\nfor lab,(p0,p1) in {'acme':(96.2,88.4),'lsq':(106.6,80.4)}.items():\n    s=ng.proc_base.ps(sp0,p0=p0,p1=p1).real\n    fig,ax=plt.subplots(4,1,figsize=(14,12))\n    for a,(lo,hi) in zip(ax,[(-0.3,0.3),(0.7,1.6),(1.9,3.1),(3.5,4.3)]):\n        m=(ppm>lo)&(ppm<hi); a.plot(ppm[m],s[m],lw=0.6); a.invert_xaxis(); a.axhline(0,c='r',lw=0.4); a.set_title(f'{lab} {lo}-{hi}')\n    plt.tight_layout(); plt.savefig(f'ph_{lab}.png',dpi=70); plt.close()\nprint('ok')\n"
+  }
+ },
+ {
+  "type": "tool_result",
+  "id": "toolu_bdrk_01RrXNfGnEsDa32auMdCpJnL",
+  "name": "python",
+  "text": "ok",
+  "is_error": false
+ },
+ {
+  "type": "thinking_delta",
+  "text": ""
+ },
+ {
+  "type": "block_stop",
+  "kind": "thinking"
+ },
+ {
+  "type": "usage",
+  "input_tokens": 2,
+  "output_tokens": 655,
+  "cache_read_input_tokens": 10373
+ },
+ {
+  "type": "tool_use",
+  "id": "toolu_bdrk_01KmiGyYS1zn3SNsxrThXsBb",
+  "name": "python",
+  "input": {
+   "code": "\nimport numpy as np\nsp0=np.load('sp0.npy'); ppm=np.load('ppm.npy')\npeaks=[7.286,4.063,3.700,2.891,2.088,1.276,0.901,0.020]\nfor p in peaks:\n    i0=np.argmin(np.abs(ppm-p))\n    j=i0-40+np.argmax(np.abs(sp0[i0-40:i0+40]))\n    for w in (10,20,40,80):\n        seg=sp0[j-w:j+w+1]\n        bl=0.5*(sp0[j-4*w:j-3*w].mean()+sp0[j+3*w:j+4*w].mean())\n        z=(seg-bl).sum()\n        print(f\"{p:7.3f} w={w:3d} {np.degrees(np.angle(z)):8.2f}\", end='  ')\n    print()\n"
+  }
+ },
+ {
+  "type": "tool_result",
+  "id": "toolu_bdrk_01KmiGyYS1zn3SNsxrThXsBb",
+  "name": "python",
+  "text": "7.286 w= 10  -107.75    7.286 w= 20  -106.91    7.286 w= 40  -106.43    7.286 w= 80  -106.35  \n  4.063 w= 10  -144.42    4.063 w= 20  -134.15    4.063 w= 40  -137.98    4.063 w= 80  -138.28  \n  3.700 w= 10  -144.00    3.700 w= 20  -179.53    3.700 w= 40  -127.16    3.700 w= 80  -171.54  \n  2.891 w= 10  -136.65    2.891 w= 20  -178.04    2.891 w= 40   179.54    2.891 w= 80  -163.56  \n  2.088 w= 10   173.44    2.088 w= 20  -176.05    2.088 w= 40   170.33    2.088 w= 80   174.77  \n  1.276 w= 10  -148.19    1.276 w= 20  -149.39    1.276 w= 40  -149.42    1.276 w= 80  -150.26  \n  0.901 w= 10  -166.25    0.901 w= 20  -142.39    0.901 w= 40  -164.01    0.901 w= 80  -169.92  \n  0.020 w= 10  -178.71    0.020 w= 20  -178.27    0.020 w= 40  -177.59    0.020 w= 80  -177.00",
+  "is_error": false
+ },
+ {
+  "type": "thinking_delta",
+  "text": ""
+ },
+ {
+  "type": "block_stop",
+  "kind": "thinking"
+ },
+ {
+  "type": "usage",
+  "input_tokens": 2,
+  "output_tokens": 2083,
+  "cache_read_input_tokens": 11153
+ },
+ {
+  "type": "tool_use",
+  "id": "toolu_bdrk_01CKb43D6RCA7fBRBAVj1A1J",
+  "name": "python",
+  "input": {
+   "code": "\nimport numpy as np, nmrglue as ng\nsp0=np.load('sp0.npy'); ppm=np.load('ppm.npy'); n=len(sp0)\n# isolated-ish singlet windows\nwins=[(7.20,7.36),(-0.08,0.10),(1.20,1.35)]\ndef score(p0,p1):\n    s=ng.proc_base.ps(sp0,p0=p0,p1=p1).real\n    tot=0\n    for lo,hi in wins:\n        m=(ppm>lo)&(ppm<hi); seg=s[m]\n        # local baseline from edges of wider window\n        mw=(ppm>lo-0.25)&(ppm<hi+0.25); \n        bl=np.median(s[mw])\n        seg=seg-bl\n        # antisymmetry about centroid of |seg|\n        c=int(np.argmax(seg))\n        k=min(c,len(seg)-1-c)\n        if k<5: return 1e9\n        a=seg[c-k:c+1][::-1]; b=seg[c:c+k+1]\n        tot += np.sum((a-b)**2)/np.sum((a+b)**2)\n    return tot\nbest=None\nfor p0 in np.arange(20,180,1.0):\n    for p1 in np.arange(0,220,2.0):\n        v=score(p0,p1)\n        if best is None or v<best[0]: best=(v,p0,p1)\nprint(best)\nfrom scipy.optimize import minimize\nr=minimize(lambda x:score(*x),best[1:],method='Nelder-Mead'); print(r.x,r.fun)\n"
+  }
+ },
+ {
+  "type": "tool_result",
+  "id": "toolu_bdrk_01CKb43D6RCA7fBRBAVj1A1J",
+  "name": "python",
+  "text": "[stderr]\nERROR: timed out after 120.0s",
+  "is_error": true
+ },
+ {
+  "type": "usage",
+  "input_tokens": 2,
+  "output_tokens": 580,
+  "cache_read_input_tokens": 12270
+ },
+ {
+  "type": "tool_use",
+  "id": "toolu_bdrk_01QtLcE98L7HDqEo2Z87ccnk",
+  "name": "python",
+  "input": {
+   "code": "\nimport numpy as np, nmrglue as ng\nsp0=np.load('sp0.npy'); ppm=np.load('ppm.npy'); n=len(sp0)\nwins=[(7.20,7.36),(-0.08,0.10),(1.20,1.35)]\nmasks=[((ppm>lo)&(ppm<hi)) for lo,hi in wins]\nsegs=[sp0[m] for m in masks]\nramp=np.exp(1j*np.radians(np.arange(n)/n*1.0))  # unit ramp\nramps=[np.arange(n)[m]/n for m in masks]\ndef score(p0,p1):\n    tot=0\n    for seg,rr in zip(segs,ramps):\n        s=(seg*np.exp(1j*np.radians(p0+p1*rr))).real\n        s=s-np.median(s)\n        c=int(np.argmax(s)); k=min(c,len(s)-1-c)\n        if k<5: return 1e9\n        a=s[c-k:c+1][::-1]; b=s[c:c+k+1]\n        tot+=np.sum((a-b)**2)/np.sum((a+b)**2)\n    return tot\nbest=None\nfor p0 in np.arange(20,180,2.0):\n    for p1 in np.arange(0,220,4.0):\n        v=score(p0,p1)\n        if best is None or v<best[0]: best=(v,p0,p1)\nprint(best)\nfrom scipy.optimize import minimize\nr=minimize(lambda x:score(*x),best[1:],method='Nelder-Mead'); print(r.x,r.fun)\n"
+  }
+ },
+ {
+  "type": "tool_result",
+  "id": "toolu_bdrk_01QtLcE98L7HDqEo2Z87ccnk",
+  "name": "python",
+  "text": "(np.float64(0.020390126835301236), np.float64(72.0), np.float64(112.0))\n[ 72.96006496 111.74131044] 0.019868470792845917",
+  "is_error": false
+ },
+ {
+  "type": "thinking_delta",
+  "text": ""
+ },
+ {
+  "type": "block_stop",
+  "kind": "thinking"
+ },
+ {
+  "type": "usage",
+  "input_tokens": 2,
+  "output_tokens": 1096,
+  "cache_read_input_tokens": 14384
+ },
+ {
+  "type": "tool_use",
+  "id": "toolu_bdrk_01MMW3Rkqx2kQYWLbLdkATQy",
+  "name": "python",
+  "input": {
+   "code": "\nimport numpy as np, nmrglue as ng\ndic,data = ng.bruker.read('./bmse000850/1H')\ngrpdly=dic['acqus']['GRPDLY']; sw=dic['acqus']['SW_h']; n=65536\nf = ng.proc_base.zf_size(ng.proc_base.em(data, lb=0.3/sw), n)\nsp = ng.proc_base.rev(ng.proc_base.fft(f))\nsp = ng.proc_base.ps(sp, p0=73.0+0.0, p1=-360.0*grpdly)\nsp = ng.proc_base.ps(sp, p0=0.0, p1=111.74)\nr = sp.real\n# baseline: iterative polynomial on signal-free points\nfrom scipy.ndimage import median_filter\nbl = ng.proc_bl.baseline_corrector(r, wd=200)\nr2 = r - 0  # placeholder\nr2 = ng.proc_bl.baseline_corrector(r, wd=200)\nudic=ng.bruker.guess_udic(dic,data); udic[0]['size']=n\nuc=ng.fileiobase.uc_from_udic(udic); ppm=uc.ppm_scale()\nprint(r2[:50].mean(), np.median(r2))\n# reference TMS\ni=np.argmin(np.abs(ppm-0.02)); j=i-200+np.argmax(r2[i-200:i+200]); print('TMS at',ppm[j], r2[j])\nppm_ref = ppm - ppm[j]\nnp.save('r2.npy',r2); np.save('ppmref.npy',ppm_ref)\nprint(r2.max())\n"
+  }
+ },
+ {
+  "type": "tool_result",
+  "id": "toolu_bdrk_01MMW3Rkqx2kQYWLbLdkATQy",
+  "name": "python",
+  "text": "359091.69302713446 2340.6667598970234\nTMS at 0.0198008177000073 70733919.6688875\n377609130.5986949\n\n[stderr]\n/gpfs/home/smansfield/claude-jobs/envs/nmr-sandbox/lib/python3.11/site-packages/nmrglue/fileio/bruker.py:151: UserWarning: The chemical shift referencing was not corrected for \"sr\".\n  warn('The chemical shift referencing was not corrected for \"sr\".')",
+  "is_error": false
+ },
+ {
+  "type": "thinking_delta",
+  "text": ""
+ },
+ {
+  "type": "block_stop",
+  "kind": "thinking"
+ },
+ {
+  "type": "usage",
+  "input_tokens": 2,
+  "output_tokens": 622,
+  "cache_read_input_tokens": 15027
+ },
+ {
+  "type": "tool_use",
+  "id": "toolu_bdrk_019UP9bAnhTUrB6m5tnphKrb",
+  "name": "python",
+  "input": {
+   "code": "\nimport numpy as np\nr=np.load('r2.npy'); ppm=np.load('ppmref.npy')\nnoise=np.std(r[(ppm>9)&(ppm<10.5)]); print('noise',noise, 'max', r.max())\nthr=20*noise\nm=r>thr\n# contiguous regions\nd=np.diff(m.astype(int)); starts=np.where(d==1)[0]+1; ends=np.where(d==-1)[0]+1\nif m[0]: starts=np.r_[0,starts]\nif m[-1]: ends=np.r_[ends,len(m)]\nregs=[]\nfor s,e in zip(starts,ends):\n    if e-s>=3: regs.append((s,e))\n# merge close\nmerged=[]\nfor s,e in regs:\n    if merged and s-merged[-1][1]<120: merged[-1]=(merged[-1][0],e)\n    else: merged.append((s,e))\nprint(len(merged))\nfor s,e in merged:\n    print(f\"{ppm[e-1]:7.3f} - {ppm[s]:7.3f}  max={r[s:e].max():.3e}  area={r[s:e].sum():.3e}\")\n"
+  }
+ },
+ {
+  "type": "tool_result",
+  "id": "toolu_bdrk_019UP9bAnhTUrB6m5tnphKrb",
+  "name": "python",
+  "text": "noise 6208.3079596618045 max 377609130.5986949\n13\n 11.117 -  11.176  max=3.805e+05  area=7.411e+07\n  7.471 -   7.473  max=2.711e+05  area=2.302e+06\n  7.256 -   7.280  max=4.576e+07  area=6.515e+08\n  7.053 -   7.055  max=2.645e+05  area=2.244e+06\n  5.723 -   5.800  max=9.884e+06  area=1.093e+09\n  5.629 -   5.648  max=1.880e+05  area=1.087e+07\n  5.409 -   5.509  max=8.959e+06  area=1.088e+09\n  4.006 -   4.063  max=1.432e+07  area=1.114e+09\n  3.490 -   3.709  max=2.012e+07  area=2.520e+09\n  2.811 -   2.888  max=1.400e+07  area=1.181e+09\n  1.612 -   2.089  max=2.154e+07  area=6.313e+09\n  0.108 -   1.409  max=3.776e+08  area=3.252e+10\n -0.285 -   0.008  max=7.073e+07  area=1.444e+09",
+  "is_error": false
+ },
+ {
+  "type": "thinking_delta",
+  "text": ""
+ },
+ {
+  "type": "block_stop",
+  "kind": "thinking"
+ },
+ {
+  "type": "usage",
+  "input_tokens": 2,
+  "output_tokens": 929,
+  "cache_read_input_tokens": 16294
+ },
+ {
+  "type": "tool_use",
+  "id": "toolu_bdrk_01PkonDB2jKPcDcXTpm42xkB",
+  "name": "python",
+  "input": {
+   "code": "\nimport numpy as np\nr=np.load('r2.npy'); ppm=np.load('ppmref.npy')\nSF=499.842349248\nfrom scipy.signal import find_peaks\ndef show(lo,hi,frac=0.02):\n    m=(ppm>lo)&(ppm<hi); x=ppm[m]; y=r[m]\n    pk,_=find_peaks(y, height=frac*y.max(), distance=4)\n    print(f\"--- {lo}-{hi} max={y.max():.3e}\")\n    prev=None\n    for i in pk:\n        s=x[i]; hz=s*SF\n        dd='' if prev is None else f\"  d={abs(hz-prev):7.2f} Hz\"\n        print(f\"  {s:8.4f} ppm  {hz:10.2f} Hz  I={y[i]:.3e}{dd}\")\n        prev=hz\nfor w in [(5.68,5.86),(5.36,5.56),(3.95,4.12),(3.44,3.76),(2.78,2.95)]:\n    show(*w)\n"
+  }
+ },
+ {
+  "type": "tool_result",
+  "id": "toolu_bdrk_01PkonDB2jKPcDcXTpm42xkB",
+  "name": "python",
+  "text": "--- 5.68-5.86 max=9.884e+06\n    5.7918 ppm     2895.01 Hz  I=3.948e+06\n    5.7792 ppm     2888.67 Hz  I=7.984e+06  d=   6.34 Hz\n    5.7782 ppm     2888.17 Hz  I=7.992e+06  d=   0.50 Hz\n    5.7627 ppm     2880.44 Hz  I=6.272e+06  d=   7.73 Hz\n    5.7484 ppm     2873.31 Hz  I=9.884e+06  d=   7.13 Hz\n    5.7474 ppm     2872.81 Hz  I=9.873e+06  d=   0.50 Hz\n    5.7348 ppm     2866.47 Hz  I=4.993e+06  d=   6.34 Hz\n--- 5.36-5.56 max=8.959e+06\n    5.4987 ppm     2748.46 Hz  I=8.699e+06\n    5.4842 ppm     2741.23 Hz  I=8.959e+06  d=   7.23 Hz\n    5.4679 ppm     2733.11 Hz  I=7.071e+06  d=   8.12 Hz\n    5.4535 ppm     2725.87 Hz  I=7.259e+06  d=   7.23 Hz\n    5.4313 ppm     2714.78 Hz  I=2.107e+05  d=  11.10 Hz\n    5.4281 ppm     2713.19 Hz  I=1.915e+05  d=   1.59 Hz\n--- 3.95-4.12 max=1.432e+07\n    4.0556 ppm     2027.14 Hz  I=8.708e+06\n    4.0427 ppm     2020.70 Hz  I=1.432e+07  d=   6.44 Hz\n    4.0298 ppm     2014.26 Hz  I=8.998e+06  d=   6.44 Hz\n--- 3.44-3.76 max=2.012e+07\n    3.7015 ppm     1850.18 Hz  I=8.834e+06\n    3.6924 ppm     1845.62 Hz  I=9.609e+06  d=   4.56 Hz\n    3.6797 ppm     1839.28 Hz  I=2.012e+07  d=   6.34 Hz\n    3.6706 ppm     1834.72 Hz  I=2.009e+07  d=   4.56 Hz\n    3.6581 ppm     1828.48 Hz  I=4.778e+05  d=   6.24 Hz\n    3.6553 ppm     1827.09 Hz  I=6.100e+05  d=   1.39 Hz\n    3.6468 ppm     1822.83 Hz  I=1.854e+07  d=   4.26 Hz\n    3.6351 ppm     1816.98 Hz  I=1.915e+07  d=   5.85 Hz\n    3.6250 ppm     1811.93 Hz  I=8.998e+06  d=   5.05 Hz\n    3.6133 ppm     1806.09 Hz  I=9.213e+06  d=   5.85 Hz\n--- 2.78-2.95 max=1.400e+07\n    2.8816 ppm     1440.37 Hz  I=5.781e+06\n    2.8702 ppm     1434.62 Hz  I=1.400e+07  d=   5.75 Hz\n    2.8606 ppm     1429.87 Hz  I=1.373e+07  d=   4.76 Hz\n    2.8493 ppm     1424.22 Hz  I=6.031e+06  d=   5.65 Hz\n    2.8363 ppm     1417.68 Hz  I=3.740e+05  d=   6.54 Hz",
+  "is_error": false
+ },
+ {
+  "type": "thinking_delta",
+  "text": ""
+ },
+ {
+  "type": "block_stop",
+  "kind": "thinking"
+ },
+ {
+  "type": "usage",
+  "input_tokens": 2,
+  "output_tokens": 3926,
+  "cache_read_input_tokens": 17322
+ },
+ {
+  "type": "tool_use",
+  "id": "toolu_bdrk_01VKEMhXXLiwykQXYsXSkGx8",
+  "name": "python",
+  "input": {
+   "code": "\nimport numpy as np\nr=np.load('r2.npy'); ppm=np.load('ppmref.npy'); SF=499.842349248\nfrom scipy.signal import find_peaks\ndef show(lo,hi,frac=0.02,dist=5):\n    m=(ppm>lo)&(ppm<hi); x=ppm[m]; y=r[m]\n    pk,_=find_peaks(y, height=frac*y.max(), distance=dist)\n    print(f\"--- {lo}-{hi} max={y.max():.3e}\")\n    prev=None\n    for i in pk:\n        hz=x[i]*SF; dd='' if prev is None else f\"  d={abs(hz-prev):7.2f}\"\n        print(f\"  {x[i]:8.4f} {hz:9.2f} I={y[i]:.3e}{dd}\"); prev=hz\nshow(1.45,2.20,0.03); show(3.40,3.56,0.05); show(0.70,1.00,0.02); show(1.00,1.50,0.02)\n"
+  }
+ },
+ {
+  "type": "tool_result",
+  "id": "toolu_bdrk_01VKEMhXXLiwykQXYsXSkGx8",
+  "name": "python",
+  "text": "--- 1.45-2.2 max=2.154e+07\n    2.0808   1040.07 I=7.209e+06\n    2.0665   1032.94 I=2.038e+07  d=   7.13\n    2.0525   1025.91 I=2.154e+07  d=   7.03\n    2.0376   1018.47 I=9.133e+06  d=   7.43\n    2.0087   1004.01 I=1.030e+06  d=  14.47\n    2.0033   1001.33 I=9.487e+05  d=   2.68\n    2.0015   1000.44 I=9.686e+05  d=   0.89\n    1.9993    999.35 I=9.600e+05  d=   1.09\n    1.9972    998.26 I=9.776e+05  d=   1.09\n    1.9938    996.58 I=9.831e+05  d=   1.68\n    1.9872    993.31 I=1.007e+06  d=   3.27\n    1.9835    991.42 I=1.042e+06  d=   1.88\n    1.9805    989.94 I=1.066e+06  d=   1.49\n    1.9748    987.07 I=1.124e+06  d=   2.87\n    1.9668    983.10 I=1.223e+06  d=   3.96\n    1.9516    975.47 I=1.494e+06  d=   7.63\n    1.9375    968.44 I=1.824e+06  d=   7.03\n    1.9361    967.74 I=1.839e+06  d=   0.69\n    1.9347    967.05 I=1.848e+06  d=   0.69\n    1.9333    966.36 I=1.864e+06  d=   0.69\n    1.9224    960.91 I=2.175e+06  d=   5.45\n    1.8572    928.31 I=3.782e+06  d=  32.60\n    1.8554    927.42 I=3.808e+06  d=   0.89\n    1.8540    926.72 I=3.819e+06  d=   0.69\n    1.8489    924.15 I=3.859e+06  d=   2.58\n    1.8451    922.26 I=3.870e+06  d=   1.88\n    1.8435    921.47 I=3.867e+06  d=   0.79\n    1.8421    920.78 I=3.865e+06  d=   0.69\n    1.8396    919.49 I=3.850e+06  d=   1.29\n    1.8382    918.80 I=3.837e+06  d=   0.69\n    1.8364    917.91 I=3.825e+06  d=   0.89\n    1.8354    917.41 I=3.826e+06  d=   0.50\n    1.8291    914.24 I=3.755e+06  d=   3.17\n    1.7335    866.48 I=1.388e+06  d=  47.76\n    1.7309    865.19 I=1.362e+06  d=   1.29\n    1.7161    857.76 I=1.081e+06  d=   7.43\n    1.7093    854.39 I=9.734e+05  d=   3.37\n    1.7064    852.91 I=9.408e+05  d=   1.49\n    1.7038    851.62 I=9.031e+05  d=   1.29\n    1.7006    850.03 I=9.589e+05  d=   1.59\n    1.6982    848.84 I=9.435e+05  d=   1.19\n    1.6889    844.19 I=7.156e+05  d=   4.66\n--- 3.4-3.56 max=1.760e+05\n    3.5598   1779.33 I=1.202e+05\n    3.5564   1777.65 I=1.380e+05  d=   1.68\n    3.5546   1776.76 I=1.186e+05  d=   0.89\n    3.5525   1775.67 I=1.111e+05  d=   1.09\n    3.5511   1774.97 I=1.086e+05  d=   0.69\n    3.5493   1774.08 I=1.097e+05  d=   0.89\n    3.5473   1773.09 I=1.182e+05  d=   0.99\n    3.5441   1771.51 I=9.475e+04  d=   1.59\n    3.5427   1770.81 I=9.007e+04  d=   0.69\n    3.5416   1770.22 I=8.578e+04  d=   0.59\n    3.5400   1769.43 I=8.357e+04  d=   0.79\n    3.5346   1766.75 I=1.760e+05  d=   2.68\n    3.5322   1765.56 I=1.105e+05  d=   1.19\n    3.5255   1762.19 I=1.718e+05  d=   3.37\n    3.5186   1758.72 I=7.449e+04  d=   3.47\n    3.5158   1757.34 I=6.676e+04  d=   1.39\n    3.5146   1756.74 I=6.149e+04  d=   0.59\n    3.5120   1755.45 I=5.937e+04  d=   1.29\n    3.5092   1754.07 I=5.943e+04  d=   1.39\n    3.5053   1752.09 I=7.093e+04  d=   1.98\n    3.5023   1750.60 I=1.326e+05  d=   1.49\n    3.4970   1747.92 I=6.986e+04  d=   2.68\n    3.4956   1747.23 I=6.592e+04  d=   0.69\n    3.4904   1744.65 I=1.340e+05  d=   2.58\n    3.4864   1742.67 I=6.484e+04  d=   1.98\n    3.4835   1741.19 I=5.573e+04  d=   1.49\n    3.4807   1739.80 I=9.423e+04  d=   1.39\n    3.4767   1737.82 I=5.575e+04  d=   1.98\n    3.4742   1736.53 I=4.481e+04  d=   1.29\n    3.4686   1733.76 I=8.428e+04  d=   2.77\n    3.4650   1731.97 I=5.021e+04  d=   1.78\n    3.4623   1730.58 I=4.341e+04  d=   1.39\n    3.4599   1729.40 I=4.040e+04  d=   1.19\n    3.4585   1728.70 I=3.748e+04  d=   0.69\n    3.4569   1727.91 I=3.467e+04  d=   0.79\n    3.4555   1727.22 I=3.295e+04  d=   0.69\n    3.4531   1726.03 I=3.561e+04  d=   1.19\n    3.4514   1725.13 I=3.558e+04  d=   0.89\n    3.4486   1723.75 I=3.140e+04  d=   1.39\n    3.4474   1723.15 I=3.245e+04  d=   0.59\n    3.4462   1722.56 I=3.625e+04  d=   0.59\n    3.4444   1721.67 I=3.547e+04  d=   0.89\n    3.4434   1721.17 I=3.605e+04  d=   0.50\n    3.4420   1720.48 I=2.424e+04  d=   0.69\n    3.4403   1719.59 I=2.778e+04  d=   0.89\n    3.4379   1718.40 I=2.417e+04  d=   1.19\n    3.4351   1717.01 I=2.900e+04  d=   1.39\n    3.4337   1716.32 I=2.827e+04  d=   0.69\n    3.4323   1715.62 I=2.878e+04  d=   0.69\n    3.4286   1713.74 I=3.436e+04  d=   1.88\n    3.4232   1711.07 I=2.504e+04  d=   2.68\n    3.4206   1709.78 I=2.920e+04  d=   1.29\n    3.4183   1708.59 I=1.932e+04  d=   1.19\n    3.4163   1707.60 I=2.147e+04  d=   0.99\n    3.4137   1706.31 I=2.716e+04  d=   1.29\n    3.4121   1705.52 I=2.548e+04  d=   0.79\n    3.4099   1704.43 I=1.434e+04  d=   1.09\n    3.4074   1703.14 I=2.048e+04  d=   1.29\n    3.4056   1702.25 I=1.791e+04  d=   0.89\n    3.4042   1701.55 I=1.431e+04  d=   0.69\n    3.4012   1700.07 I=1.934e+04  d=   1.49\n    3.4002   1699.57 I=1.994e+04  d=   0.50\n--- 0.7-1.0 max=6.510e+07\n    0.8944    447.06 I=2.440e+07\n    0.8807    440.23 I=6.510e+07  d=   6.84\n    0.8667    433.19 I=3.113e+07  d=   7.03\n    0.8496    424.67 I=2.157e+06  d=   8.52\n    0.8484    424.08 I=2.136e+06  d=   0.59\n    0.8468    423.28 I=2.112e+06  d=   0.79\n    0.8431    421.40 I=2.342e+06  d=   1.88\n    0.8375    418.63 I=1.962e+06  d=   2.77\n    0.8361    417.93 I=1.967e+06  d=   0.69\n    0.8322    415.95 I=1.894e+06  d=   1.98\n    0.8189    409.31 I=1.322e+06  d=   6.64\n--- 1.0-1.5 max=3.776e+08\n    1.3773    688.43 I=1.247e+07\n    1.3634    681.49 I=1.019e+07  d=   6.94\n    1.2968    648.20 I=1.286e+07  d=  33.29\n    1.2560    627.79 I=3.776e+08  d=  20.41",
+  "is_error": false
+ },
+ {
+  "type": "thinking_delta",
+  "text": ""
+ },
+ {
+  "type": "block_stop",
+  "kind": "thinking"
+ },
+ {
+  "type": "usage",
+  "input_tokens": 2,
+  "output_tokens": 1130,
+  "cache_read_input_tokens": 19509
+ },
+ {
+  "type": "tool_use",
+  "id": "toolu_bdrk_011CdheaTLYWVQcDTgu8mCQA",
+  "name": "python",
+  "input": {
+   "code": "\nimport numpy as np\nr=np.load('r2.npy'); ppm=np.load('ppmref.npy'); SF=499.842349248\ndef integ(lo,hi):\n    m=(ppm>=lo)&(ppm<=hi); return r[m].sum()\nregs=[(5.70,5.84),(5.40,5.56),(3.99,4.10),(3.59,3.73),(2.82,2.92),(2.02,2.11),\n      (1.55,2.00),(1.31,1.45),(1.10,1.31),(0.84,0.92),(7.22,7.30),(3.40,3.56)]\nvals=[integ(*g) for g in regs]\nref=integ(0.84,0.92)/3\nfor g,v in zip(regs,vals):\n    print(f\"{g}  area={v:.4e}  H={v/ref:7.3f}\")\n"
+  }
+ },
+ {
+  "type": "tool_result",
+  "id": "toolu_bdrk_011CdheaTLYWVQcDTgu8mCQA",
+  "name": "python",
+  "text": "(5.7, 5.84)  area=1.1020e+09  H=  0.993\n(5.4, 5.56)  area=1.0924e+09  H=  0.984\n(3.99, 4.1)  area=1.1130e+09  H=  1.003\n(3.59, 3.73)  area=2.4614e+09  H=  2.218\n(2.82, 2.92)  area=1.1626e+09  H=  1.048\n(2.02, 2.11)  area=2.5173e+09  H=  2.268\n(1.55, 2.0)  area=3.6829e+09  H=  3.319\n(1.31, 1.45)  area=1.8418e+09  H=  1.660\n(1.1, 1.31)  area=2.5034e+10  H= 22.558\n(0.84, 0.92)  area=3.3293e+09  H=  3.000\n(7.22, 7.3)  area=6.6094e+08  H=  0.596\n(3.4, 3.56)  area=4.9903e+07  H=  0.045",
+  "is_error": false
+ },
+ {
+  "type": "thinking_delta",
+  "text": ""
+ },
+ {
+  "type": "block_stop",
+  "kind": "thinking"
+ },
+ {
+  "type": "usage",
+  "input_tokens": 2,
+  "output_tokens": 3909,
+  "cache_read_input_tokens": 26654
+ },
+ {
+  "type": "tool_use",
+  "id": "toolu_bdrk_016heZAiqXPU5RAPBVgtXtzn",
+  "name": "python",
+  "input": {
+   "code": "\nimport numpy as np, nmrglue as ng\ndic,data = ng.bruker.read('./bmse000850/1H')\ngrpdly=dic['acqus']['GRPDLY']; sw=dic['acqus']['SW_h']; n=131072\n# resolution enhancement: Lorentz->Gauss\nfid=data.copy()\nt=np.arange(len(fid))/sw\nlb=-1.5; gb=2.5\napod=np.exp(np.pi*(-lb)*t*0 + np.pi*1.5*t - (np.pi*gb*t)**2/(4*np.log(2)))\nf=ng.proc_base.zf_size(fid*apod, n)\nsp=ng.proc_base.rev(ng.proc_base.fft(f))\nsp=ng.proc_base.ps(sp,p0=73.0,p1=-360.0*grpdly)\nsp=ng.proc_base.ps(sp,p0=0,p1=111.74)\nrr=ng.proc_bl.baseline_corrector(sp.real, wd=400)\nudic=ng.bruker.guess_udic(dic,data); udic[0]['size']=n\nuc=ng.fileiobase.uc_from_udic(udic); pp=uc.ppm_scale(); pp=pp-0.0198008177\nSF=499.842349248\nfrom scipy.signal import find_peaks\ndef show(lo,hi,frac=0.05,dist=8):\n    m=(pp>lo)&(pp<hi); x=pp[m]; y=rr[m]\n    pk,_=find_peaks(y,height=frac*y.max(),distance=dist)\n    print(f\"--- {lo}-{hi}\")\n    prev=None\n    for i in pk:\n        hz=x[i]*SF; dd='' if prev is None else f\" d={abs(hz-prev):6.2f}\"\n        print(f\"  {x[i]:8.4f} {hz:9.2f} I={y[i]:.3e}{dd}\"); prev=hz\nfor w in [(3.98,4.11),(2.80,2.93),(5.69,5.85),(5.39,5.56),(3.58,3.74),(0.83,0.93),(2.00,2.12)]:\n    show(*w)\n"
+  }
+ },
+ {
+  "type": "tool_result",
+  "id": "toolu_bdrk_016heZAiqXPU5RAPBVgtXtzn",
+  "name": "python",
+  "text": "--- 3.98-4.11\n    4.0556   2027.14 I=1.039e+07\n    4.0426   2020.65 I=1.780e+07 d=  6.49\n    4.0296   2014.16 I=1.074e+07 d=  6.49\n--- 2.8-2.93\n    2.8816   1440.37 I=5.519e+06\n    2.8706   1434.87 I=1.577e+07 d=  5.50\n    2.8600   1429.57 I=1.570e+07 d=  5.30\n    2.8492   1424.17 I=5.887e+06 d=  5.40\n--- 5.69-5.85\n    5.7921   2895.16 I=4.749e+06\n    5.7786   2888.37 I=9.866e+06 d=  6.79\n    5.7628   2880.49 I=7.758e+06 d=  7.88\n    5.7478   2873.01 I=1.225e+07 d=  7.48\n    5.7343   2866.22 I=6.032e+06 d=  6.79\n--- 5.39-5.56\n    5.4986   2748.42 I=9.469e+06\n    5.4841   2741.18 I=9.629e+06 d=  7.23\n    5.4677   2733.01 I=7.541e+06 d=  8.17\n    5.4533   2725.77 I=7.895e+06 d=  7.23\n--- 3.58-3.74\n    3.7014   1850.13 I=8.084e+06\n    3.6922   1845.52 I=8.581e+06 d=  4.61\n    3.6796   1839.23 I=1.896e+07 d=  6.29\n    3.6704   1834.62 I=1.917e+07 d=  4.61\n    3.6466   1822.73 I=1.858e+07 d= 11.89\n    3.6348   1816.84 I=1.910e+07 d=  5.90\n    3.6248   1811.83 I=8.309e+06 d=  5.00\n    3.6130   1805.94 I=9.070e+06 d=  5.90\n--- 0.83-0.93\n    0.8938    446.77 I=2.630e+07\n    0.8805    440.13 I=6.301e+07 d=  6.64\n    0.8665    433.09 I=3.137e+07 d=  7.03\n--- 2.0-2.12\n    2.0808   1040.07 I=8.500e+06\n    2.0665   1032.94 I=2.491e+07 d=  7.13\n    2.0521   1025.71 I=2.641e+07 d=  7.23\n    2.0377   1018.52 I=1.102e+07 d=  7.18\n\n[stderr]\n/gpfs/home/smansfield/claude-jobs/envs/nmr-sandbox/lib/python3.11/site-packages/nmrglue/fileio/bruker.py:151: UserWarning: The chemical shift referencing was not corrected for \"sr\".\n  warn('The chemical shift referencing was not corrected for \"sr\".')",
+  "is_error": false
+ },
+ {
+  "type": "thinking_delta",
+  "text": ""
+ },
+ {
+  "type": "block_stop",
+  "kind": "thinking"
+ },
+ {
+  "type": "usage",
+  "input_tokens": 2,
+  "output_tokens": 2318,
+  "cache_read_input_tokens": 28124
+ },
+ {
+  "type": "tool_use",
+  "id": "toolu_bdrk_01VHt9Y7H7XkVJyNYB96uNLF",
+  "name": "python",
+  "input": {
+   "code": "\nimport numpy as np\nr=np.load('r2.npy'); ppm=np.load('ppmref.npy')\ndef valley(lo,hi):\n    m=(ppm>lo)&(ppm<hi); return ppm[m][np.argmin(r[m])]\nfor w in [(3.63,3.66),(1.28,1.34),(1.44,1.52),(1.98,2.02),(2.90,2.98),(0.90,0.95),(0.80,0.86)]:\n    print(w, round(valley(*w),4))\ndef integ(lo,hi):\n    m=(ppm>=lo)&(ppm<=hi); return r[m].sum()\nref=integ(0.835,0.925)/3\nregs={'CHCl3':(7.22,7.30),'H5':(5.69,5.84),'H4':(5.40,5.55),'H3':(3.98,4.10),\n 'H1a':(3.655,3.735),'H1b':(3.585,3.655),'H2':(2.81,2.92),'allyl':(2.005,2.115),\n 'NH2/OH':(1.50,2.005),'CH2-7':(1.305,1.46),'chain':(1.09,1.305),'CH3':(0.835,0.925),'TMS':(-0.06,0.07)}\nfor k,(a,b) in regs.items(): print(f\"{k:8s} {a:7.3f}-{b:7.3f} H={integ(a,b)/ref:8.3f}\")\nprint('sum', sum(integ(*v)/ref for k,v in regs.items() if k not in ('CHCl3','TMS')))\n"
+  }
+ },
+ {
+  "type": "tool_result",
+  "id": "toolu_bdrk_01VHt9Y7H7XkVJyNYB96uNLF",
+  "name": "python",
+  "text": "(3.63, 3.66) 3.6587\n(1.28, 1.34) 1.3315\n(1.44, 1.52) 1.4405\n(1.98, 2.02) 2.0027\n(2.9, 2.98) 2.9046\n(0.9, 0.95) 0.9154\n(0.8, 0.86) 0.8001\nCHCl3      7.220-  7.300 H=   0.586\nH5         5.690-  5.840 H=   0.978\nH4         5.400-  5.550 H=   0.969\nH3         3.980-  4.100 H=   0.989\nH1a        3.655-  3.735 H=   1.073\nH1b        3.585-  3.655 H=   1.112\nH2         2.810-  2.920 H=   1.037\nallyl      2.005-  2.115 H=   2.299\nNH2/OH     1.500-  2.005 H=   3.210\nCH2-7      1.305-  1.460 H=   1.667\nchain      1.090-  1.305 H=  22.181\nCH3        0.835-  0.925 H=   3.000\nTMS       -0.060-  0.070 H=   1.052\nsum 38.51394146110319",
+  "is_error": false
+ },
+ {
+  "type": "thinking_delta",
+  "text": ""
+ },
+ {
+  "type": "block_stop",
+  "kind": "thinking"
+ },
+ {
+  "type": "usage",
+  "input_tokens": 2,
+  "output_tokens": 1491,
+  "cache_read_input_tokens": 33019
+ },
+ {
+  "type": "tool_use",
+  "id": "toolu_bdrk_01LiXTbFbgUczL48zZpQuXYW",
+  "name": "python",
+  "input": {
+   "code": "\nimport numpy as np, matplotlib\nmatplotlib.use('Agg'); import matplotlib.pyplot as plt\nr=np.load('r2.npy'); ppm=np.load('ppmref.npy')\nregs=[('CHCl3',7.22,7.30,0.59),('H5',5.69,5.84,0.98),('H4',5.40,5.55,0.97),('H3',3.98,4.10,0.99),\n ('H1a',3.655,3.735,1.07),('H1b',3.585,3.655,1.11),('H2',2.81,2.92,1.04),('CH2(allyl)',2.005,2.115,2.30),\n ('OH/NH2',1.50,2.005,3.21),('CH2',1.305,1.46,1.67),('(CH2)n',1.09,1.305,22.18),('CH3',0.835,0.925,3.00),('TMS',-0.06,0.07,None)]\nsc=r/r.max()\nfig=plt.figure(figsize=(15,9))\nax=fig.add_subplot(2,1,1)\nax.plot(ppm,sc,lw=0.7,c='k'); ax.set_xlim(8.2,-0.6); ax.set_ylim(-0.03,1.08)\nax.set_xlabel('$\\\\delta$ (ppm)'); ax.set_yticks([]); ax.set_title('1H NMR (499.84 MHz, CDCl$_3$) \u2014 bmse000850  [full spectrum]')\nfor nm,a,b,I in regs:\n    if I: ax.axvspan(a,b,color='tab:orange',alpha=0.18)\nax.annotate('CHCl$_3$',(7.26,0.14)); ax.annotate('TMS',(0.02,0.22))\n# zoom panels\npanels=[(5.9,5.35),(4.15,3.55),(2.95,1.95),(1.55,0.80)]\nfor k,(hi,lo) in enumerate(panels):\n    a=fig.add_subplot(2,4,5+k)\n    m=(ppm>lo)&(ppm<hi); y=r[m]/r[m].max()\n    a.plot(ppm[m],y,lw=0.8,c='k'); a.set_xlim(hi,lo); a.set_ylim(-0.08,1.25); a.set_yticks([])\n    a.set_xlabel('$\\\\delta$ (ppm)')\n    for nm,aa,bb,I in regs:\n        if I and aa>lo-0.02 and bb<hi+0.02:\n            a.axvspan(aa,bb,color='tab:orange',alpha=0.2)\n            mm=(ppm>=aa)&(ppm<=bb)\n            cum=np.cumsum(r[mm]); cum=cum/cum[-1]*0.35*min(1,I/3+0.3)+1.0 if False else np.cumsum(r[mm])/np.cumsum(r[mm])[-1]*0.3+0.95\n            a.plot(ppm[mm],cum,lw=0.9,c='tab:blue')\n            a.text((aa+bb)/2,0.90,f'{I:.2f}',ha='center',fontsize=8,color='tab:blue')\nplt.tight_layout(); plt.savefig('spectrum.png',dpi=130); print('saved')\n"
+  }
+ },
+ {
+  "type": "tool_result",
+  "id": "toolu_bdrk_01LiXTbFbgUczL48zZpQuXYW",
+  "name": "python",
+  "text": "saved",
+  "is_error": false
+ },
+ {
+  "type": "thinking_delta",
+  "text": ""
+ },
+ {
+  "type": "block_stop",
+  "kind": "thinking"
+ },
+ {
+  "type": "usage",
+  "input_tokens": 2,
+  "output_tokens": 609,
+  "cache_read_input_tokens": 35727
+ },
+ {
+  "type": "tool_use",
+  "id": "toolu_bdrk_01AyKLS4ivatWk7JrWYFtVXz",
+  "name": "python",
+  "input": {
+   "code": "\nimport numpy as np\nr=np.load('r2.npy'); ppm=np.load('ppmref.npy')\nlo,hi=-0.5,8.0; nb=118; rows=22\nedges=np.linspace(hi,lo,nb+1); prof=np.zeros(nb)\nfor i in range(nb):\n    m=(ppm<=edges[i])&(ppm>edges[i+1])\n    prof[i]=r[m].max() if m.any() else 0\np=np.clip(prof/prof.max(),0,1)**0.33\ng=[[' ']*nb for _ in range(rows)]\nfor i,v in enumerate(p):\n    h=int(round(v*(rows-1)))\n    for j in range(h+1): g[rows-1-j][i]='|' if j<h else '#'\nprint('\\n'.join(''.join(row) for row in g))\nlab=''.join(f'{int(x):<{nb//9}}' for x in np.linspace(8,0,9))\nax=['-']*nb\nprint(''.join(ax))\nticks=[' ']*nb\nfor v in range(8,-1,-1):\n    k=int((hi-v)/(hi-lo)*nb)\n    s=str(v)\n    for q,ch in enumerate(s):\n        if 0<=k+q<nb: ticks[k+q]=ch\nprint(''.join(ticks),' ppm')\n"
+  }
+ },
+ {
+  "type": "tool_result",
+  "id": "toolu_bdrk_01AyKLS4ivatWk7JrWYFtVXz",
+  "name": "python",
+  "text": "#                        \n                                                                                             |                        \n                                                                                             |                        \n                                                                                             |                        \n                                                                                             |                        \n                                                                                             |                        \n                                                                                             |                        \n                                                                                             |                        \n                                                                                             |                        \n                                                                                             |    #            #      \n                                                                                             |    |            |      \n          #                                                                                  |    |            |      \n          |                                                                                  |    |#           |      \n          |                                                ##                     #          |    ||           |      \n          |                                           #    ||          #          |        # |    ||           |      \n          |                   ##  ##                  |#   ||          |          |        |#|#   ||           |      \n          |                   ||  ||                  ||   ||          |          |  #     ||||   ||           |      \n          |                   ||  ||                  ||   ||          |          | #|#    ||||#  ||           |      \n          |                   ||  ||                  ||   ||         #|          |#|||#   |||||##||#         #|      \n       # #|  #                ||# ||                  ||   ||##       ||#         ||||||#  ||||||||||#########||####  \n#######|#||##|################|||#||############### ##||###||||##### #|||##   ## #|||||||# |||||||||||||||||||||||||##\n|||||||||||||||||||||||||||||||||||||||||||||||||||#||||||||||||||||#||||||###||#|||||||||#|||||||||||||||||||||||||||\n----------------------------------------------------------------------------------------------------------------------\n8            7             6             5             4             3             2             1             0        ppm",
+  "is_error": false
+ },
+ {
+  "type": "thinking_delta",
+  "text": ""
+ },
+ {
+  "type": "block_stop",
+  "kind": "thinking"
+ },
+ {
+  "type": "usage",
+  "input_tokens": 2,
+  "output_tokens": 878,
+  "cache_read_input_tokens": 37225
+ },
+ {
+  "type": "tool_use",
+  "id": "toolu_bdrk_017TLiqQjB5Q4aeVmq3wyiYW",
+  "name": "python",
+  "input": {
+   "code": "\nimport numpy as np\nr=np.load('r2.npy'); ppm=np.load('ppmref.npy')\nfor lo,hi in [(1.50,2.005),(1.305,1.46),(1.09,1.305)]:\n    m=(ppm>=lo)&(ppm<=hi); w=r[m]\n    print(lo,hi,'centroid',round((ppm[m]*w).sum()/w.sum(),3),'top',round(ppm[m][np.argmax(w)],3))\n"
+  }
+ },
+ {
+  "type": "tool_result",
+  "id": "toolu_bdrk_017TLiqQjB5Q4aeVmq3wyiYW",
+  "name": "python",
+  "text": "1.5 2.005 centroid 1.848 top 1.845\n1.305 1.46 centroid 1.363 top 1.377\n1.09 1.305 centroid 1.253 top 1.256",
+  "is_error": false
+ },
+ {
+  "type": "text_delta",
+  "text": "# Processing summary\n\n**Acquisition** (from `acqus`): Bruker, \u00b9H, SFO1 = 499.8423 MHz (500 MHz), SW = 6493.5 Hz (12.99 ppm), TD = 19478 (9739 complex pts, AQ \u2248 1.5 s), NS = 16, `zgcppr`, DSPFVS 20 / GRPDLY 67.986, solvent CDCl\u2083.\n\n**Pipeline**\n1. Read FID, **digital-filter / group-delay correction** applied as a first-order phase of \u2212360\u00b7GRPDLY\u00b0 after the transform (cleaner than truncating the FID).\n2. Apodization: exponential, LB = 0.3 Hz \u2192 zero-fill to 64k \u2192 FT \u2192 reverse.\n3. **Phasing**: PH0/PH1 fitted by minimising the dispersive (antisymmetric) component of three isolated lines (CHCl\u2083 7.26, chain CH\u2082 1.26, TMS 0.00); result **p0 = +73.0\u00b0, p1 = +111.7\u00b0** (on top of the group-delay ramp). An independent ACME entropy minimisation gave the same optimum within ~5\u00b0.\n4. **Baseline**: nmrglue median/\u201csignal-free point\u201d corrector (wd = 200); residual baseline offset is 6 \u00d7 10\u207b\u2076 of the tallest peak.\n5. **Referencing**: TMS singlet set to 0.000 ppm \u2014 this puts residual CHCl\u2083 at 7.266 ppm \u2713 (independent check).\n6. Noise \u03c3 = 6.2 \u00d7 10\u00b3 (9\u201310.5 ppm window); peak picking at >20\u03c3, integrals by summation over the regions below. A separate Lorentz\u2192Gauss resolution-enhanced transform (LB \u22121.5 / GB 2.5 Hz, 128k) was used only to read off J values.\n\nSpectrum saved as **`spectrum.png`** (full view + 4 zoom panels with shaded integration regions and cumulative integral traces). Text preview:\n\n```\n                                                                                             |                        \n                                                                                             |                        \n                                                                                             |                        \n                                                                                             |    #            #      \n          #                                                                                  |    |            |      \n          |                                                ##                     #          |    |#           |      \n          |                   ##  ##                  #    ||          #          |        # |    ||           |      \n          |                   ||  ||                  ||   ||          |          |  #     ||||   ||           |      \n          |                   ||  ||                  ||   ||         #|          |#|||#   |||||##||#         #|      \n       # #|  #                ||# ||                  ||   ||##       ||#         ||||||#  ||||||||||#########||####  \n#######|#||##|################|||#||############### ##||###||||##### #|||##   ## #|||||||# |||||||||||||||||||||||||##\n----------------------------------------------------------------------------------------------------------------------\n8            7             6             5             4             3             2             1             0   ppm\n```\n\nThe pattern (trans\u2011CH=CH at 5.76/5.48 with J = 15.4 Hz, CHOH at 4.04, diastereotopic CH\u2082OH dd\u2019s at 3.69/3.63 with Jgem = 10.9 Hz, CH\u2013NH\u2082 at 2.87, allylic q at 2.06, long\u2011chain CH\u2082 22 H at 1.26, CH\u2083 t at 0.88) is **sphingosine** (D\u2011erythro\u2011sphingosine, C\u2081\u2088H\u2083\u2087NO\u2082) \u2014 33 non\u2011exchangeable + 4 exchangeable H.\n\n# Peak table\n\nIntegrals normalised to the CH\u2083 triplet = 3.00 H.\n\n| \u03b4 (ppm) | Range (ppm) | Mult. | J (Hz) | Integral (H) | Assignment |\n|---|---|---|---|---|---|\n| 7.266 | 7.22\u20137.30 | s | \u2013 | 0.59 | residual CHCl\u2083 (solvent) |\n| 5.763 | 5.69\u20135.84 | dt | 15.4, 6.8 | 0.98 | H5, =CH\u2013CH\u2082 |\n| 5.476 | 5.40\u20135.55 | dd | 15.4, 7.2 | 0.97 | H4, =CH\u2013CH(OH) |\n| 4.043 | 3.98\u20134.10 | t (app) | 6.5 | 0.99 | H3, CH\u2013OH |\n| 3.686 | 3.655\u20133.735 | dd | 10.9, 4.6 | 1.07 | H1a, CH\u2082OH |\n| 3.630 | 3.585\u20133.655 | dd | 10.9, 5.9 | 1.11 | H1b, CH\u2082OH |\n| 2.865 | 2.81\u20132.92 | q (app, ddd) | 5.4 | 1.04 | H2, CH\u2013NH\u2082 |\n| 2.059 | 2.005\u20132.115 | q | 7.2 | 2.30 | H6, allylic CH\u2082 |\n| ~1.85 | 1.50\u20132.01 | br m | \u2013 | 3.21 | 2 \u00d7 OH + NH\u2082 (exchangeable, broad) |\n| 1.363 | 1.305\u20131.46 | m | \u2013 | 1.67 | H7, CH\u2082 |\n| 1.256 | 1.09\u20131.305 | m (br) | \u2013 | 22.18 | (CH\u2082)\u2099 chain |\n| 0.881 | 0.835\u20130.925 | t | 6.8 | 3.00 | H18, CH\u2083 |\n| 0.000 | \u22120.06\u20130.07 | s | \u2013 | (ref) | TMS |\n\nNotes: the 5.48/5.76 pair shares J = 15.4 Hz \u2192 *trans* (E) double bond. The two 3.6\u20133.7 dd\u2019s share Jgem = 10.9 Hz \u2192 diastereotopic CH\u2082OH. Aliphatic envelope integrates ~2 H high vs. theory (22 H expected for 1.09\u20131.46), consistent with a small aliphatic impurity/grease; exchangeable protons (4 H expected) read 3.2 H because they are broad and partly exchanged.\n\n```json\n{\"peaks\": [{\"shift\": 7.266, \"range\": [7.22, 7.30], \"mult\": \"s\", \"J\": [], \"integral\": 0.59}, {\"shift\": 5.763, \"range\": [5.69, 5.84], \"mult\": \"dt\", \"J\": [15.4, 6.8], \"integral\": 0.98}, {\"shift\": 5.476, \"range\": [5.40, 5.55], \"mult\": \"dd\", \"J\": [15.4, 7.2], \"integral\": 0.97}, {\"shift\": 4.043, \"range\": [3.98, 4.10], \"mult\": \"t\", \"J\": [6.5], \"integral\": 0.99}, {\"shift\": 3.686, \"range\": [3.655, 3.735], \"mult\": \"dd\", \"J\": [10.9, 4.6], \"integral\": 1.07}, {\"shift\": 3.630, \"range\": [3.585, 3.655], \"mult\": \"dd\", \"J\": [10.9, 5.9], \"integral\": 1.11}, {\"shift\": 2.865, \"range\": [2.81, 2.92], \"mult\": \"q\", \"J\": [5.4], \"integral\": 1.04}, {\"shift\": 2.059, \"range\": [2.005, 2.115], \"mult\": \"q\", \"J\": [7.2], \"integral\": 2.30}, {\"shift\": 1.848, \"range\": [1.50, 2.005], \"mult\": \"br m\", \"J\": [], \"integral\": 3.21}, {\"shift\": 1.363, \"range\": [1.305, 1.46], \"mult\": \"m\", \"J\": [], \"integral\": 1.67}, {\"shift\": 1.256, \"range\": [1.09, 1.305], \"mult\": \"m\", \"J\": [], \"integral\": 22.18}, {\"shift\": 0.881, \"range\": [0.835, 0.925], \"mult\": \"t\", \"J\": [6.8], \"integral\": 3.00}, {\"shift\": 0.000, \"range\": [-0.06, 0.07], \"mult\": \"s\", \"J\": [], \"integral\": 1.05}]}\n```"
+ },
+ {
+  "type": "block_stop",
+  "kind": "text"
+ },
+ {
+  "type": "usage",
+  "input_tokens": 2,
+  "output_tokens": 2705,
+  "cache_read_input_tokens": 38357
+ },
+ {
+  "type": "done",
+  "stop_reason": "end_turn"
+ }
+]

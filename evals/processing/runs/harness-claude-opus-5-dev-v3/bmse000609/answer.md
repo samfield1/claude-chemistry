@@ -1,0 +1,5 @@
+Assignment on that basis: 9.60 ArOH; 7.56 ArCH=; 6.48 =CHCO2Me; 7.32 H-2; 7.12 H-6; 6.79 H-5; 3.81 ArOCH3; 3.70 CO2CH3. The 3.81/3.70 pair cannot be swapped on shift grounds alone with high confidence — an HMBC or an NOE to H-2 would settle it — but ArOMe downfield of CO2Me is the normal ordering in DMSO-d6.
+
+```json
+{"peaks": [{"shift": 9.60, "range": [9.62, 9.59], "mult": "s", "J": [], "integral": 1.0}, {"shift": 7.56, "range": [7.59, 7.52], "mult": "d", "J": [15.9], "integral": 1.0}, {"shift": 7.32, "range": [7.34, 7.30], "mult": "d", "J": [2.0], "integral": 1.0}, {"shift": 7.12, "range": [7.15, 7.09], "mult": "dd", "J": [8.2, 2.0], "integral": 1.0}, {"shift": 6.79, "range": [6.81, 6.75], "mult": "d", "J": [8.1], "integral": 1.0}, {"shift": 6.48, "range": [6.51, 6.44], "mult": "d", "J": [15.9], "integral": 1.0}, {"shift": 3.81, "range": [3.83, 3.79], "mult": "s", "J": [], "integral": 3.0}, {"shift": 3.70, "range": [3.78, 3.67], "mult": "s", "J": [], "integral": 3.0}]}
+```

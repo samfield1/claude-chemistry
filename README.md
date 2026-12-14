@@ -1,80 +1,134 @@
-# claude-chemistry
+# claude-chemistry: does a chemistry agent actually help? We measured it.
 
-An LLM harness tuned for synthetic organic chemistry, built on the
-[Claude Agent SDK](https://code.claude.com/docs/en/agent-sdk).
+> [!IMPORTANT]
+> **Hackathon judges and evaluators: start with [`docs/SUBMISSION.md`](docs/SUBMISSION.md).**
+> It opens with a section for each of the three judging criteria (Scientific Impact & Originality,
+> Interdisciplinary Reach & Communication, Technical Execution & Rigor), each claim linked to its evidence.
+> Supporting documents: [`docs/PRIOR-ART.md`](docs/PRIOR-ART.md) (the pre-hackathon novelty check)
+> and [`docs/RESULTS.md`](docs/RESULTS.md) (every measured result on one page).
 
-The Agent SDK is Claude Code packaged as a library: the agent loop, context management, the
-file and shell tools, subagents and hooks, all on your own machine. What this repo adds is the
-part that makes it a chemist rather than a software engineer.
+**Samuel Mansfield** (Seiple lab, Scripps Research), solo · Scripps AI × Science Hackathon, 11–14 Dec 2026
 
-Three things:
 
-1. **An operating prompt for organic chemistry** (`prompts/system.md`). Structures are checked
-   with a tool instead of recalled. Stereochemistry gets its own pass. Claims about routes come
-   with the step most likely to fail. This file is the product; the rest is scaffolding.
-2. **Deterministic structure tools** (`tools/molecules.py`), served in process over MCP so the
-   model never has to remember a formula, an exact mass, an InChIKey, or a CIP descriptor.
-   Nothing here leaves the machine.
-3. **Subagents** (`agents.py`) for the jobs that read a lot and conclude a little: a
-   stereochemistry auditor, a route critic, a literature scout.
+---
 
-## Install
+## Where it started: do science first
+
+Before any code was written, I set four goals on a printed one-pager the night before the
+event ([`docs/one-pager.pdf`](docs/one-pager.pdf)). The first one:
+
+> **"Do science. Answer a question or build something enabling, rather than making software
+> that is only cool or convenient."**
+
+That goal ruled out the project I was most tempted to build: "a Claude that is good at
+chemistry", meaning a harness with RDKit, NMR tools, cluster access and procurement. That demos
+well and answers nothing. So I turned it into a question that could come back negative:
+
+> **Does a chemistry-specific agent harness (tools, an operating prompt, verification discipline)
+> measurably improve an LLM on chemistry tasks with *published, physical* ground truth? If so,
+> which part is responsible? If not, say so.**
+
+The test bed is Anthropic's own 2026 chemistry results: forward NMR prediction (**June**) and
+raw-FID processing (**August**). I rebuilt each benchmark from the primary literature, then
+separated and measured every layer: base model, harness, individual tool, and tool *mandate*.
+
+## The hypothesis, and the answer
+
+**Hypothesis:** an LLM given a harness with the right chemistry tools is *better, faster and
+cheaper* than the same LLM working alone, on tasks with physical ground truth.
+
+**Answer: better on both tasks, decisively. Faster and cheaper on raw-data processing, by 8× and
+9×. On NMR prediction it costs more time per compound, and that trade is worth making.**
+
+**1. NMR prediction (June): on the paper's own model and benchmark, we beat the published
+result on every metric, along with both commercial predictors the paper benchmarks against.**
+
+| forward NMR, 13C and 1H | model | 13C MAE (ppm) | 13C within ±1 ppm | 1H MAE (ppm) | 1H within ±0.2 ppm |
+|---|---|---|---|---|---|
+| ChemDraw 25 (paper's figure) | — | 2.11 | 47.6% | | |
+| MestReNova 17 (paper's figure) | — | 1.48 | 58.2% | | |
+| **Anthropic paper, as published** | Opus 4.7 | 1.38 | 65.9% | 0.079 | 91.2% |
+| **ours: harness + Simply2D** | **Opus 4.7** | **0.96** | **80.8%** | **0.067** | **96.7%** |
+| ours: harness + Simply2D | Opus 5.5 | **0.56** | **83.0%** | **0.055** | **97.0%** |
+
+- **Same model as the paper, so this is not a model upgrade.** On Opus 4.7, 13C error drops 30%
+  (1.38 → 0.96 ppm), the share of carbons within 1 ppm rises from about two-thirds to
+  four-fifths, and 1H improves on both metrics.
+- **It holds up statistically.** Against our own rerun of the paper's protocol on the same 19
+  compounds (paired t-test, 3 replicates each, every record kept): 13C within ±1 ppm 69.8% →
+  80.8%, **p = 0.0022**; 13C median error **p = 0.011**. The published numbers are aggregates,
+  so the p-values are against the rerun, which reproduces the paper (1.17 vs 1.38 ppm).
+- **On the current model the gap widens:** 13C MAE 0.56 ppm is 2.5× lower than the paper's
+  figure, and 3.8× lower than ChemDraw's.
+- **Cost:** the tool calls make prediction slower, with a median of 74 s per compound vs 12 s on
+  Opus 4.7, and 31 s vs 14 s on Opus 5.5. That is still seconds per molecule.
+- **To be fair to the tool,** Simply2D run alone, with no model, gets 13C MAE 0.650 ppm and
+  79.8% within 1 ppm. On Opus 4.7 the combination matches it on ±1 ppm and beats it on 1H,
+  but not on 13C MAE. On Opus 5.5 the combination beats both the model alone and the tool
+  alone on every metric. Detail: [`docs/RESULTS-JUNE.md`](docs/RESULTS-JUNE.md).
+
+**2. Raw-FID processing (August): better, faster and cheaper, all at once.** On 150 matched
+spectra (both arms Opus 5.5 on Bedrock):
+
+| | protons found | integral error (H) | spurious peaks | minutes / spectrum | $ / spectrum |
+|---|---|---|---|---|---|
+| plain model (paper setting) | 89% | 0.38 | 4.8 | 19.1 | $2.56 |
+| **harness** | **94%** | **0.27** | **1.3** | **2.3 (8× faster)** | **$0.29 (9× cheaper)** |
+
+**3. The central finding: having a tool available is not the same as using it.** This is a
+result about agent design, not about NMR. A trained NMR predictor (Simply2D) was wired in,
+named in the prompt, and more accurate than the model. The model called it **once in 60
+chances**, and scored exactly as if the tool weren't there. One sentence of instruction took
+that to 60/60 and 13C error from 0.76 to 0.56 ppm. The cause was a budget rule in my own
+prompt. The same pattern showed up again on synthesis planning, with different tools: zero
+retrosynthesis calls until the call was required. Every chemistry-agent paper we read reports
+what its agent *can* do with tools. We measured how often it *chooses* to.
+
+**We report the negatives.** The harness *without* the predictor did nothing for NMR prediction
+(p = 0.32), so the tool is what matters, provided it is actually used (finding 3).
+The inverse task (spectra → structure) is at ceiling, 24/24 for both arms, so it can't tell them
+apart. The synthesis segment is **partial**, with no route-quality comparison
+([`evals/synthesis/GRADES.md`](evals/synthesis/GRADES.md), [`docs/EVAL-LOG.md`](docs/EVAL-LOG.md)).
+
+---
+
+## Run it
 
 ```bash
-cd ~/claude-chemistry
 uv sync
+uv run claude-chem serve                     # checks AWS SSO + cluster job, opens the browser
+uv run claude-chem serve --fake              # UI only, no model calls
+uv run pytest tests/                         # 46 tests
 ```
 
-Needs the `claude` CLI on PATH, which the SDK drives. Credentials come from `ant auth login`
-or `ANTHROPIC_API_KEY`.
+## What is not in this repo, and how to rebuild it
 
-## Use
+Left out to keep the download small: the **raw FIDs of the 384-spectrum `final400` set**
+(~100 MB) and its **download cache** (~640 MB: harvested metadata, a 155 MB nmrshiftdb2 dump,
+publisher SI files). Everything needed to read and check the results *is* included: every model
+run, every score, the manifest of all 384 spectra with their sources, the June benchmark and its
+verifier, and the 40 development spectra.
 
-```bash
-uv run claude-chem "Is CC(C)(C)OC(=O)N[C@H]1C[C@H](C(=O)O)N(...)C1 the trans (2R,4S) isomer?"
-uv run claude-chem                       # interactive session
-uv run claude-chem --chemistry-only ...  # drop the Claude Code preset entirely
-```
+To rebuild `final400`, run `evals/processing/final400/select.py` (BMRB) and `harvest.py`
+(nmrXiv). Both fetch public deposits by the ids in `manifest.json`; the selection rules are in
+`select.py`'s docstring and in [`evals/processing/final400/README.md`](evals/processing/final400/README.md).
+A coding agent pointed at that README can do it unattended.
 
-As a library:
+## Map of the repo
 
-```python
-import asyncio
-from claude_agent_sdk import query
-from claude_chemistry import build_options
-
-async def main():
-    async for msg in query(prompt="...", options=build_options()):
-        print(msg)
-
-asyncio.run(main())
-```
-
-## Tools
-
-| tool | what it answers |
+| path | what |
 |---|---|
-| `identity` | canonical SMILES, formula, MW, exact mass, InChIKey, ring and HBD/HBA counts |
-| `stereocenters` | every stereocenter with its CIP label, flagging unassigned ones |
-| `ring_relationship` | cis or trans for two ring substituents, measured from a 3D embedding |
-| `compare` | identical, stereoisomers, or different constitution, by InChIKey layer |
-| `enumerate_stereoisomers` | all isomers with labels and keys, to pin down a described configuration |
-| `substructure` | SMARTS matching with atom indices |
+| [`docs/SUBMISSION.md`](docs/SUBMISSION.md) | full writeup: question, prior art, June, August, limits, skeptic answers |
+| [`docs/RESULTS-JUNE.md`](docs/RESULTS-JUNE.md) | the June table, decomposition, statistics |
+| [`docs/EVAL-LOG.md`](docs/EVAL-LOG.md) | chronological lab notebook, including mistakes and discarded runs |
+| [`docs/RESULTS.md`](docs/RESULTS.md) | every measured result on one page |
+| [`docs/PRIOR-ART.md`](docs/PRIOR-ART.md), [`docs/one-pager.pdf`](docs/one-pager.pdf) | the pre-hackathon novelty check and the one-pager with the goals |
+| `src/claude_chemistry/prompts/` | the operating instructions (the product) |
+| `src/claude_chemistry/tools/` | deterministic chemistry tools: structure, NMR, MS, route checks |
+| `src/claude_chemistry/sidecar/` | Simply2D, RetroChimera, DECIMER, OPSIN, RXNMapper in isolated envs, local or on Slurm |
+| `src/claude_chemistry/app/` | the browser app |
+| `evals/nmr/`, `evals/processing/`, `evals/synthesis/` | benchmarks, runners, scorers, raw run outputs |
+| `docs/archive/` | superseded mid-hackathon notes (out-of-date numbers) |
 
-`ring_relationship` exists because CIP descriptors do not answer it. Whether two ring
-substituents are cis or trans depends on geometry, and the letters can change when a remote
-substituent changes, so the tool embeds the molecule and measures which face each group sits on.
-
-## Tests
-
-```bash
-uv run pytest
-```
-
-The fixtures are Fmoc-trans-4-(Boc-amino)-D-proline (2R,4S) and its cis (2S,4S) epimer, which
-are sold under different CAS numbers at very different prices. If the harness cannot tell those
-two apart, it is not useful.
-
-## Status
-
-Early. The prompt and the tool surface are the parts worth arguing about; expect both to change.
+Built on the Claude Agent SDK and Amazon Bedrock (Opus 5.5) with RDKit, nmrglue, nmrshiftdb2,
+Simply2D, RetroChimera/AiZynthFinder, and the Scripps garibaldi cluster.

@@ -9,8 +9,7 @@ Scripps AI x Science Hackathon, **Dec 11 to 14, 2026**, Kresge Library (10660 N 
 #401). Started 9am Thursday Dec 11, ends 5pm Monday Dec 14. Organizers Alexander Sun and
 Gabriel Ong; club Slack is `research-aihq`. 85 registered.
 
-Team: **Samuel Mansfield** (Seiple lab), **Lucas Abounader**, **Yiming Zhang** (Shenvi). Same
-team as Spinhance (labounad.github.io/spinhance).
+Author: **Samuel Mansfield** (Seiple lab), working solo.
 
 Goals Samuel set, in his words on the printed one-pager:
 
@@ -21,7 +20,7 @@ Goals Samuel set, in his words on the printed one-pager:
 
 ## AWS, verified 2026-12-12
 
-Account `127696279288`, profile **`SAM-scripps`**, region **us-west-2**. Working:
+Profile **`SAM-scripps`**, region **us-west-2**. Working:
 
 ```bash
 export AWS_PROFILE=SAM-scripps
@@ -102,7 +101,7 @@ Full landscape notes: `docs/ideas/ANTHROPIC-CHEMISTRY-LANDSCAPE.md`.
 - `PRIOR-ART-REPORT.md` — overnight novelty check on all six. **Read before committing to one.**
 - `ANTHROPIC-CHEMISTRY-LANDSCAPE.md` — what Anthropic has published on chemistry, and which of
   it is reproducible on our Bedrock access.
-- `one-pager.pdf` — the printed two-sided handout for the team.
+- `one-pager.pdf` — the printed two-sided handout (goals for the project).
 
 Ranked recommendation from the prior-art pass: **2 > 6 > 1-rescoped > 3-rescoped > 5 > 4**.
 

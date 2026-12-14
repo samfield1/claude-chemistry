@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Claude Chemistry</title>
+<link rel="stylesheet" href="/static/app.css">
+<script>/*__BOOT__*/</script>
+<script src="/static/vendor/marked.min.js"></script>
+</head>
+<body>
+<div id="app" class="right-open">
+
+  <!-- Left: sessions -->
+  <aside id="sidebar">
+    <div class="brand">
+      <svg class="spark" viewBox="0 0 24 24" aria-hidden="true"><g stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 2.5v6"/><path d="M12 15.5v6"/><path d="M2.5 12h6"/><path d="M15.5 12h6"/><path d="M5.3 5.3l4.2 4.2"/><path d="M14.5 14.5l4.2 4.2"/><path d="M18.7 5.3l-4.2 4.2"/><path d="M9.5 14.5l-4.2 4.2"/></g></svg>
+      <span>Claude Chemistry</span>
+    </div>
+    <button id="new-chat" class="new-chat">
+      <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8.5" fill="currentColor"/><path d="M10 6v8M6 10h8" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/></svg>
+      New chat
+    </button>
+    <div class="side-label">Recents</div>
+    <nav id="session-list"></nav>
+    <div class="side-foot">
+      <span class="dot" id="conn-dot"></span>
+      <span id="engine-label">connecting…</span>
+    </div>
+  </aside>
+
+  <!-- Center: chat -->
+  <main id="chat">
+    <header class="chat-head">
+      <div id="chat-title" class="chat-title">New chat</div>
+      <button id="toggle-right" class="icon-btn" title="Toggle artifact pane">
+        <svg viewBox="0 0 20 20" aria-hidden="true"><rect x="2.5" y="3.5" width="15" height="13" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M12 3.5v13" stroke="currentColor" stroke-width="1.5"/></svg>
+      </button>
+    </header>
+    <div id="scroller">
+      <div id="messages">
+        <div id="empty" class="empty">
+          <svg class="spark big" viewBox="0 0 24 24" aria-hidden="true"><g stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 2.5v6"/><path d="M12 15.5v6"/><path d="M2.5 12h6"/><path d="M15.5 12h6"/><path d="M5.3 5.3l4.2 4.2"/><path d="M14.5 14.5l4.2 4.2"/><path d="M18.7 5.3l-4.2 4.2"/><path d="M9.5 14.5l-4.2 4.2"/></g></svg>
+          <h1>What are we making today?</h1>
+          <p>Draw a structure in the sketcher, select the atoms you mean, and attach it.</p>
+        </div>
+      </div>
+    </div>
+    <div class="composer-wrap">
+      <div id="composer" class="composer">
+        <div id="chips" class="chips"></div>
+        <textarea id="input" rows="1" placeholder="Ask about a structure, a route, a spectrum…"></textarea>
+        <div class="composer-row">
+          <button id="attach" class="pill-btn" title="Attach the structure (and selected atoms) from the sketcher">
+            <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2.8l6.2 3.6v7.2L10 17.2l-6.2-3.6V6.4z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><circle cx="10" cy="10" r="1.6" fill="currentColor"/></svg>
+            Attach structure from sketcher
+          </button>
+          <div class="grow"></div>
+          <button id="send" class="send-btn" title="Send (Enter)" disabled>
+            <svg class="i-send" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 15.5V4.5M5 9.5l5-5 5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            <svg class="i-stop" viewBox="0 0 20 20" aria-hidden="true"><rect x="6" y="6" width="8" height="8" rx="1.5" fill="currentColor"/></svg>
+          </button>
+        </div>
+      </div>
+      <div class="disclaimer">Structures stay on this machine. Claude can make mistakes; trust the tool output.</div>
+    </div>
+  </main>
+
+  <!-- Right: artifacts -->
+  <section id="right">
+    <div id="resizer" title="Drag to resize"></div>
+    <div class="tabs">
+      <button class="tab active" data-tab="sketcher">Sketcher</button>
+      <button class="tab" data-tab="structures">Structures <span id="struct-count" class="count"></span></button>
+      <button class="tab" data-tab="spectra">Spectra</button>
+      <div class="grow"></div>
+      <button id="close-right" class="icon-btn" title="Close pane">
+        <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5.5 5.5l9 9M14.5 5.5l-9 9" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+      </button>
+    </div>
+    <div class="panels">
+      <div class="panel active" data-panel="sketcher">
+        <iframe id="ketcher" src="/static/ketcher/index.html" title="Ketcher structure editor"></iframe>
+      </div>
+      <div class="panel" data-panel="structures">
+        <div id="structures" class="artifact-list">
+          <div class="panel-empty">Structures Claude draws in this chat collect here.</div>
+        </div>
+      </div>
+      <div class="panel" data-panel="spectra">
+        <div id="spectra" class="artifact-list">
+          <div class="panel-empty">Spectra Claude processes in this chat collect here.</div>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+<div id="toast"></div>
+<script src="/static/app.js"></script>
+</body>
+</html>

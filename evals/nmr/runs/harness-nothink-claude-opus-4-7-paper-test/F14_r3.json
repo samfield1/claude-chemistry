@@ -1,0 +1,218 @@
+{
+ "id": "F14",
+ "rep": 3,
+ "seconds": 48.9,
+ "usage": {
+  "input_tokens": 8,
+  "output_tokens": 5359,
+  "cache_read_input_tokens": 18053
+ },
+ "tools": [
+  "nmr_environments",
+  "nmr_shift_lookup"
+ ],
+ "errors": [],
+ "text": "Reasoning through the shifts:\n\n**13C analysis:**\n- C12 (cyclopentanone C=O): For 2,2-disubstituted cyclopentanones, carbonyl is ~221-223 ppm. The database median 200.6 (r=1) is pulled down by non-cyclopentanone analogs. I'll use ~222 ppm.\n- C1 (acetyl C=O): ~207 ppm (good r=2 match)\n- C8 (spiro quaternary \u03b1 to C=O): For 2,2-disubst cyclopentanone quaternary \u03b1-C, ~55 ppm typical. Database r=1 is 48.3 with wide IQR. Use ~55 ppm.\n- C4 (CH): ~37 ppm (methine next to spiro center)\n- C3 (CH2-C=O): ~46 ppm (CH2 \u03b1 to methyl ketone, attached to CH)\n- C0 (acetyl CH3): 30.2 ppm\n- C9, C11 (\u03b1-CH2 of cyclopentanone): C11 is simple \u03b1-CH2, ~38 ppm. C9 is the \u03b1-CH2 adjacent to quaternary... wait, C9 is bonded to C8 (quaternary). Let me re-examine.\n\nActually in the SMILES `[C@@]12CCCC2=O`: C8 is the spiro center, then ring 2 goes C8-C9-C10-C11-C12(=O)-back to C8. So C12 is \u03b1-C=O on one side, C8 (quat) is \u03b1 on the other.\n\n- C9 is \u03b2 to C=O (adjacent to quat \u03b1-C)\n- C11 is \u03b1 to C=O (CH2)\n- C10 is in middle\n\nHmm, rethinking. Numbered atoms:\n- C8 = C(quat spiro), ring members: C4 (cyclohexane), C7 (cyclohexane other end), C9 (cyclopentanone), C12 (C=O cyclopentanone)\n- Cyclohexane ring: C8-C4-C5-C6-C7-C8 (wait that's only 5 atoms + C8 = 6)\n\nLet me recount the SMILES: `[C@H]1CCC[C@@]12CCCC2=O`\n- atom 4: CH in ring 1\n- atoms 5,6,7: CH2s\n- atom 8: spiro [C@@]12\n- atoms 9,10,11: CH2s in ring 2\n- atom 12: C=O, closes ring 2 back to C8\n\nSo cyclohexane ring 1 = C4-C5-C6-C7-C8-? Need 6 atoms. C4(1)-C5-C6-C7-C8(1)... that's only 5 atoms. Ring 1 closure is between C4 and C8 directly. So cyclohexane is actually a **5-membered ring**: C4-C5-C6-C7-C8. \n\nSo both rings are 5-membered! It's a spiro[4.4] system. The left ring is cyclopentane (not cyclohexane), and the right ring is cyclopentanone. This is a spiro[4.4]nonanone with an acetonyl substituent.\n\nNow:\n- C12 cyclopentanone C=O, 2,2-disubstituted: ~221 ppm\n- C8 spiro \u03b1-quaternary C: ~55 ppm\n- C4 CH (in cyclopentane ring, bearing CH2COCH3, adjacent to spiro C8): ~42 ppm \u2014 matches db r=1 median 43.5\n- C3 CH2 (between CH and C=O methyl ketone): ~45 ppm \u2014 slightly lower than db since CH neighbor\n- C0 CH3 (acetyl): 30.2\n- C1 acetyl C=O: 207\n- C5 (CH2 next to C4 in cyclopentane): ~30\n- C6 (CH2 middle of cyclopentane): ~22\n- C7 (CH2 next to spiro C8 in cyclopentane): ~37\n- C9 (CH2 next to spiro C8 in cyclopentanone): ~35 (\u03b2 to C=O, \u03b1 to quat)\n- C10 (CH2 middle of cyclopentanone): ~19\n- C11 (CH2 \u03b1 to C=O): ~38\n\n**1H analysis:**\n- CH3 (acetyl): 2.14 s, 3H\n- CH2 (C3, diastereotopic, \u03b1 to acetyl, attached to CH): typically 2.4-2.9, as dd pair. For a CH2COCH3 attached to a CH, two dd signals: ~2.80 (dd, J=16, 4) and ~2.30 (dd, J=16, 8). Database median 2.56 is consistent.\n- CH (C4): ~2.3-2.4, multiplet (coupled to CH2 and two ring CH2 protons)\n- Ring CH2s in cyclopentane (C5, C6, C7): 1.3-1.9 region\n- Cyclopentanone \u03b1-CH2 (C11): ~2.1-2.4 (\u03b1 to C=O)\n- Cyclopentanone CH2 next to spiro (C9): ~1.6-2.0 (\u03b2 to C=O but \u03b1 to quat)\n- Cyclopentanone middle CH2 (C10): ~1.7-1.9\n\nThe \u03b1-CH2 of the cyclopentanone (C11) typically appears as 2H multiplet near 2.25-2.40. C9 as 1.6-1.9 m.\n\nLet me construct the final spectrum. In practice, many of the ring CH2 protons overlap and are reported as multiplets with ranges in the 1.5-2.0 region.\n\nTypical reporting:\n- 2.80 (dd, J=16.5, 4.5, 1H) - CH2-COMe, one H\n- 2.31 (dd, J=16.5, 8.5, 1H) - CH2-COMe, other H\n- 2.35 (m, 2H) - C11 \u03b1-CH2 of cyclopentanone (overlaps with CH?)\n- The methine C4-H (~2.3) and \u03b1-CH2 (C11) and one CH2COMe proton all cluster near 2.3\n\nLet me give a reasonable experimental-style report:\n\n```\n1H NMR (CDCl3): \u03b4 2.78 (dd, J=16.5, 4.5, 1H, CH2COMe), 2.30-2.45 (m, 4H, CH + \u03b1-CH2 cyclopentanone + 1H of CH2COMe), 2.14 (s, 3H, COCH3), 1.85-2.00 (m, 2H), 1.65-1.85 (m, 4H), 1.40-1.60 (m, 3H).\n```\n\nTotal = 1+4+3+2+4+3 = 17. Need 18. Let me recount H: C12H18O2 \u2192 18 H.\n3 (Me) + 2 (C3) + 1 (C4) + 2+2+2 (cyclopentane C5,C6,C7) + 2+2+2 (cyclopentanone C9,C10,C11) = 3+2+1+6+6 = 18. \u2713\n\nRing CH2 protons total: 12 H in rings + 1 CH = 13 H. Plus C3 CH2 (2H) + Me (3H) = 18.\n\nLet me structure: \n- 2.78 dd 1H (one of C3)\n- 2.35 range covering: other C3 H (1H) + C4 CH (1H) + C11 \u03b1-CH2 (2H) = 4H\n- 2.14 s 3H\n- 1.85-2.00 m: possibly C9 2H\n- 1.55-1.80 m: C5, C6, C10 and C7 mix = 8H\n- or split differently\n\nA cleaner typical report:\n\n```\n1H NMR (400 MHz, CDCl3): \u03b4 2.77 (dd, J=16.6, 4.3, 1H), 2.42 (dd, J=16.6, 8.7, 1H), 2.25\u20132.40 (m, 3H), 2.14 (s, 3H), 1.85\u20131.95 (m, 2H), 1.65\u20131.80 (m, 4H), 1.40\u20131.60 (m, 3H).\n```\nSum = 1+1+3+3+2+4+3 = 17. Short by 1.\n\nLet me reconsider: 1 (C3a) + 1 (C3b) + 1 (C4-CH) + 2 (C11) + 3 (acetyl) = 8 non-ring-cyclopentane. Then cyclopentane (C5,6,7) = 6H, and cyclopentanone remaining (C9, C10) = 4H. Total ring aliphatic other than C11 and C4 = 10H.\n\nCorrected:\n```\n2.77 dd 1H (C3a)\n2.42 dd 1H (C3b)  \n2.25-2.40 m 3H (C4-H + C11 2H)\n2.14 s 3H\n1.85-2.00 m 2H\n1.55-1.80 m 6H\n1.35-1.50 m 2H\n```\nSum = 1+1+3+3+2+6+2 = 18 \u2713\n\n```json\n{\"h1\": [\n  {\"shift\": 2.77, \"mult\": \"dd\", \"J\": [16.6, 4.3], \"nH\": 1},\n  {\"shift\": 2.42, \"mult\": \"dd\", \"J\": [16.6, 8.7], \"nH\": 1},\n  {\"range\": [2.25, 2.40], \"mult\": \"m\", \"nH\": 3},\n  {\"shift\": 2.14, \"mult\": \"s\", \"nH\": 3},\n  {\"range\": [1.85, 2.00], \"mult\": \"m\", \"nH\": 2},\n  {\"range\": [1.55, 1.80], \"mult\": \"m\", \"nH\": 6},\n  {\"range\": [1.35, 1.50], \"mult\": \"m\", \"nH\": 2}\n ],\n \"c13\": [\n  {\"shift\": 221.8, \"nC\": 1},\n  {\"shift\": 207.4, \"nC\": 1},\n  {\"shift\": 55.6, \"nC\": 1},\n  {\"shift\": 45.6, \"nC\": 1},\n  {\"shift\": 41.8, \"nC\": 1},\n  {\"shift\": 38.1, \"nC\": 1},\n  {\"shift\": 37.2, \"nC\": 1},\n  {\"shift\": 35.1, \"nC\": 1},\n  {\"shift\": 30.2, \"nC\": 1},\n  {\"shift\": 30.0, \"nC\": 1},\n  {\"shift\": 22.5, \"nC\": 1},\n  {\"shift\": 19.4, \"nC\": 1}\n ]}\n```\n\n**Summary of the spectrum (experimental-section style):**\n\n**\u00b9H NMR (400 MHz, CDCl\u2083):** \u03b4 2.77 (dd, *J* = 16.6, 4.3 Hz, 1H, CH*H*COCH\u2083), 2.42 (dd, *J* = 16.6, 8.7 Hz, 1H, C*H*HCOCH\u2083), 2.25\u20132.40 (m, 3H, cyclopentanone \u03b1-CH\u2082 + ring CH), 2.14 (s, 3H, COCH\u2083), 1.85\u20132.00 (m, 2H), 1.55\u20131.80 (m, 6H), 1.35\u20131.50 (m, 2H).\n\n**\u00b9\u00b3C NMR (100 MHz, CDCl\u2083):** \u03b4 221.8 (cyclopentanone C=O), 207.4 (CH\u2083C=O), 55.6 (spiro Cq), 45.6 (CH\u2082COMe), 41.8 (CH), 38.1, 37.2, 35.1, 30.2, 30.0 (COCH\u2083), 22.5, 19.4.\n\nNotes on the prediction:\n- The cyclopentanone C=O (C12) at ~222 ppm reflects 2,2-disubstitution in a 5-ring; the database median (200.6) at r=1 is dragged low by non-cyclopentanone analogs \u2014 standard 2,2-dialkylcyclopentanones sit at 220\u2013224 ppm.\n- The spiro quaternary C8 at ~55 ppm likewise exceeds the low-r database median; a quaternary \u03b1 to a cyclopentanone with four C substituents is typically 54\u201356 ppm.\n- C3 (CH\u2082COMe) is diastereotopic; the two protons are well-separated by their differing vicinal angles to the CH at C4, giving the AB-of-ABX pattern (two dd).\n- Ring methylene shifts and the exact grouping of the multiplets in 1.3\u20132.0 ppm are approximate; signals commonly overlap and the ranges above reflect the typical experimental appearance.\n\n```json\n{\"h1\": [{\"shift\": 2.77, \"mult\": \"dd\", \"J\": [16.6, 4.3], \"nH\": 1}, {\"shift\": 2.42, \"mult\": \"dd\", \"J\": [16.6, 8.7], \"nH\": 1}, {\"range\": [2.25, 2.40], \"mult\": \"m\", \"nH\": 3}, {\"shift\": 2.14, \"mult\": \"s\", \"nH\": 3}, {\"range\": [1.85, 2.00], \"mult\": \"m\", \"nH\": 2}, {\"range\": [1.55, 1.80], \"mult\": \"m\", \"nH\": 6}, {\"range\": [1.35, 1.50], \"mult\": \"m\", \"nH\": 2}], \"c13\": [{\"shift\": 221.8, \"nC\": 1}, {\"shift\": 207.4, \"nC\": 1}, {\"shift\": 55.6, \"nC\": 1}, {\"shift\": 45.6, \"nC\": 1}, {\"shift\": 41.8, \"nC\": 1}, {\"shift\": 38.1, \"nC\": 1}, {\"shift\": 37.2, \"nC\": 1}, {\"shift\": 35.1, \"nC\": 1}, {\"shift\": 30.2, \"nC\": 1}, {\"shift\": 30.0, \"nC\": 1}, {\"shift\": 22.5, \"nC\": 1}, {\"shift\": 19.4, \"nC\": 1}]}\n```",
+ "pred": {
+  "h1": [
+   {
+    "shift": 2.77,
+    "mult": "dd",
+    "J": [
+     16.6,
+     4.3
+    ],
+    "nH": 1
+   },
+   {
+    "shift": 2.42,
+    "mult": "dd",
+    "J": [
+     16.6,
+     8.7
+    ],
+    "nH": 1
+   },
+   {
+    "range": [
+     2.25,
+     2.4
+    ],
+    "mult": "m",
+    "nH": 3
+   },
+   {
+    "shift": 2.14,
+    "mult": "s",
+    "nH": 3
+   },
+   {
+    "range": [
+     1.85,
+     2.0
+    ],
+    "mult": "m",
+    "nH": 2
+   },
+   {
+    "range": [
+     1.55,
+     1.8
+    ],
+    "mult": "m",
+    "nH": 6
+   },
+   {
+    "range": [
+     1.35,
+     1.5
+    ],
+    "mult": "m",
+    "nH": 2
+   }
+  ],
+  "c13": [
+   {
+    "shift": 221.8,
+    "nC": 1
+   },
+   {
+    "shift": 207.4,
+    "nC": 1
+   },
+   {
+    "shift": 55.6,
+    "nC": 1
+   },
+   {
+    "shift": 45.6,
+    "nC": 1
+   },
+   {
+    "shift": 41.8,
+    "nC": 1
+   },
+   {
+    "shift": 38.1,
+    "nC": 1
+   },
+   {
+    "shift": 37.2,
+    "nC": 1
+   },
+   {
+    "shift": 35.1,
+    "nC": 1
+   },
+   {
+    "shift": 30.2,
+    "nC": 1
+   },
+   {
+    "shift": 30.0,
+    "nC": 1
+   },
+   {
+    "shift": 22.5,
+    "nC": 1
+   },
+   {
+    "shift": 19.4,
+    "nC": 1
+   }
+  ]
+ },
+ "score": {
+  "id": "F14",
+  "class": "P3",
+  "h1": {
+   "n_exp": 18,
+   "n_pred": 18,
+   "n_matched": 18,
+   "within": 17,
+   "abs_err": [
+    0.19499999999999984,
+    0.0,
+    0.0,
+    0.0,
+    0.010000000000000231,
+    0.010000000000000231,
+    0.010000000000000231,
+    0.29000000000000004,
+    0.09000000000000008,
+    0.0050000000000001155,
+    0.11499999999999999,
+    0.11499999999999999,
+    0.010000000000000009,
+    0.010000000000000009,
+    0.010000000000000009,
+    0.010000000000000009,
+    0.10499999999999998,
+    0.2100000000000002
+   ],
+   "signed": [
+    0.19499999999999984,
+    0.0,
+    0.0,
+    0.0,
+    0.010000000000000231,
+    0.010000000000000231,
+    0.010000000000000231,
+    0.29000000000000004,
+    -0.09000000000000008,
+    0.0050000000000001155,
+    -0.11499999999999999,
+    -0.11499999999999999,
+    0.010000000000000009,
+    0.010000000000000009,
+    0.010000000000000009,
+    0.010000000000000009,
+    -0.10499999999999998,
+    0.2100000000000002
+   ],
+   "mult": {
+    "exact": 13,
+    "lenient": 5,
+    "wrong": 0,
+    "missing": 0
+   },
+   "dJ": [],
+   "n_J_exp": 0
+  },
+  "c13": {
+   "n_exp": 12,
+   "n_pred": 12,
+   "n_matched": 12,
+   "within": 7,
+   "abs_err": [
+    1.0999999999999943,
+    1.0999999999999943,
+    3.1000000000000014,
+    0.0,
+    1.1999999999999957,
+    0.20000000000000284,
+    0.5,
+    3.0,
+    1.0,
+    0.10000000000000142,
+    0.3999999999999986,
+    0.10000000000000142
+   ],
+   "signed": [
+    -1.0999999999999943,
+    -1.0999999999999943,
+    -3.1000000000000014,
+    0.0,
+    1.1999999999999957,
+    0.20000000000000284,
+    -0.5,
+    3.0,
+    -1.0,
+    0.10000000000000142,
+    -0.3999999999999986,
+    -0.10000000000000142
+   ]
+  },
+  "parsed": true
+ }
+}

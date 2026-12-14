@@ -1,21 +1,35 @@
 [project]
 name = "claude-chemistry"
 version = "0.1.0"
-description = "An LLM harness tuned for synthetic organic chemistry, built on the Claude Agent SDK"
+description = "An LLM harness for synthetic organic chemistry that beats Anthropic's published NMR-prediction result on the same model. Judges: see docs/SUBMISSION.md"
 readme = "README.md"
 requires-python = ">=3.11"
 dependencies = [
+    "anthropic[bedrock]>=2.20.0",
+    "boto3>=1.44.23",
     "claude-agent-sdk>=0.1.0",
+    "matplotlib>=3.11.2",
+    "nmrglue>=0.12",
     "numpy>=2.0",
     "rdkit>=2025.3.1",
+    "reportlab>=5.1.3",
+    "starlette>=1.10.0",
+    "uvicorn>=0.56.0",
+    "websockets>=17.4",
 ]
 
 [project.scripts]
 claude-chem = "claude_chemistry.__main__:main"
 
+[project.optional-dependencies]
+desktop = [
+    "pywebview>=6.2.1",
+]
+
 [dependency-groups]
 dev = [
     "mypy>=1.11",
+    "pymupdf>=2.2",
     "pytest>=8.0",
     "pytest-asyncio>=0.24",
     "ruff>=0.6",
@@ -30,6 +44,7 @@ packages = ["src/claude_chemistry"]
 
 [tool.ruff]
 line-length = 100
+extend-exclude = ["src/claude_chemistry/skills"]  # vendored skill scripts, linted upstream
 
 [tool.pytest.ini_options]
 asyncio_mode = "auto"

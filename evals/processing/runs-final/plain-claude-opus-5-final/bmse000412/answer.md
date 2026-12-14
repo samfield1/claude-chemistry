@@ -1,0 +1,1 @@
+Baseline is flat now (medians ≈0). Let me plot and pick peaks.

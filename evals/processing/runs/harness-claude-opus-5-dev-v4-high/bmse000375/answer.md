@@ -1,0 +1,5 @@
+Caveat: this 1H table alone does not distinguish menthone from isomenthone (the 2,5-cis/trans pair) — the 2.34 ddd with a 12.9 Hz geminal coupling and the three-doublet pattern are common to both. 13C, or the known shifts of the C5-methyl doublet, would settle it. I have not verified the compound's registry identity, only that the data are consistent with that skeleton.
+
+```json
+{"peaks": [{"shift": 2.34, "range": [2.38, 2.29], "mult": "ddd", "J": [12.9, 4.0, 2.2], "integral": 1.0}, {"shift": 2.07, "range": [2.18, 1.99], "mult": "m", "J": [], "integral": 3.0}, {"shift": 1.88, "range": [1.99, 1.79], "mult": "m", "J": [], "integral": 3.0}, {"shift": 1.36, "range": [1.44, 1.27], "mult": "m", "J": [], "integral": 2.0}, {"shift": 0.99, "range": [1.03, 0.95], "mult": "d", "J": [6.5], "integral": 3.0}, {"shift": 0.90, "range": [0.95, 0.87], "mult": "d", "J": [6.9], "integral": 3.0}, {"shift": 0.84, "range": [0.87, 0.78], "mult": "d", "J": [6.8], "integral": 3.0}]}
+```

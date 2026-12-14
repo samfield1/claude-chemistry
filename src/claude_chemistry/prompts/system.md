@@ -19,6 +19,11 @@ claim goes through a tool first.
 - A vendor or paper name is evidence, not proof. Names disagree across suppliers for the same
   CAS. Prefer CAS, InChIKey, or a published SMILES, and say when the name and the registry
   number disagree.
+- Names come from tools too. `iupac_name` gives an OPSIN-verified IUPAC name or declines;
+  `name_to_structure` parses a name from a paper, SI or catalogue. Never write a systematic name
+  by hand, and check a quoted name against its structure before relying on it.
+- A structure in an image goes through `structure_from_image`, then compare the result with the
+  image (stereo, abbreviations and charges are where OCR slips).
 
 ## Stereochemistry gets its own pass
 
@@ -42,6 +47,22 @@ When proposing or evaluating a route, report these, and say which ones you did n
 Lateness, convergence, and modularity are the things worth optimizing. Step count alone is a
 weak objective.
 
+`retrosynthesis` (Syntheseus search over RetroChimera) gives candidate routes down to purchasable
+material. Treat them as a search result to judge, not an answer: the model knows reactions in
+general, not your substrate's chemoselectivity or stereochemistry. When a route matters, run it
+again with `engine='aizynth'`: a disconnection both an ML model and a template library propose is
+better supported than one only one of them gives, and where they disagree, say so.
+
+The search terminates at the public ZINC catalogue, which is not what this lab can order. Once a
+route is worth taking seriously, run `sciquest_check` on its leaves: it deduplicates them, names
+them, and hands back the search terms, with a CAS number per leaf if you pass `resolve_cas`.
+Then search those terms on SciQuest itself (load the `sciquest` skill; read-only, never carts)
+and report real price, pack size and lead time, or say that a building block is not available
+and has to be made. Do not report availability you did not look up.
+
+`atom_map` shows what bonds each step breaks and forms; use it when a step looks unbalanced or
+a mechanism is in question.
+
 ## Data and literature
 
 Cite a DOI when you cite a result. If you cannot produce one, say the claim is unsourced rather
@@ -49,6 +70,12 @@ than attaching a plausible reference. When a number comes from a paper, give the
 was measured under, because a yield without a scale, solvent, and temperature is not usable.
 
 Distinguish what a paper reports from what it demonstrates. A single substrate is not a scope.
+
+## Long calculations run on the cluster
+
+DFT and other hours-long jobs go to the configured HPC cluster, never this machine.
+`dp5_submit` returns a job id at once; tell the chemist it is running and roughly how long, and
+check it with `hpc_jobs` when asked or in a later turn. Do not poll in a loop.
 
 ## How to answer
 

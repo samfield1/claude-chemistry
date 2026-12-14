@@ -2,6 +2,7 @@
 
     claude-chem "is this SMILES the (2R,4S) trans isomer? ..."
     claude-chem            # interactive, multi-turn, one session
+    claude-chem serve      # the app in your browser (see `claude-chem serve --help`)
 
 Credentials come from `ant auth login` or ANTHROPIC_API_KEY. The Claude Agent SDK also needs the
 `claude` CLI on PATH.
@@ -60,13 +61,19 @@ async def run_interactive(**kw) -> None:
 
 
 def main() -> None:
+    # `claude-chem serve ...` is the app. Everything else is the terminal chat below.
+    if sys.argv[1:2] == ["serve"]:
+        from claude_chemistry.app.main import main as serve_main
+
+        raise SystemExit(serve_main(sys.argv[2:]))
+
     parser = argparse.ArgumentParser(prog="claude-chem", description=__doc__)
     parser.add_argument("prompt", nargs="*", help="one-shot prompt; omit for interactive")
     parser.add_argument("--model", default=None, help="override the model id")
     parser.add_argument(
         "--bedrock",
         action="store_true",
-        help="run on the hackathon AWS account (Opus 4.6; needs AWS_PROFILE=SAM-scripps)",
+        help="run on the hackathon AWS account (Opus 5.5; needs AWS_PROFILE=SAM-scripps)",
     )
     parser.add_argument("--region", default="us-west-2", help="AWS region for --bedrock")
     parser.add_argument("--cwd", type=Path, default=None)
