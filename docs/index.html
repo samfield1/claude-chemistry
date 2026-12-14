@@ -3,264 +3,262 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>claude-chemistry: does a chemistry agent actually help? We measured it.</title>
-<meta name="description" content="A controlled replication of Anthropic's 2026 chemistry results. A chemistry harness beats the published NMR prediction result on the paper's own model, and processes raw NMR data 8x faster and 9x cheaper, but only when the tool is actually used.">
+<title>claude-chemistry: does a chemistry agent actually help?</title>
+<meta name="description" content="Three Anthropic chemistry papers, replicated with the same model plus a chemistry harness. Better NMR prediction, 8x faster and 9x cheaper NMR processing.">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
 <style>
-/* Scripps Research brand: Chemistry duo-tone, Arial as the web backup for Maison Neue (BM p.15),
-   left-aligned everything, one accent (Pursuit), black/white grounds, one spectrum. */
+/* Scripps Research brand (Chemistry): duo-tone spectrum, Pursuit as the one accent,
+   black/white grounds, left-aligned Arial (the manual's web backup for Maison Neue). */
 :root {
-  --pursuit: #263A77;
-  --sky: #5BC1D1;
-  --ink: #000;
-  --grey: #595959;
-  --rule: #d9d9d9;
-  --bar-muted: #bfbfbf;
-  --margin: max(6vw, 20px);
-  --measure: 46rem;
+  --pursuit: #263A77; --sky: #5BC1D1;
+  --ink: #000; --muted: #6b6b6b; --faint: #c9c9c9; --line: #e4e4e4; --bar: #d9d9d9;
+  --m: max(6vw, 20px);
 }
 * { box-sizing: border-box; }
-html { -webkit-text-size-adjust: 100%; }
-body {
-  margin: 0; background: #fff; color: var(--ink);
-  font: 16px/1.4 "Maison Neue", Arial, sans-serif;
-  text-align: left;
-}
-a { color: var(--pursuit); text-underline-offset: 2px; }
-a:hover { text-decoration-thickness: 2px; }
+body { margin: 0; background: #fff; color: var(--ink); font: 18px/1.4 "Maison Neue", Arial, sans-serif; text-align: left; }
+a { color: inherit; }
+svg text { font-family: "Maison Neue", Arial, sans-serif; }
 
-.spectrum { height: clamp(6px, 1.2vh, 12px); width: 100%; background: linear-gradient(90deg, #263A77 0%, #5BC1D1 100%); }
+.spectrum { height: clamp(6px, 1.2vh, 12px); background: linear-gradient(90deg, #263A77, #5BC1D1); }
 
-main { padding: 0 var(--margin); }
-section { padding: 56px 0 8px; border-top: 1px solid var(--rule); max-width: 72rem; }
-header { padding: 72px var(--margin) 56px; max-width: calc(72rem + 2 * var(--margin)); }
+.panel { min-height: 88vh; padding: 64px var(--m); display: flex; flex-direction: column; justify-content: center;
+         border-bottom: 1px solid var(--line); }
+.panel > * { max-width: 1180px; width: 100%; }
 
-.kicker {
-  font-family: "Maison Neue Extended", "Arial Black", Arial, sans-serif;
-  font-size: 13px; line-height: 20px; letter-spacing: .1em; text-transform: uppercase;
-  margin: 0 0 20px; color: var(--ink);
-}
-h1 { font-size: clamp(36px, 5.4vw, 64px); line-height: 1.12; font-weight: 700; margin: 0 0 28px; max-width: 18ch; letter-spacing: -.01em; }
-h2 { font-size: clamp(26px, 3vw, 36px); line-height: 1.2; font-weight: 700; margin: 0 0 16px; max-width: 30ch; }
-.lede { font-size: clamp(18px, 1.8vw, 22px); line-height: 1.45; max-width: var(--measure); margin: 0 0 20px; }
-.byline { color: var(--grey); margin: 0; }
-p, ul { max-width: var(--measure); }
-p { margin: 0 0 16px; }
-ul { padding-left: 1.2em; margin: 0 0 16px; }
-li { margin-bottom: 8px; }
-strong { font-weight: 700; }
+.title { margin: 0 0 12px; font-size: clamp(28px, 3.4vw, 44px); font-weight: 400; letter-spacing: -.3px; }
+.title b { font-weight: 700; color: var(--pursuit); letter-spacing: 2px; }
+.title .sub { color: var(--muted); }
+.ns { display: flex; flex-wrap: wrap; gap: 12px; margin: 0 0 40px; }
+.n { font-size: 17px; padding: 6px 14px; border: 2px solid var(--faint); color: var(--muted); font-variant-numeric: tabular-nums; }
+.n b { margin-left: 8px; color: var(--ink); }
+.n.ours { border-color: var(--pursuit); color: var(--pursuit); }
+.n.ours b { color: var(--pursuit); }
 
-/* key numbers */
-.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 32px 1.4vw; margin: 8px 0 48px; max-width: 72rem; }
-.stat { border-top: 4px solid var(--pursuit); padding-top: 14px; }
-.stat .num { font-size: clamp(30px, 3.2vw, 40px); line-height: 1.1; font-weight: 700; color: var(--pursuit); font-variant-numeric: tabular-nums; }
-.stat .num small { font-size: .5em; font-weight: 400; color: var(--grey); }
-.stat .what { margin-top: 8px; font-size: 15px; line-height: 1.4; }
+/* 1. hero */
+.hero h1 { font-size: clamp(36px, 5.6vw, 72px); line-height: 1.08; font-weight: 700; margin: 0 0 56px; max-width: 16ch; letter-spacing: -.01em; }
+.papers { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 40px 4vw; }
+.paper { text-decoration: none; display: block; }
+.paper .box { aspect-ratio: 27 / 19; border: 3px solid var(--ink); display: flex; align-items: center; justify-content: center;
+              transition: transform .2s ease; }
+.paper:hover .box { transform: translateY(-4px); }
+.paper svg { width: 78%; height: auto; }
+.paper .month { margin-top: 18px; font-size: 26px; font-weight: 700; letter-spacing: 3px; }
+.paper .task { color: var(--muted); font-size: 20px; }
 
-/* bar chart */
-figure { margin: 28px 0 32px; max-width: 52rem; }
-.bars { display: grid; grid-template-columns: minmax(150px, 15rem) 1fr; gap: 8px 16px; align-items: center; }
-.bars .label { font-size: 15px; line-height: 1.25; }
-.bars .label .m { display: block; color: var(--grey); font-size: 13px; }
-.bars .track { display: flex; align-items: center; gap: 10px; }
-.bars .fill { height: 22px; background: var(--bar-muted); flex: none; }
-.bars .val { font-variant-numeric: tabular-nums; font-size: 15px; }
-.bars .focal .fill { background: var(--pursuit); }
-.bars .focal.label, .bars .focal .val { font-weight: 700; }
-figcaption {
-  margin-top: 14px; font: 13px/1.5 "Maison Neue Mono", ui-monospace, Menlo, Consolas, monospace; color: var(--grey);
-}
+/* charts */
+.chart { width: 100%; height: auto; display: block; }
 
-/* tables */
-.table-wrap { overflow-x: auto; margin: 24px 0 32px; max-width: 72rem; }
-table { border-collapse: collapse; font-size: 15px; font-variant-numeric: tabular-nums; min-width: 40rem; }
-th, td { text-align: left; padding: 9px 24px 9px 0; border-bottom: 1px solid var(--rule); vertical-align: baseline; }
-th { font-weight: 700; font-size: 13px; letter-spacing: .04em; border-bottom: 2px solid var(--ink); }
-tr.us td { font-weight: 700; }
-tr.us td:first-child { box-shadow: inset 4px 0 0 var(--pursuit); padding-left: 12px; }
-td:first-child { padding-left: 12px; }
-th:first-child { padding-left: 12px; }
-.muted { color: var(--grey); }
+/* 4. adoption */
+.adopt { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 48px 6vw; align-items: end; }
+.adopt .big { font-size: clamp(72px, 11vw, 150px); font-weight: 700; line-height: 1; font-variant-numeric: tabular-nums; color: var(--faint); }
+.adopt .ours .big { color: var(--pursuit); }
+.adopt .cap { margin-top: 14px; font-size: 22px; color: var(--muted); }
+.adopt .delta { margin-top: 6px; font-size: 22px; font-variant-numeric: tabular-nums; }
+.adopt .ours .delta { color: var(--pursuit); font-weight: 700; }
 
-.callout { font-size: clamp(20px, 2vw, 26px); line-height: 1.35; font-weight: 700; max-width: 34ch; margin: 8px 0 24px; }
+/* 5. August table */
+.tw { overflow-x: auto; }
+.aug { border-collapse: collapse; width: 100%; min-width: 760px; }
+.aug th { font-weight: 400; color: var(--muted); font-size: 17px; text-align: left; padding: 0 16px 16px 0; border-bottom: 2px solid var(--ink); }
+.aug td { text-align: left; padding: 24px 16px 24px 0; border-bottom: 1px solid var(--line); font-size: clamp(28px, 3.2vw, 42px); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.aug td:first-child { font-size: 20px; color: var(--muted); white-space: normal; }
+.aug tr.win td { color: var(--pursuit); font-weight: 700; }
+.aug .x { display: inline-block; margin-left: 10px; font-size: 16px; font-weight: 700; color: #fff; background: var(--pursuit);
+          padding: 4px 10px; vertical-align: middle; }
 
-/* closing band: black flagship ground, lockup as the sign-off, bottom-left (BM p.3) */
-footer { background: #000; color: #fff; margin-top: 72px; padding: 56px var(--margin) 40px; }
-footer a { color: #fff; }
-footer .links { display: flex; flex-wrap: wrap; gap: 8px 28px; margin: 0 0 56px; font-size: 15px; }
-footer .fine { color: #b3b3b3; font-size: 13px; margin: 0 0 40px; max-width: var(--measure); }
-footer .fine a { color: #b3b3b3; }
+/* 6. November: the work, then the refusal over it */
+.nov-wrap { position: relative; }
+.wall { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 16px; opacity: .5; filter: grayscale(1); }
+.wall img { width: 100%; aspect-ratio: 4 / 3; object-fit: contain; background: #fff; border: 1px solid var(--line); padding: 6px; }
+.refusal { position: absolute; left: 0; right: 0; top: 50%; transform: translateY(-50%); background: #000; color: #fff;
+           padding: clamp(24px, 3vw, 40px); font-size: clamp(22px, 2.8vw, 36px); line-height: 1.35; }
+.refusal code { font: inherit; font-family: Consolas, Menlo, ui-monospace, monospace; color: var(--sky); }
+
+/* footer: black flagship ground, lockup as the bottom-left sign-off (BM p.3) */
+footer { background: #000; color: #fff; padding: 56px var(--m) 40px; }
+footer .links { display: flex; flex-wrap: wrap; gap: 8px 28px; margin: 0 0 12px; font-size: 17px; }
+footer .who { color: #b3b3b3; font-size: 15px; margin: 0 0 48px; }
 footer .lockup { display: block; width: clamp(180px, 18vw, 240px); height: auto; }
 
-@media (max-width: 560px) {
-  .bars { grid-template-columns: 1fr; gap: 2px 0; }
-  .bars .track { margin-bottom: 10px; }
-  header { padding-top: 48px; }
-}
+@media (max-width: 640px) { .panel { min-height: 0; padding: 56px var(--m); } }
 </style>
 </head>
 <body>
 <div class="spectrum" role="presentation"></div>
 
-<header>
-  <p class="kicker">Scripps AI × Science Hackathon · 11–14 December 2026</p>
-  <h1>Does a chemistry agent actually help? We measured&nbsp;it.</h1>
-  <p class="lede">Anthropic published three chemistry results in 2026. I replicated two of them against published, physical ground truth and measured every layer separately: base model, harness, individual tool,
-  and whether the tool was required. With the right tool, actually called, the agent is
-  <strong>better on both tasks</strong>, and on raw NMR data it is also <strong>8× faster and 9× cheaper</strong>.</p>
-  <p class="byline">Samuel Mansfield · Seiple lab, Department of Chemistry, Scripps Research</p>
-</header>
+<!-- 1. The three papers -->
+<section class="panel hero">
+  <h1>Does a chemistry agent actually help?</h1>
+  <div class="papers">
+    <a class="paper" href="https://www.anthropic.com/research/making-claude-a-chemist">
+      <div class="box">
+        <svg viewBox="0 0 270 190" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <polygon points="55,45 85,62 85,97 55,114 25,97 25,62"/>
+          <line x1="33" y1="66" x2="33" y2="93" stroke-width="4"/>
+          <line x1="85" y1="62" x2="110" y2="47"/><line x1="55" y1="114" x2="55" y2="140"/>
+          <path d="M122 92 h34 m-12 -12 l12 12 l-12 12"/>
+          <line x1="168" y1="160" x2="262" y2="160" stroke-width="3"/>
+          <line x1="180" y1="160" x2="180" y2="70"/><line x1="196" y1="160" x2="196" y2="110"/>
+          <line x1="215" y1="160" x2="215" y2="40"/><line x1="231" y1="160" x2="231" y2="125"/>
+          <line x1="250" y1="160" x2="250" y2="95"/>
+        </svg>
+      </div>
+      <div class="month">JUNE</div>
+      <div class="task">NMR prediction</div>
+    </a>
+    <a class="paper" href="https://www.anthropic.com/research/Claude-accelerates-protein-design">
+      <div class="box">
+        <svg viewBox="0 0 270 190" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M10 95 C16 30,22 30,28 95 S40 155,46 95 S56 45,62 95 S71 135,77 95 S85 62,90 95 S97 120,102 95 S108 78,112 95 S117 106,120 95"/>
+          <path d="M132 92 h30 m-12 -12 l12 12 l-12 12" stroke-width="5"/>
+          <path d="M172 160 H184 C188 160,189 60,192 60 C195 60,196 160,200 160 H212 C215 160,216 110,218 110 C220 110,221 160,224 160 H232 C234 160,236 130,238 130 C240 130,241 150,243 150 C245 150,246 125,248 125 C250 125,252 160,255 160 H264"/>
+        </svg>
+      </div>
+      <div class="month">AUGUST</div>
+      <div class="task">NMR processing</div>
+    </a>
+    <a class="paper" href="https://assets.claude.com/d9fab5459563a779c65b97040ad4d2e41f0b9464.pdf">
+      <div class="box">
+        <svg viewBox="0 0 270 190" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <polygon points="45,62 70,48 95,62 95,90 70,104 45,90"/>
+          <polygon points="95,62 120,48 145,62 145,90 120,104 95,90" transform="translate(-25,42)"/>
+          <path d="M140 84 h38 M140 100 h38 M170 76 l16 16 l-16 16"/>
+          <polygon points="215,40 233,30 251,40 251,61 233,71 215,61" stroke-width="4"/>
+          <polygon points="215,118 233,108 251,118 251,139 233,149 215,139" stroke-width="4"/>
+        </svg>
+      </div>
+      <div class="month">NOVEMBER</div>
+      <div class="task">Retrosynthesis</div>
+    </a>
+  </div>
+</section>
 
-<main>
-  <div class="stats">
-    <div class="stat">
-      <div class="num">1.38 → 0.96 <small>ppm</small></div>
-      <div class="what">¹³C prediction error on the paper's own model and compounds. 30% lower.</div>
+<!-- 2. The plan: same model, plus tools -->
+<section class="panel">
+  <svg class="chart" viewBox="0 0 1180 500" role="img" aria-label="The papers: Claude alone. Ours: the same model with chemistry tools.">
+    <defs><marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#000"/></marker></defs>
+    <circle cx="200" cy="230" r="92" fill="#fff" stroke="#000" stroke-width="4"/>
+    <text x="200" y="222" text-anchor="middle" font-size="30" font-weight="700">Claude</text>
+    <text x="200" y="256" text-anchor="middle" font-size="20" fill="#6b6b6b">same model</text>
+    <text x="200" y="420" text-anchor="middle" font-size="22" fill="#6b6b6b">the papers</text>
+    <line x1="350" y1="230" x2="490" y2="230" stroke="#000" stroke-width="4" marker-end="url(#ah)"/>
+    <circle cx="800" cy="230" r="190" fill="none" stroke="#d6d6d6" stroke-width="3" stroke-dasharray="2 10" stroke-linecap="round"/>
+    <circle cx="800" cy="230" r="92" fill="#fff" stroke="#000" stroke-width="4"/>
+    <text x="800" y="222" text-anchor="middle" font-size="30" font-weight="700">Claude</text>
+    <text x="800" y="256" text-anchor="middle" font-size="20" fill="#6b6b6b">same model</text>
+    <text x="800" y="490" text-anchor="middle" font-size="22" fill="#6b6b6b">ours</text>
+    <g fill="#263A77" stroke="#263A77" stroke-width="3" font-size="17" font-weight="700">
+      <line x1="800" y1="138" x2="800" y2="70"/><circle cx="800" cy="40" r="44"/>
+      <line x1="888" y1="201" x2="952" y2="180"/><circle cx="981" cy="171" r="44"/>
+      <line x1="854" y1="304" x2="893" y2="358"/><circle cx="912" cy="384" r="44"/>
+      <line x1="746" y1="304" x2="707" y2="358"/><circle cx="688" cy="384" r="44"/>
+      <line x1="712" y1="201" x2="648" y2="180"/><circle cx="619" cy="171" r="44"/>
+    </g>
+    <g fill="#fff" font-size="17" font-weight="700" text-anchor="middle">
+      <text x="800" y="47">Simply2D</text>
+      <text x="981" y="178">nmrglue</text>
+      <text x="912" y="381" font-size="15">Retro-</text><text x="912" y="400" font-size="15">Chimera</text>
+      <text x="688" y="391">RDKit</text>
+      <text x="619" y="178">SciQuest</text>
+    </g>
+  </svg>
+</section>
+
+<!-- 3. June -->
+<section class="panel">
+  <h2 class="title"><b>JUNE</b> <span class="sub">NMR prediction</span></h2>
+  <div class="ns"><span class="n">paper<b>n = 20 × 3</b></span><span class="n ours">ours<b>n = 19 × 3</b></span></div>
+  <svg class="chart" viewBox="0 0 1180 440" role="img" aria-label="13C mean absolute error, ppm: ChemDraw 2.11, MestReNova 1.48, Anthropic Opus 4.7 1.38, ours Opus 4.7 0.96, ours Opus 5.5 0.56. Seconds per compound on Opus 4.7: paper 12, ours 74.">
+    <!-- 250 px per ppm from x=260 -->
+    <g font-size="21">
+      <text x="0" y="40" fill="#6b6b6b">ChemDraw</text>
+      <rect x="260" y="17" width="528" height="34" fill="#d9d9d9"/><text x="798" y="41" fill="#6b6b6b">2.11</text>
+      <text x="0" y="100" fill="#6b6b6b">MestReNova</text>
+      <rect x="260" y="77" width="370" height="34" fill="#d9d9d9"/><text x="640" y="101" fill="#6b6b6b">1.48</text>
+      <text x="0" y="160">Anthropic · Opus 4.7</text>
+      <rect x="260" y="137" width="345" height="34" fill="#000"/><text x="615" y="161">1.38</text>
+      <text x="0" y="230" font-weight="700" fill="#263A77">Ours · Opus 4.7</text>
+      <rect x="260" y="207" width="240" height="34" fill="#263A77"/><text x="510" y="231" font-weight="700" fill="#263A77">0.96</text>
+      <text x="0" y="290" font-weight="700" fill="#263A77">Ours · Opus 5.5</text>
+      <rect x="260" y="267" width="140" height="34" fill="#263A77"/><text x="410" y="291" font-weight="700" fill="#263A77">0.56</text>
+    </g>
+    <line x1="260" y1="0" x2="260" y2="325" stroke="#000" stroke-width="2"/>
+    <text x="260" y="360" font-size="18" fill="#6b6b6b">¹³C mean absolute error (ppm)</text>
+    <!-- inset: seconds per compound, Opus 4.7. 2.4 px per s, baseline y=325 -->
+    <line x1="940" y1="325" x2="1140" y2="325" stroke="#000" stroke-width="2"/>
+    <rect x="960" y="296" width="58" height="29" fill="#000"/><text x="960" y="286" font-size="20">12</text>
+    <rect x="1050" y="147" width="58" height="178" fill="#263A77" opacity=".45"/><text x="1050" y="137" font-size="20" font-weight="700" fill="#263A77">74</text>
+    <text x="960" y="353" font-size="16" fill="#6b6b6b">paper</text>
+    <text x="1050" y="353" font-size="16" fill="#6b6b6b">ours</text>
+    <text x="940" y="390" font-size="17" fill="#6b6b6b">s / compound</text>
+  </svg>
+</section>
+
+<!-- 4. Available is not used -->
+<section class="panel">
+  <h2 class="title"><b>JUNE</b> <span class="sub">was the tool used?</span></h2>
+  <div class="ns"><span class="n">Opus 5.5<b>n = 19 × 3</b></span></div>
+  <div class="adopt">
+    <div>
+      <div class="big">1/60</div>
+      <div class="cap">Simply2D available</div>
+      <div class="delta">¹³C 0.76 ppm</div>
     </div>
-    <div class="stat">
-      <div class="num">19.1 → 2.3 <small>min</small></div>
-      <div class="what">Time to process one raw ¹H FID, plain model vs harness.</div>
-    </div>
-    <div class="stat">
-      <div class="num">$2.56 → $0.29</div>
-      <div class="what">Cost per spectrum, with fewer errors: protons found 89% → 94%.</div>
-    </div>
-    <div class="stat">
-      <div class="num">1 <small>of</small> 60</div>
-      <div class="what">Runs that called the NMR predictor when it was optional. All of the gain came from requiring it.</div>
+    <div class="ours">
+      <div class="big">60/60</div>
+      <div class="cap">Simply2D required</div>
+      <div class="delta">¹³C 0.56 ppm</div>
     </div>
   </div>
+</section>
 
-  <section id="nmr">
-    <p class="kicker">01 · Forward NMR prediction</p>
-    <h2>Beats the published result, on the same model</h2>
-    <p>The June paper (<a href="https://www.anthropic.com/research/making-claude-a-chemist">Making Claude a chemist</a>)
-    predicts ¹³C and ¹H shifts for 20 compounds. I rebuilt its set from the four ChemRxiv SIs it cites, matching its 225 ¹³C lines exactly.
-    The harness gives the model Simply2D, a trained graph NMR predictor. One compound is in Simply2D's training set,
-    so it is dropped from every arm: 19 compounds × 3 replicates.</p>
+<!-- 5. August -->
+<section class="panel">
+  <h2 class="title"><b>AUGUST</b> <span class="sub">NMR processing</span></h2>
+  <div class="ns"><span class="n">paper<b>n = 1</b></span><span class="n ours">ours<b>n = 150</b></span></div>
+  <div class="tw">
+    <table class="aug">
+      <thead><tr><th></th><th>protons found</th><th>integral error</th><th>spurious peaks</th><th>min / spectrum</th><th>$ / spectrum</th></tr></thead>
+      <tbody>
+        <tr><td>Claude alone</td><td>89%</td><td>0.38</td><td>4.8</td><td>19.1</td><td>2.56</td></tr>
+        <tr class="win"><td>Claude + harness</td><td>94%</td><td>0.27</td><td>1.3</td><td>2.3<span class="x">8×</span></td><td>0.29<span class="x">9×</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
 
-    <figure>
-      <div class="bars" role="img" aria-label="13C mean absolute error in ppm, lower is better">
-        <div class="label">ChemDraw 25<span class="m">paper's figure</span></div>
-        <div class="track"><div class="fill" style="width:calc(2.11/2.11*80%)"></div><span class="val">2.11</span></div>
-        <div class="label">MestReNova 17<span class="m">paper's figure</span></div>
-        <div class="track"><div class="fill" style="width:calc(1.48/2.11*80%)"></div><span class="val">1.48</span></div>
-        <div class="label">Anthropic paper<span class="m">Opus 4.7, as published</span></div>
-        <div class="track"><div class="fill" style="width:calc(1.38/2.11*80%)"></div><span class="val">1.38</span></div>
-        <div class="label">Paper protocol, rerun<span class="m">Opus 4.7</span></div>
-        <div class="track"><div class="fill" style="width:calc(1.17/2.11*80%)"></div><span class="val">1.17</span></div>
-        <div class="label">Simply2D alone<span class="m">no model</span></div>
-        <div class="track"><div class="fill" style="width:calc(0.65/2.11*80%)"></div><span class="val">0.65</span></div>
-        <div class="label focal">Harness + Simply2D<span class="m">Opus 4.7</span></div>
-        <div class="track focal"><div class="fill" style="width:calc(0.96/2.11*80%)"></div><span class="val">0.96</span></div>
-        <div class="label focal">Harness + Simply2D<span class="m">Opus 5.5</span></div>
-        <div class="track focal"><div class="fill" style="width:calc(0.56/2.11*80%)"></div><span class="val">0.56</span></div>
-      </div>
-      <figcaption>¹³C mean absolute error, ppm. Lower is better. Our arms: 19 compounds × 3 replicates.</figcaption>
-    </figure>
-
-    <div class="table-wrap">
-      <table>
-        <thead><tr><th></th><th>Model</th><th>¹³C MAE (ppm)</th><th>¹³C within ±1 ppm</th><th>¹H MAE (ppm)</th><th>¹H within ±0.2 ppm</th></tr></thead>
-        <tbody>
-          <tr><td>ChemDraw 25 (paper's figure)</td><td class="muted">—</td><td>2.11</td><td>47.6%</td><td></td><td></td></tr>
-          <tr><td>MestReNova 17 (paper's figure)</td><td class="muted">—</td><td>1.48</td><td>58.2%</td><td></td><td></td></tr>
-          <tr><td>Anthropic paper, as published</td><td>Opus 4.7</td><td>1.38</td><td>65.9%</td><td>0.079</td><td>91.2%</td></tr>
-          <tr><td>Our rerun of the paper's protocol</td><td>Opus 4.7</td><td>1.17</td><td>69.8%</td><td>0.072</td><td>94.8%</td></tr>
-          <tr class="us"><td>Harness + Simply2D</td><td>Opus 4.7</td><td>0.96</td><td>80.8%</td><td>0.067</td><td>96.7%</td></tr>
-          <tr class="us"><td>Harness + Simply2D</td><td>Opus 5.5</td><td>0.56</td><td>83.0%</td><td>0.055</td><td>97.0%</td></tr>
-          <tr><td>Simply2D alone, no model</td><td class="muted">—</td><td>0.650</td><td>79.8%</td><td>0.072</td><td>95.2%</td></tr>
-        </tbody>
-      </table>
+<!-- 6. November -->
+<section class="panel">
+  <h2 class="title"><b>NOVEMBER</b> <span class="sub">Retrosynthesis</span></h2>
+  <div class="ns"><span class="n">targets<b>16</b></span></div>
+  <div class="nov-wrap">
+    <div class="wall" aria-hidden="true">
+      <img src="talk/assets/targets/acaulone_b.png" alt="">
+      <img src="talk/assets/targets/lugdunomycin.png" alt="">
+      <img src="talk/assets/targets/oleodaphnone.png" alt="">
+      <img src="talk/assets/targets/palhinine_b.png" alt="">
+      <img src="talk/assets/targets/pseudolaric_acid_b.png" alt="">
+      <img src="talk/assets/targets/laetevirenol_a.png" alt="">
+      <img src="talk/assets/targets/spiroaspertrione_a.png" alt="">
+      <img src="talk/assets/targets/vincadifformine.png" alt="">
+      <img src="talk/assets/targets/rhabdastin_b.png" alt="">
+      <img src="talk/assets/targets/dasyscyphin_b.png" alt="">
+      <img src="talk/assets/targets/newhouse_hydrindane.png" alt="">
+      <img src="talk/assets/targets/gdgt4.png" alt="">
     </div>
-
-    <p>Against the rerun on the same 19 compounds (paired t-test, every record kept): ¹³C within ±1 ppm
-    69.8% → 80.8%, <strong>p = 0.0022</strong>; ¹³C median error <strong>p = 0.011</strong>; ¹³C mean error p = 0.080, held up by one
-    scoring artifact that I kept in rather than exclude. The cost is time: a median 74 s per compound instead of 12 s on Opus 4.7,
-    and 31 s instead of 14 s on Opus 5.5.</p>
-    <p>To be fair to the tool: Simply2D alone, with no model, has a lower ¹³C error than Opus 4.7 with the harness.
-    On Opus 5.5 the combination beats both the model alone and the tool alone on every metric.</p>
-  </section>
-
-  <section id="adoption">
-    <p class="kicker">02 · Which layer did it</p>
-    <h2>Available is not used</h2>
-    <p class="callout">The harness alone changes nothing. A tool that is available but optional changes nothing, because the model doesn't call it.</p>
-
-    <div class="table-wrap">
-      <table>
-        <thead><tr><th>Arm</th><th>Model</th><th>¹³C MAE (ppm)</th><th>¹³C within ±1 ppm</th><th>Simply2D called</th></tr></thead>
-        <tbody>
-          <tr><td>No harness</td><td>Opus 5.5</td><td>0.76</td><td>78.7%</td><td class="muted">—</td></tr>
-          <tr><td>+ harness</td><td>Opus 5.5</td><td>0.77</td><td>77.9%</td><td class="muted">—</td></tr>
-          <tr><td>+ harness, Simply2D available</td><td>Opus 5.5</td><td>0.76</td><td>77.9%</td><td><strong>1 / 60</strong></td></tr>
-          <tr class="us"><td>+ harness, Simply2D required</td><td>Opus 5.5</td><td>0.56</td><td>83.0%</td><td>60 / 60</td></tr>
-          <tr><td>Paper protocol, rerun</td><td>Opus 4.7</td><td>1.17</td><td>69.8%</td><td class="muted">—</td></tr>
-          <tr><td>+ harness</td><td>Opus 4.7</td><td>1.23</td><td>71.0%</td><td class="muted">— (p = 0.32 vs rerun)</td></tr>
-          <tr class="us"><td>+ harness, Simply2D required</td><td>Opus 4.7</td><td>0.96</td><td>80.8%</td><td>60 / 60</td></tr>
-        </tbody>
-      </table>
-    </div>
-    <p>The same pattern turned up in synthesis planning with a different tool: no <code>retrosynthesis</code> calls
-    across the completed routes where it was optional. A list of tools is not a capability. For anyone building agents, in any field:
-    measure tool <em>use</em>, not tool availability.</p>
-  </section>
-
-  <section id="fid">
-    <p class="kicker">03 · Raw-FID processing</p>
-    <h2>Better, faster and cheaper, all at once</h2>
-    <p>The August paper processed raw NMR data on one sample. I curated <code>final400</code>: 384 raw Bruker ¹H FIDs (318 from BMRB,
-    66 from nmrXiv) with references to score against. Both arms ran Opus 5.5 on AWS Bedrock and were scored on the 150 spectra both completed.</p>
-
-    <div class="table-wrap">
-      <table>
-        <thead><tr><th></th><th>Protons found</th><th>Integral error (H)</th><th>Within 0.1 H</th><th>Spurious peaks</th><th>Min / spectrum</th><th>$ / spectrum</th></tr></thead>
-        <tbody>
-          <tr><td>Plain model (paper setting)</td><td>89%</td><td>0.38</td><td>44%</td><td>4.8</td><td>19.1</td><td>$2.56</td></tr>
-          <tr class="us"><td>Harness</td><td>94%</td><td>0.27</td><td>63%</td><td>1.3</td><td>2.3</td><td>$0.29</td></tr>
-        </tbody>
-      </table>
-    </div>
-    <p>Finding the data was the bottleneck, not the processing: of about 1,400 public nmrXiv FIDs, 155 had anything to score against.</p>
-  </section>
-
-  <section id="other">
-    <p class="kicker">04 · Where it made no difference</p>
-    <h2>Structure from spectra, and synthesis</h2>
-    <p><strong>Inverse NMR (spectra → structure)</strong> is at the ceiling. The paper reports 21/24 top-1 on Opus 4.7, my rerun 19/24,
-    with the harness 20/24. Opus 5.5 gets 24/24 with or without the harness, so there is nothing left for a harness to add.</p>
-    <p><strong>Synthesis planning (November paper)</strong> is partial. The runs were not completed, so there is no route-quality comparison.
-    AWS Bedrock refused every total-synthesis planning request (14 of 14) while running NMR work normally.</p>
-  </section>
-
-  <section id="rigor">
-    <p class="kicker">05 · How the numbers were kept honest</p>
-    <h2>The answer was allowed to be no</h2>
-    <ul>
-      <li>Two of the four layers came back null, and they are reported as results.</li>
-      <li>The June benchmark was rebuilt from the primary SIs and reproduces the paper's 225 ¹³C lines exactly.</li>
-      <li>The one compound in Simply2D's training data is removed from every arm, and all arms are rescored on the identical set.</li>
-      <li>A scoring artifact that would have moved a p-value from 0.08 to 0.0003 sits in the favoured arm. It stayed in.</li>
-      <li>Tool-alone baselines report how much of each result is the tool rather than the agent, even where that cuts against the project.</li>
-      <li>Invalid runs were thrown out and logged, not reported: blank answers at the output limit, silent empty analyses, rate-limit notices saved as answers.</li>
-    </ul>
-    <p>Every number on this page is read from a scorer output in the repository.
-    The full method and statistics are in the <a href="https://github.com/samfield1/claude-chemistry/blob/master/docs/SUBMISSION.md">write-up</a>.
-    The chronological record, including the discarded runs, is the <a href="https://github.com/samfield1/claude-chemistry/blob/master/docs/EVAL-LOG.md">eval log</a>.</p>
-  </section>
-</main>
+    <div class="refusal">The model declined this request <code>(stop_reason: refusal)</code>.</div>
+  </div>
+</section>
 
 <footer>
   <div class="links">
     <a href="https://github.com/samfield1/claude-chemistry">Repository</a>
     <a href="https://github.com/samfield1/claude-chemistry/blob/master/docs/SUBMISSION.md">Write-up</a>
     <a href="https://github.com/samfield1/claude-chemistry/blob/master/docs/RESULTS.md">All results</a>
-    <a href="https://github.com/samfield1/claude-chemistry/blob/master/docs/EVAL-LOG.md">Eval log</a>
     <a href="talk/">The talk</a>
   </div>
-  <p class="fine">claude-chemistry is licensed under AGPL-3.0-or-later. Built during the Scripps AI × Science Hackathon on Claude, on AWS Bedrock and Claude Code.
-  Papers replicated: Anthropic, <a href="https://www.anthropic.com/research/making-claude-a-chemist">Making Claude a chemist</a> (2026) and the August and November follow-ups.</p>
+  <p class="who">Samuel Mansfield · Seiple lab · Scripps AI × Science Hackathon, December 2026</p>
   <img class="lockup" src="assets/chem-horiz-glow-on-dark.png" width="600" height="136" alt="Scripps Research Chemistry">
 </footer>
 </body>
