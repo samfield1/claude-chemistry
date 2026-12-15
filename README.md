@@ -1,4 +1,34 @@
-# <img src="docs/favicon.svg" width="34" align="top" alt=""> claude-chemistry: does a chemistry agent actually help? We measured it.
+<p align="center">
+  <img src="docs/favicon.svg" width="96" alt="claude-chemistry logo">
+</p>
+
+<h1 align="center">claude-chemistry</h1>
+
+<p align="center"><b>Does a chemistry agent actually help? We measured it.</b></p>
+
+<p align="center">
+  <a href="https://samfield1.github.io/claude-chemistry/"><img src="https://img.shields.io/badge/results-live%20page-263A77?style=flat-square" alt="Results page"></a>
+  <a href="https://samfield1.github.io/claude-chemistry/talk/"><img src="https://img.shields.io/badge/talk-slides-263A77?style=flat-square" alt="Talk"></a>
+  <a href="docs/SUBMISSION.md"><img src="https://img.shields.io/badge/write--up-SUBMISSION.md-263A77?style=flat-square" alt="Write-up"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-AGPL--3.0--or--later-blue?style=flat-square" alt="License: AGPL-3.0-or-later"></a>
+  <br>
+  <img src="https://img.shields.io/badge/python-3.11%2B-3776AB?style=flat-square&logo=python&logoColor=white" alt="Python 3.11+">
+  <a href="https://github.com/astral-sh/uv"><img src="https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/astral-sh/uv/main/assets/badge/v0.json&style=flat-square" alt="uv"></a>
+  <a href="https://github.com/astral-sh/ruff"><img src="https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/astral-sh/ruff/main/assets/badge/v2.json&style=flat-square" alt="Ruff"></a>
+  <img src="https://img.shields.io/badge/RDKit-offline%20tools-2E7D32?style=flat-square" alt="RDKit">
+  <br>
+  <img src="https://img.shields.io/badge/Claude-Opus%205.5-D97757?style=flat-square&logo=anthropic&logoColor=white" alt="Claude Opus 5.5">
+  <img src="https://img.shields.io/badge/Amazon%20Bedrock-322M%20tokens-FF9900?style=flat-square&logo=amazonwebservices&logoColor=white" alt="Amazon Bedrock">
+  <img src="https://img.shields.io/badge/Scripps-AI%20%C3%97%20Science%20Hackathon%202026-5BC1D1?style=flat-square" alt="Scripps AI x Science Hackathon 2026">
+</p>
+
+<p align="center">
+  <img src="docs/assets/demo.gif" width="860" alt="The claude-chemistry app: taxol drawn in the sketcher, attached to a question, and answered with tool calls (formula, exact mass, 11 stereocenters, PubChem match)">
+  <br>
+  <sub>Taxol drawn in the sketcher and attached to a question. The formula, mass and stereocenters come from tools, not memory (real run, Opus 5.5, sped up 3.5×).</sub>
+</p>
+
+**Samuel Mansfield** (Seiple lab, Scripps Research), solo · Scripps AI × Science Hackathon, 11–14 Dec 2026
 
 > [!IMPORTANT]
 > **Hackathon judges and evaluators: start with [`docs/SUBMISSION.md`](docs/SUBMISSION.md).**
@@ -6,8 +36,6 @@
 > Interdisciplinary Reach & Communication, Technical Execution & Rigor), each claim linked to its evidence.
 > Supporting documents: [`docs/PRIOR-ART.md`](docs/PRIOR-ART.md) (the pre-hackathon novelty check)
 > and [`docs/RESULTS.md`](docs/RESULTS.md) (every measured result on one page).
-
-**Samuel Mansfield** (Seiple lab, Scripps Research), solo · Scripps AI × Science Hackathon, 11–14 Dec 2026
 
 **Results at a glance: [samfield1.github.io/claude-chemistry](https://samfield1.github.io/claude-chemistry/)**
 
